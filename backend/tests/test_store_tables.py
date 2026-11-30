@@ -55,7 +55,7 @@ async def test_defaults(sessions: Sessions) -> None:
 @pytest.mark.parametrize(
     ("changes", "rule"),
     [
-        ({"status": "superseded"}, "ck_memories_status"),
+        ({"status": "superseded", "invalidated_at": NOW}, "ck_memories_status"),
         ({"confidence": 1.1}, "ck_memories_confidence"),
         ({"valid_from_latest": NOW - timedelta(days=1)}, "ck_memories_valid_from_range"),
         ({"valid_to": NOW - timedelta(days=1)}, "ck_memories_valid_to"),

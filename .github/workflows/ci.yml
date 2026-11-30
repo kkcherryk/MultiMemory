@@ -40,7 +40,13 @@ jobs:
       - run: ruff check .
       - run: ruff format --check .
       - run: mypy
-      - run: pytest -ra
+      - name: Tests
+        shell: bash  # with pipefail, so a failing pytest is not hidden by tee
+        run: pytest -ra --tb=short 2>&1 | tee pytest.log
+      - name: Show failures on the run page
+        if: failure()
+        run: |
+          grep -E '^(FAILED|ERROR) ' pytest.log | cut -c1-600 | head -9 | sed 's/^/::error::/' || true
 
   frontend:
     runs-on: ubuntu-latest
