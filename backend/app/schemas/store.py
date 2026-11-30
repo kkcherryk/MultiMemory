@@ -3,7 +3,7 @@
 from typing import Annotated, Literal
 from uuid import UUID
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, JsonValue, StringConstraints
 
 from app.schemas.ingestion import SourceType
 
@@ -34,3 +34,19 @@ class MemoryFilter(BaseModel):
     source_id: UUID | None = None
     limit: int = Field(default=50, ge=1, le=200)
     offset: int = Field(default=0, ge=0)
+
+
+MemoryEdgeType = Literal[
+    "supersedes", "refines", "contradicts", "duplicate_of", "depends_on", "coexists_with"
+]
+
+
+class NewDecision(BaseModel):
+    """What the contradiction engine did with a new fact, and why."""
+
+    new_memory_id: UUID
+    candidate_memory_ids: list[UUID] = Field(default_factory=list)
+    action: Literal["REPLACE", "UPDATE", "COEXIST", "REJECT", "MERGE", "FLAG_FOR_REVIEW"]
+    method: Literal["rule", "llm", "human"]
+    explanation: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1)]
+    signals: dict[str, JsonValue] = Field(default_factory=dict)

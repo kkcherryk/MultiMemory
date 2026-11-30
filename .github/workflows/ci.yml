@@ -43,6 +43,9 @@ jobs:
       - name: Tests
         shell: bash  # with pipefail, so a failing pytest is not hidden by tee
         run: pytest -ra --tb=short 2>&1 | tee pytest.log
+      - name: Show test counts on the run page
+        if: always()
+        run: if [ -f pytest.log ]; then echo "::notice::$(tail -n 1 pytest.log)"; fi
       - name: Show failures on the run page
         if: failure()
         run: |

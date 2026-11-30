@@ -161,3 +161,67 @@ reads the winner. A test runs ten at once on real Postgres and expects one row.
 Mocks prove that my code handles the replies I imagined. Real replies had made-up clock times,
 invented negative predicates and wrong calendar weeks. I repeated each sentence, because one run
 can pass by luck. I turned the faults into normal tests, so CI guards them without calling an LLM.
+
+## Module 2: Memory store
+
+### What it does
+
+M1 understands a sentence. M2 remembers it, with its source, its time and how sure we are. It does
+not compare memories. "Python 3.10" and "Python 3.12" are both `active` until M3 resolves them.
+
+```
+text -> M1 facts -> embed each fact -> one transaction: source + memories
+```
+
+### Key files (in `backend/app/`)
+
+| File | Job |
+|---|---|
+| `models/memory.py` | The five tables and their rules |
+| `services/store/sources.py` | Finds or creates a source, edits its trust |
+| `services/store/memories.py` | Saves, reads, lists and retires memories |
+| `services/store/graph.py` | Edges and the decision log |
+| `services/store/service.py` | Runs M1 and then saves the result |
+
+### Decisions and why
+
+- **Two clocks (bitemporal).** World time (`valid_from`, `valid_to`) says when a fact was true.
+  System time (`recorded_at`, `invalidated_at`) says when we believed it. They differ when old news
+  arrives late.
+- **The start of a fact is a range.** "Last month" means somewhere between `valid_from` and
+  `valid_from_latest`. If the text gives no time, we use the time of writing, marked `assumed`.
+- **`historical` only, no `superseded` status.** Both would mean "was replaced". The `supersedes`
+  edge already says what replaced it.
+- **Nothing is deleted.** A memory is retired by its status, and foreign keys block deleting rows
+  that are in use.
+- **The database enforces the rules too.** A bug in our code cannot store a trust of 1.5, or a
+  historical fact with no end.
+- **Foreign keys include the workspace.** A link from one customer's memory to another customer's
+  entity is refused by Postgres, even if a query forgets a filter. Reads still need the filter.
+- **Arrays cannot have foreign keys,** so the decision service checks candidate ids itself.
+- **Trust is a starting guess.** Defaults come from `.env`. A score edited by a human is kept when
+  the source is seen again.
+- **We embed the fact, not the sentence.** One sentence can hold three facts, and they would all get
+  the same vector. The embedding is computed before the transaction opens.
+- **Status changes lock the row.** A second writer waits, then reads the new value.
+- **`human` is a decision method** beside `rule` and `llm`, for the conflicts inbox in M8.
+- **Two transactions.** M1 saves entities, then M2 saves memories. If M2 fails, an unused entity may
+  remain. That is harmless, because the next ingest reuses it. No partial set of memories remains.
+
+### Interview questions
+
+**1. What does bitemporal mean, and why do you need both clocks?**
+One clock is when a fact was true, the other is when the system knew it. If a log from October
+arrives in December, the fact was true in October but we only learned it in December. With one
+clock I could not answer both "what was true in October?" and "what did we believe in October?".
+
+**2. Why Postgres for vectors and the graph, and not special databases?**
+A memory, its edges, its vector and its decision must be saved together or not at all. In one
+database that is one transaction. With three, one write could succeed and another fail. My graph
+queries are short hops, so an edges table is enough. I would reconsider for deep traversals or many
+millions of vectors.
+
+**3. How do you keep customers' data apart?**
+Every query filters by workspace, and foreign keys between these tables include the workspace id, so
+cross-customer links are impossible even with a bug. Asking for another customer's row looks exactly
+like a missing row. Tests check both. Login and API keys come in S1.

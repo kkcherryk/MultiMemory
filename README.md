@@ -8,7 +8,7 @@ and explain why.
 
 Built for the SpectoV National Hackathon (SNH'26), challenge SNH-AI-03.
 
-> Status: **Module 1 (fact extraction)**. Facts are extracted but not stored or compared yet.
+> Status: **Module 2 (memory store)**. Facts are saved, but conflicting facts are not resolved yet.
 
 ## Architecture
 
