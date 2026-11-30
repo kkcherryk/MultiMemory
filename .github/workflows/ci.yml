@@ -1,0 +1,78 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    services:
+      db:
+        image: pgvector/pgvector:pg16
+        env:
+          POSTGRES_USER: multimemory
+          POSTGRES_PASSWORD: test-only
+          POSTGRES_DB: multimemory_test
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U multimemory -d multimemory_test"
+          --health-interval 3s --health-timeout 3s --health-retries 20
+    env:
+      ENVIRONMENT: test
+      RUN_DB_TESTS: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: backend/pyproject.toml
+      - run: pip install -e ".[dev]"
+      - run: ruff check .
+      - run: ruff format --check .
+      - run: mypy
+      - run: pytest -ra
+
+  frontend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run build
+
+  # Starts the real stack the same way a new developer would.
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: cp .env.example .env
+      - run: docker compose up --build --detach
+      - name: Backend is healthy
+        run: |
+          curl --fail --silent --show-error --retry 20 --retry-delay 3 --retry-all-errors http://localhost:8000/health | tee health.json
+          grep '"status":"ok"' health.json
+      - name: Frontend page reaches the database
+        run: |
+          curl --fail --silent --show-error --retry 20 --retry-delay 3 --retry-all-errors http://localhost:3000 > page.html
+          grep reachable page.html > /dev/null
+          ! grep -E 'unreachable|>down<|>missing<|>unknown<' page.html
+          grep '>installed<' page.html > /dev/null
+      - if: failure()
+        run: docker compose ps --all && docker compose logs
