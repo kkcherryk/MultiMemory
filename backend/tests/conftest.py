@@ -32,9 +32,11 @@ async def sessions(
     migrated: None, anyio_backend: str
 ) -> AsyncIterator[async_sessionmaker[AsyncSession]]:
     from app.core.config import get_settings
+    from app.core.db import Base
 
     engine = create_async_engine(get_settings().database_url, poolclass=NullPool)
+    tables = ", ".join(table.name for table in Base.metadata.sorted_tables)
     async with engine.begin() as connection:
-        await connection.execute(text("TRUNCATE entities, predicate_registry"))
+        await connection.execute(text(f"TRUNCATE {tables} CASCADE"))
     yield async_sessionmaker(engine, expire_on_commit=False)
     await engine.dispose()

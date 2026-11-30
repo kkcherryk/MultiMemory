@@ -17,6 +17,7 @@ class Entity(Base):
     __tablename__ = "entities"
     __table_args__ = (
         UniqueConstraint("workspace_id", "normalized_name", name="uq_entities_workspace_name"),
+        UniqueConstraint("workspace_id", "id", name="uq_entities_workspace_id"),
         CheckConstraint("status IN ('active', 'deleted')", name="ck_entities_status"),
     )
 
