@@ -3,7 +3,7 @@
 from collections.abc import Sequence
 from uuid import UUID, uuid4
 
-from sqlalchemy import select
+from sqlalchemy import ColumnElement, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models import Entity, Memory, MemoryEdge, Predicate, Source
@@ -105,6 +105,25 @@ async def load_candidates(
     predicates = {fact.predicate, *similar}
     if opposite := OPPOSITES.get(fact.predicate):
         predicates.add(opposite)
+    return await load_related(
+        session, fact.workspace_id, fact.subject_entity_id, predicates, embedding
+    )
+
+
+async def load_related(
+    session: AsyncSession,
+    workspace_id: UUID,
+    entity_id: UUID,
+    predicates: set[str] | None,  # None means all
+    embedding: Sequence[float],
+) -> list[Claim]:
+    rules: list[ColumnElement[bool]] = [
+        Memory.workspace_id == workspace_id,
+        Memory.subject_entity_id == entity_id,
+        Memory.status != "rejected",
+    ]
+    if predicates is not None:
+        rules.append(Memory.predicate.in_(predicates))
     rows = (
         await session.execute(
             select(Memory, Source, Predicate.cardinality)
@@ -114,12 +133,7 @@ async def load_candidates(
                 (Predicate.workspace_id == Memory.workspace_id)
                 & (Predicate.name == Memory.predicate),
             )
-            .where(
-                Memory.workspace_id == fact.workspace_id,
-                Memory.subject_entity_id == fact.subject_entity_id,
-                Memory.predicate.in_(predicates),
-                Memory.status != "rejected",
-            )
+            .where(*rules)
             .order_by(Memory.recorded_at, Memory.id)
             .execution_options(populate_existing=True)
         )

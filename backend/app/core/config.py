@@ -28,6 +28,10 @@ class Settings(BaseSettings):
     environment: Literal["development", "test", "production"] = "development"
     log_level: Literal["DEBUG", "INFO", "WARNING", "ERROR"] = "INFO"
 
+    # Host names under which the API and the dashboard may be called. "backend" is the name
+    # inside Docker.
+    allowed_hosts: list[str] = ["localhost", "127.0.0.1", "backend"]
+
     postgres_user: str
     postgres_password: SecretStr = Field(min_length=1)
     postgres_db: str

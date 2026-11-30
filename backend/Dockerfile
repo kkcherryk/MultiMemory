@@ -10,6 +10,9 @@ COPY alembic.ini ./
 COPY alembic ./alembic
 
 RUN useradd --create-home appuser
+# A volume, so the embedding model is downloaded only once.
+ENV FASTEMBED_CACHE_PATH=/srv/models
+RUN mkdir /srv/models && chown appuser /srv/models
 USER appuser
 
 EXPOSE 8000

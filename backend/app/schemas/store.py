@@ -41,14 +41,17 @@ MemoryEdgeType = Literal[
 ]
 
 
+DecisionAction = Literal[
+    "REPLACE", "UPDATE", "COEXIST", "REJECT", "MERGE", "FLAG_FOR_REVIEW", "CASCADE", "IMPACT"
+]
+
+
 class NewDecision(BaseModel):
     """What the contradiction engine did with a new fact, and why."""
 
     new_memory_id: UUID
     candidate_memory_ids: list[UUID] = Field(default_factory=list)
-    action: Literal[
-        "REPLACE", "UPDATE", "COEXIST", "REJECT", "MERGE", "FLAG_FOR_REVIEW", "CASCADE", "IMPACT"
-    ]
+    action: DecisionAction
     method: Literal["rule", "llm", "human"]
     explanation: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1)]
     signals: dict[str, JsonValue] = Field(default_factory=dict)

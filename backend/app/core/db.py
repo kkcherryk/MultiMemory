@@ -13,5 +13,8 @@ class Base(DeclarativeBase):
 def create_engine(settings: Settings) -> AsyncEngine:
     # Creating the engine does not connect yet; the first query does.
     return create_async_engine(
-        settings.database_url, pool_pre_ping=True, connect_args={"timeout": 5}
+        settings.database_url,
+        pool_pre_ping=True,
+        hide_parameters=True,  # values can be private, so errors must not show them
+        connect_args={"timeout": 5},
     )

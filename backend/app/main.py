@@ -1,12 +1,20 @@
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
+import httpx
 from fastapi import FastAPI
 
+from app.api.ask import router as ask_router
+from app.api.deps import build_services
+from app.api.errors import add_error_handlers
+from app.api.guard import Guard
 from app.api.health import router as health_router
+from app.api.read import router as read_router
+from app.api.review import router as review_router
 from app.core.config import get_settings
 from app.core.db import create_engine
 from app.core.logging import setup_logging
+from app.schemas.api import ErrorResponse
 
 
 @asynccontextmanager
@@ -15,9 +23,15 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     settings = get_settings()  # raises immediately if a required setting is missing
     setup_logging(settings.log_level)
     app.state.engine = create_engine(settings)
-    yield
+    async with httpx.AsyncClient(timeout=60) as client:
+        app.state.services = build_services(settings, app.state.engine, client)
+        yield
     await app.state.engine.dispose()
 
 
 app = FastAPI(title="MultiMemory API", version="0.1.0", lifespan=lifespan)
+add_error_handlers(app)
+app.add_middleware(Guard, hosts=set(get_settings().allowed_hosts))
 app.include_router(health_router)
+for router in (ask_router, read_router, review_router):
+    app.include_router(router, responses={"4XX": {"model": ErrorResponse}})

@@ -57,6 +57,8 @@ async def list_decisions(
     workspace_id: UUID,
     *,
     memory_id: UUID | None = None,
+    action: str | None = None,
+    method: str | None = None,
     limit: int = 50,
     offset: int = 0,
 ) -> tuple[list[Decision], int]:
@@ -69,6 +71,10 @@ async def list_decisions(
                 Decision.candidate_memory_ids.contains([memory_id]),
             )
         )
+    if action:
+        rules.append(Decision.action == action)
+    if method:
+        rules.append(Decision.method == method)
     total = await session.scalar(select(func.count()).select_from(Decision).where(*rules))
     page = (
         select(Decision)

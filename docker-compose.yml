@@ -67,6 +67,8 @@ services:
     depends_on:
       migrate:
         condition: service_completed_successfully
+    volumes:
+      - model-cache:/srv/models
     ports:
       - "127.0.0.1:${API_PORT:-8000}:8000"
     healthcheck:
@@ -87,3 +89,4 @@ services:
 
 volumes:
   db-data:
+  model-cache:
