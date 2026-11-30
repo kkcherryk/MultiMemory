@@ -79,6 +79,7 @@ class Evidence(BaseModel):
     context: dict[str, str] = Field(default_factory=dict)
     role: Role = "answer"
     present: bool = True  # true at the moment of asking
+    planned: bool = False  # it begins after the moment of asking
     possible: bool = False  # true at the asked time, but not for sure
     disputed: bool = False
     start: datetime

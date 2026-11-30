@@ -270,3 +270,38 @@ def test_no_such_change(facts: list[Any]) -> None:
 def test_facts_that_are_not_a_change(bad: dict[str, object]) -> None:
     with pytest.raises(UnclearTimeError):
         change(facts=[state("3.10", 9, **bad)], change_value="3.10")
+
+
+@pytest.mark.anyio
+@pytest.mark.parametrize(
+    ("text", "changes", "field", "expected"),
+    [
+        (
+            "Before it moved?",
+            {"entities": [], "kind": "history", "when": "before"},
+            "kind",
+            "value",
+        ),
+        ("How did Server A change?", {"kind": "history"}, "kind", "history"),
+        ("What do I use at college?", {"entities": []}, "entities", ["user"]),
+        ("Tell me which servers use it", {"entities": []}, "entities", []),
+        ("Is Server A mine?", {}, "entities", ["Server A"]),
+    ],
+)
+async def test_corrections(
+    text: str, changes: dict[str, object], field: str, expected: object
+) -> None:
+    result = await parse_question(FakeLLM(json.dumps(parsed(**changes))), ask(text), [])
+    assert getattr(result, field) == expected
+
+
+def test_next_month_by_our_own_calendar() -> None:
+    result = moment(dated("during", "next month", "2026-01-01", "month"), "x next month?")
+    assert result == Moment(
+        start=datetime(2026, 12, 1, tzinfo=UTC), end=datetime(2027, 1, 1, tzinfo=UTC)
+    )
+
+
+def test_tomorrow() -> None:
+    result = moment(dated("during", "tomorrow", "2026-01-01"), "x tomorrow?")
+    assert result and result.start == datetime(2026, 12, 1, tzinfo=UTC)

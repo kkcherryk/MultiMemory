@@ -167,7 +167,7 @@ def _check_meaning(text: str, item: Evidence) -> str | None:
         return "it is only possible, so say so with may or possibly"
     if item.predicate == "affected_by" and REVERSED.search(text):
         return "the direction is reversed"
-    if item.role == "planned":
+    if item.planned:
         if not PLAN.search(text) or says_now or says_past:
             return "it is only planned, so say that it will or is planned to be so"
     elif not item.present:

@@ -37,7 +37,8 @@ def past(**changes: Any) -> Evidence:  # noqa: ANN401
 
 
 def planned() -> Evidence:
-    return item(role="planned", present=False, start=datetime(2026, 12, 1, tzinfo=UTC))
+    start = datetime(2026, 12, 1, tzinfo=UTC)
+    return item(role="planned", present=False, planned=True, start=start)
 
 
 def denied(**changes: Any) -> Evidence:  # noqa: ANN401
@@ -196,7 +197,8 @@ def test_our_own_sentences_are_always_right() -> None:
         if present and role == "planned":
             continue
         evidence = item(
-            role=role,
+            role="answer" if role == "planned" else role,
+            planned=role == "planned",
             present=present,
             negated=negated,
             possible=possible,
@@ -357,7 +359,7 @@ async def test_llm_sees_statements_and_not_the_original_text() -> None:
     assert payload["evidence"][0] == {
         "number": 1,
         "role": "answer",
-        "present": True,
+        "time": "present",
         "statement": "Server A uses python version 3.12, since 14 Nov 2026",
     }
 

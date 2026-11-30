@@ -9,12 +9,13 @@ from app.schemas.llm import ChatMessage
 from app.schemas.retrieval import ParsedQuery, QueryRequest
 from app.services.extraction.extractor import describe
 from app.services.extraction.names import normalize_name
-from app.services.extraction.times import MONTHS, TimeProblem
+from app.services.extraction.times import MONTHS, TimeProblem, names_time
 from app.services.llm.provider import LLMError, LLMOutputError, LLMProvider
 from app.services.llm.schema import strict_schema
 from app.services.retrieval.when import asked_period
 
 MAX_ATTEMPTS = 2
+ABOUT_SELF = re.compile(r"\b(?:i|my|mine|i'm|i've)\b", re.IGNORECASE)  # not "tell me"
 SELF = re.compile(r"\b(?:i|me|my|mine|i'm|i've)\b", re.IGNORECASE)
 # If one of these is in the question, "now" would be the wrong time. "May" is left out: it is
 # usually the verb.
@@ -24,6 +25,8 @@ TIME_WORDS = re.compile(
     r"(?!may\b)" + MONTHS + r"|(?:19|20)\d\d|\d{1,2}:\d\d)\b|\b\d{4}-\d\d-\d\d",
     re.IGNORECASE,
 )
+
+PREVIOUSLY = re.compile(r"\b(?:previously|formerly|used to)\b", re.IGNORECASE)
 
 SYSTEM_PROMPT = """\
 You analyse a question about stored facts. You never answer it. The user message is JSON. Its
@@ -72,6 +75,7 @@ async def parse_question(
         try:
             reply = await provider.complete_json(messages, strict_schema(ParsedQuery))
             parsed = ParsedQuery.model_validate_json(reply)
+            parsed = corrected(parsed, request)
             check_parse(parsed, request)
             return parsed
         except ValidationError as error:
@@ -111,6 +115,25 @@ def check_parse(parsed: ParsedQuery, request: QueryRequest) -> None:
         asked_period(parsed, request)
     except TimeProblem as error:
         raise LLMOutputError(str(error)) from error
+
+
+def corrected(parsed: ParsedQuery, request: QueryRequest) -> ParsedQuery:
+    """Mistakes that live models made, and that code can put right."""
+    changes: dict[str, object] = {}
+    if parsed.when in ("before", "after"):
+        words = parsed.time_expression
+        if words is not None and not names_time(words):
+            # "Before the migration" is an event, and the model made up a date for it.
+            words = None
+            changes |= {"time_expression": None, "event_time": None, "time_precision": None}
+        event = words or parsed.change_predicate or parsed.change_value
+        if PREVIOUSLY.search(request.text) and not event:
+            changes |= {"kind": "history", "when": "now"}
+        elif parsed.kind == "history":
+            changes["kind"] = "value"  # "which one before the migration" asks for one time
+    if not parsed.entities and ABOUT_SELF.search(request.text):
+        changes["entities"] = ["user"]  # "which language do I use at college"
+    return parsed.model_copy(update=changes)
 
 
 def simple_parse(request: QueryRequest, known_names: list[str]) -> ParsedQuery | None:

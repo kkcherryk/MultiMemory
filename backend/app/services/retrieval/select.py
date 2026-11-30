@@ -132,6 +132,7 @@ def _gather(
             context=fact.context,
             role=role,
             present=certainty(fact, question.now) is not None,
+            planned=fact.start > question.now,
             possible=role == "answer" and how_sure != "definite",
             disputed=fact.status == "disputed",
             start=fact.start,
@@ -183,6 +184,7 @@ def _gather(
         elif fact.status != "disputed" and shown & set(fact.replaced_by):
             extra.append(build(name, fact, "past"))
     extra += _last_known(pairs, found, question, build, exact=exact)
+    extra.sort(key=lambda e: (e.role, -e.score, -e.start.timestamp(), str(e.memory_ids[0])))
     result = [*found, *extra[: limits.max_facts]]
     _add_endings(result, everything, build)
     return Selection(_number(result), context_fallback=fell_back, cut=cut)

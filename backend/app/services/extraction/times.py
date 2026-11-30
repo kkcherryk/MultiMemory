@@ -62,6 +62,10 @@ class TimeProblem(ValueError):
     """The proposed time is unusable. The message is shown to the LLM so it can correct it."""
 
 
+def names_time(words: str) -> bool:
+    return any(re.search(pattern, words, re.IGNORECASE) for _, pattern in WORDS)
+
+
 def finest_supported(words: str) -> Precision:
     for precision, pattern in WORDS:
         if re.search(pattern, words, re.IGNORECASE):
@@ -113,10 +117,12 @@ def relative_day(words: str, today: date, text: str) -> date | None:
         return today
     if phrase in ("yesterday", "last night"):
         return today - timedelta(days=1)
+    if phrase == "tomorrow":
+        return today + timedelta(days=1)
     if phrase == "the day before yesterday":
         return today - timedelta(days=2)
-    if match := re.fullmatch(r"(this|last) (week|month|year)", phrase):
-        return _back(today, 0 if match[1] == "this" else 1, match[2])
+    if match := re.fullmatch(r"(this|last|next) (week|month|year)", phrase):
+        return _back(today, {"this": 0, "last": 1, "next": -1}[match[1]], match[2])
     if match := re.fullmatch(r"(\d{1,4}|[a-z]+) (day|week|month|year)s? ago", phrase):
         number = NUMBERS.get(match[1], int(match[1]) if match[1].isdecimal() else None)
         return None if number is None else _back(today, number, match[2])

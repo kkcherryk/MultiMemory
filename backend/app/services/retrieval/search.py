@@ -4,14 +4,18 @@ from collections.abc import Sequence
 from dataclasses import replace
 from uuid import UUID
 
-from sqlalchemy import ColumnElement, Text, cast, func, or_, select
-from sqlalchemy.dialects.postgresql import TSQUERY
+from sqlalchemy import ColumnElement, Text, cast, func, literal_column, or_, select
+from sqlalchemy.dialects.postgresql import TSQUERY, TSVECTOR
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models import Memory
 from app.schemas.retrieval import Moment
 from app.services.retrieval.select import NO_HIT, Hit
 from app.services.temporal.queries import SHOWN
+
+# Filled by Postgres (migration 0007). Not in the model, because only searching needs it and it
+# should not be loaded with every memory.
+SEARCH_TEXT = literal_column("memories.search_text", TSVECTOR)
 
 
 async def search(
@@ -50,8 +54,8 @@ async def search(
     any_word = cast(func.replace(every_word, "&", "|"), TSQUERY)
     matching = await session.scalars(
         select(Memory.id)
-        .where(*conditions, Memory.search_text.op("@@")(any_word))
-        .order_by(func.ts_rank(Memory.search_text, any_word).desc(), Memory.id)
+        .where(*conditions, SEARCH_TEXT.op("@@")(any_word))
+        .order_by(func.ts_rank(SEARCH_TEXT, any_word).desc(), Memory.id)
         .limit(limit)
     )
     for rank, memory_id in enumerate(matching.all(), start=1):

@@ -296,3 +296,9 @@ def test_evidence_carries_its_origin() -> None:
     assert isinstance(item, Evidence)
     assert (item.trust, item.source, item.entity) == (0.9, "cron (system_log)", "Server A")
     assert item.start == at(0) and item.start + timedelta(days=40) == at(40)
+
+
+def test_future_answer_is_planned() -> None:
+    [item] = choose([state("3.14", 60)], moment=instant(70)).evidence
+    assert (item.role, item.planned, item.present) == ("answer", True, False)
+    assert not any(e.planned for e in choose(chain()).evidence)
