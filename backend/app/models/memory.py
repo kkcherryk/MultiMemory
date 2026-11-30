@@ -9,10 +9,12 @@ from uuid import UUID, uuid4
 
 from pgvector.sqlalchemy import Vector
 from sqlalchemy import (
+    BigInteger,
     CheckConstraint,
     DateTime,
     Float,
     ForeignKeyConstraint,
+    Identity,
     Index,
     Text,
     UniqueConstraint,
@@ -128,6 +130,28 @@ class Memory(Base):
     confidence: Mapped[float] = mapped_column(Float)
     status: Mapped[str] = mapped_column(Text, server_default="active")
     embedding: Mapped[list[float]] = mapped_column(Vector(EMBEDDING_DIMENSIONS))
+
+
+class MemoryVersion(Base):
+    """What we believed about a memory, and since when. Written only by a database trigger."""
+
+    __tablename__ = "memory_versions"
+    __table_args__ = (
+        ForeignKeyConstraint(
+            ["workspace_id", "memory_id"],
+            ["memories.workspace_id", "memories.id"],
+            name="fk_memory_versions_memory",
+        ),
+        Index("ix_memory_versions_memory", "memory_id", "id"),
+    )
+
+    id: Mapped[int] = mapped_column(BigInteger, Identity(always=True), primary_key=True)
+    workspace_id: Mapped[UUID]
+    memory_id: Mapped[UUID]
+    status: Mapped[str] = mapped_column(Text)
+    valid_to: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    confidence: Mapped[float] = mapped_column(Float)
+    changed_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
 
 
 class MemoryEdge(Base):
