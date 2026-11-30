@@ -8,6 +8,7 @@ from pydantic import Field, SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 from sqlalchemy import URL
 
+from app.schemas.resolution import ResolutionLimits
 from app.schemas.store import TrustDefaults
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
@@ -15,7 +16,10 @@ REPO_ROOT = Path(__file__).resolve().parents[3]
 
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(
-        env_file=REPO_ROOT / ".env", env_ignore_empty=True, extra="ignore"
+        env_file=REPO_ROOT / ".env",
+        env_ignore_empty=True,
+        extra="ignore",
+        env_nested_delimiter="__",
     )
 
     app_name: str = "MultiMemory"
@@ -40,6 +44,9 @@ class Settings(BaseSettings):
     trust_document: float = Field(default=0.7, ge=0, le=1)
     trust_user_chat: float = Field(default=0.6, ge=0, le=1)
     trust_web: float = Field(default=0.4, ge=0, le=1)
+
+    # Change one with, for example, RESOLUTION__REJECT_MAX_TRUST=0.4
+    resolution: ResolutionLimits = Field(default_factory=ResolutionLimits)
 
     @property
     def trust_defaults(self) -> TrustDefaults:

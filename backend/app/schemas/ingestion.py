@@ -153,7 +153,10 @@ class ExtractedFact(BaseModel):
     confidence: float
     raw_text: str
     source: SourceInfo
-    memory_id: UUID | None = None  # filled in once the fact is saved
+    # Filled in once the fact is resolved and saved.
+    memory_id: UUID | None = None
+    action: str | None = None
+    explanation: str | None = None
 
 
 class BatchRowResult(BaseModel):

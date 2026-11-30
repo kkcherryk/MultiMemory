@@ -2,7 +2,7 @@
 
 from collections.abc import Sequence
 from datetime import datetime
-from uuid import UUID
+from uuid import UUID, uuid4
 
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -23,16 +23,28 @@ def memory_text(fact: ExtractedFact) -> str:
     return text
 
 
+def valid_range(fact: ExtractedFact) -> tuple[datetime, datetime]:
+    """The earliest and latest moment at which the fact may have begun."""
+    if fact.event_time is None:
+        return fact.observed_at, fact.observed_at
+    start, latest = fact.event_time.start, fact.event_time.end
+    # "This month" ends later, but what is already written down has already happened.
+    if start <= fact.observed_at:
+        latest = min(latest, fact.observed_at)
+    return start, latest
+
+
 async def save_memory(
-    session: AsyncSession, fact: ExtractedFact, source_id: UUID, embedding: Sequence[float]
+    session: AsyncSession,
+    fact: ExtractedFact,
+    source_id: UUID,
+    embedding: Sequence[float],
+    *,
+    memory_id: UUID | None = None,
 ) -> Memory:
-    start = latest = fact.observed_at
-    if fact.event_time:
-        start, latest = fact.event_time.start, fact.event_time.end
-        # "This month" ends later, but what is already written down has already happened.
-        if start <= fact.observed_at:
-            latest = min(latest, fact.observed_at)
+    start, latest = valid_range(fact)
     memory = Memory(
+        id=memory_id or uuid4(),
         workspace_id=fact.workspace_id,
         subject_entity_id=fact.subject_entity_id,
         predicate=fact.predicate,

@@ -13,6 +13,7 @@ from app.schemas.ingestion import EventTime, ExtractedFact, IngestRequest, Sourc
 from app.schemas.store import MemoryFilter, MemoryStatus
 from app.services.extraction.batch import ingest_batch, parse_json
 from app.services.extraction.ingestion import IngestionService
+from app.services.resolution.judge import LLMJudge
 from app.services.store.errors import RecordNotFoundError
 from app.services.store.memories import (
     get_memory,
@@ -240,7 +241,10 @@ async def test_second_writer_waits_and_sees_the_first_change(sessions: Sessions)
 def service(sessions: Sessions, llm: FakeLLM, fail_on: str | None = None) -> MemoryService:
     embedder = FakeEmbedder(fail_on)
     ingestion = IngestionService(sessions, llm, embedder)
-    return MemoryService(sessions, ingestion, embedder, Settings().trust_defaults)
+    settings = Settings()
+    return MemoryService(
+        sessions, ingestion, embedder, settings.trust_defaults, LLMJudge(llm), settings.resolution
+    )
 
 
 async def count(sessions: Sessions, model: type[Memory] | type[Source]) -> int:
@@ -289,14 +293,14 @@ async def test_save_failure_halfway_rolls_everything_back(
 ) -> None:
     calls = 0
 
-    async def fail_second(*args: object) -> Memory:
+    async def fail_second(*args: object, **more: object) -> Memory:
         nonlocal calls
         calls += 1
         if calls == 2:
             raise RuntimeError("disk full")
-        return await save_memory(*args)  # type: ignore[arg-type]
+        return await save_memory(*args, **more)  # type: ignore[arg-type]
 
-    monkeypatch.setattr("app.services.store.service.save_memory", fail_second)
+    monkeypatch.setattr("app.services.resolution.engine.save_memory", fail_second)
     llm = FakeLLM(reply(fact(), fact(object="3.13")))
     with pytest.raises(RuntimeError):
         await service(sessions, llm).ingest(uuid4(), IngestRequest(text="x"))
@@ -313,16 +317,3 @@ async def test_batch_saves_memories_too(sessions: Sessions) -> None:
     result = await ingest_batch(service(sessions, llm), uuid4(), rows)
     assert result.failed == 1
     assert await count(sessions, Memory) == 2
-
-
-@pytest.mark.db
-@pytest.mark.anyio
-async def test_without_m3_conflicts_are_both_active(sessions: Sessions) -> None:
-    """Documents the limit of this module. Module 3 must change this test."""
-    workspace = uuid4()
-    memory_service = service(sessions, FakeLLM(reply(fact(object="3.10")), reply(fact())))
-    for text in ("Server A uses Python 3.10", "Server A uses Python 3.12"):
-        await memory_service.ingest(workspace, IngestRequest(text=text))
-    async with sessions() as session:
-        _, total = await list_memories(session, workspace, MemoryFilter(status="active"))
-    assert total == 2
