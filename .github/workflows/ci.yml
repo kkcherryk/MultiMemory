@@ -28,6 +28,7 @@ jobs:
     env:
       ENVIRONMENT: test
       RUN_DB_TESTS: "1"
+      RUN_MODEL_TESTS: "1"
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5

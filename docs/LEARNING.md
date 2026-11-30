@@ -71,3 +71,79 @@ returns. One test connects to a closed port with the real driver to prove the 50
 `create_all` creates missing tables but does not change existing ones. Alembic stores each change
 as an ordered file, so every database can move to the same version and, when the change is
 reversible, move back. CI tests upgrade, downgrade and upgrade again.
+
+## Module 1: Ingestion and fact extraction
+
+### What it does
+
+It turns a sentence into clean facts. It does not store them (M2) or compare them (M3).
+
+```
+"Server A moved to Python 3.12 yesterday"
+  -> LLM proposes JSON
+  -> Pydantic checks the format; our code checks the date quote (up to 2 retries)
+  -> predicate registry: "runs python" becomes uses_python_version (single)
+  -> entity matching: "server-a" becomes the existing Server A
+  -> ExtractedFact
+```
+
+### Key files (in `backend/app/services/`)
+
+| File | Job |
+|---|---|
+| `llm/provider.py` | Talks to Groq, Gemini or OpenAI |
+| `extraction/extractor.py` | Prompt, validation, retries, date check |
+| `extraction/names.py` | Text rules for names |
+| `extraction/predicates.py` | Finds or creates a predicate |
+| `extraction/entities.py` | Finds or creates an entity |
+| `extraction/embeddings.py` | Runs MiniLM on our own machine |
+| `extraction/ingestion.py` | Runs the steps in order |
+| `extraction/batch.py` | Reads JSON and CSV files |
+
+### Decisions and why
+
+- **The LLM proposes, our code decides.** LLM output is untrusted input, like a web form.
+- **Three kinds of LLM error.** Unavailable: wait and retry. Bad output: show the model its mistake
+  and ask again. Wrong setup: stop, because retrying a wrong key never helps.
+- **Dates need evidence.** The model must quote the words behind a date, and we check that they
+  are in the text. Limit: this proves that the text mentions a time, not that the model calculated
+  the date correctly.
+- **Unknown time stays unknown.** `event_time` (when it happened) is separate from `observed_at`
+  (when it was written).
+- **Known predicates override the LLM.** If the model says Python version is `multi`, the registry
+  still says `single`. Only new predicates use its guess, marked `reviewed = false`.
+- **Embeddings suggest, words confirm.** We measured MiniLM:
+
+  | Pair | Same thing? | Similarity |
+  |---|---|---|
+  | payment service / payments service | yes | 0.967 |
+  | auth server / authentication server | yes | 0.876 |
+  | inbound gateway / outbound gateway | **no** | **0.946** |
+  | Server 1 / Server 2 | **no** | **0.891** |
+
+  No single threshold separates these, so every word must also be equal or a longer form.
+- **Unsure means separate.** A duplicate entity can be merged later. A wrong merge mixes the facts
+  of two things. The cost: "k8s cluster" and "kubernetes cluster" need an alias.
+- **People never match by similarity.** Sam and Samuel may be two people.
+- **No transaction during the LLM call.** It can take seconds and would hold a database connection.
+- **The database decides races.** Two requests may both find no "Server A". The unique rule lets
+  one insert win, and the other reads that row. Rows are handled in sorted order to avoid deadlocks.
+- **fastembed, not sentence-transformers.** Same model without installing PyTorch.
+
+### Interview questions
+
+**1. How do you stop the LLM from hallucinating?**
+I cannot fully stop it, so I limit the damage. JSON must match a schema, predicates are mapped to
+a registry, dates must quote the text, and the LLM never writes to the database. A wrong but
+well-formed fact can still pass. Source trust and contradiction checks in M3 are the next defence,
+and M9 will measure how often it happens.
+
+**2. Why not match entities with embeddings alone?**
+I measured it. Inbound gateway and outbound gateway score 0.946, higher than auth server and
+authentication server at 0.876. Any threshold that accepts the second also accepts the first. So
+embeddings find candidates and a word rule must agree.
+
+**3. Two requests mention a new "Server A" at the same time. What happens?**
+Both may look and find nothing. Checking first is not safe, so there is a unique constraint on
+workspace and normalized name with `INSERT ... ON CONFLICT DO NOTHING`. One insert wins, the other
+reads the winner. A test runs ten at once on real Postgres and expects one row.

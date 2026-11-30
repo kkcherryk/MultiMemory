@@ -8,7 +8,7 @@ and explain why.
 
 Built for the SpectoV National Hackathon (SNH'26), challenge SNH-AI-03.
 
-> Status: **Module 0 (project setup)**. The memory engine is not built yet.
+> Status: **Module 1 (fact extraction)**. Facts are extracted but not stored or compared yet.
 
 ## Architecture
 
@@ -17,8 +17,8 @@ flowchart LR
     User --> Web[Next.js dashboard]
     Web --> API[FastAPI backend]
     API --> DB[(PostgreSQL 16 + pgvector)]
-    API -. planned .-> LLM[Gemini / Groq / OpenAI]
-    API -. planned .-> EMB[MiniLM embeddings]
+    API --> LLM[Gemini / Groq / OpenAI]
+    API --> EMB[MiniLM embeddings]
 ```
 
 ## Run it
@@ -56,8 +56,16 @@ pytest
 pre-commit install
 ```
 
-The Postgres test is opt-in (`RUN_DB_TESTS=1`) because it drops the `vector` extension.
-Point it only at a throwaway database. CI always runs it.
+Try live extraction (needs an LLM key in `.env`, no database):
+
+```
+backend/.venv/Scripts/python scripts/try_extraction.py "Server A moved to Python 3.12 yesterday"
+```
+
+`RUN_MODEL_TESTS=1` tests matching with the real embedding model (downloads about 90 MB).
+
+Postgres tests are opt-in (`RUN_DB_TESTS=1`) because they wipe tables and drop the `vector`
+extension. They only ever connect to a database named `multimemory_test`. CI always runs it.
 
 ## Folders
 
