@@ -608,3 +608,65 @@ exactly this.
 
 **3. Why are 404 and not 403 sent for another workspace's data?**
 403 would confirm that the id exists. With 404 a stranger cannot tell it from an id that does not.
+
+---
+
+## Module 8: Dashboard
+
+### What it does
+
+| Page | What you see |
+|---|---|
+| Chat | Teach facts and see what was decided, or ask and see the evidence |
+| Memory graph | Each thing is a block, each relation a row, and history reads left to right |
+| Timeline | Bars per relation, with "as of" and "using what was known by" |
+| Decisions | The audit log with reasons and signals |
+| Conflicts | Both sides next to each other, and six answers |
+| Sources | Trust scores |
+
+### Key files (in `frontend/src/`)
+
+| File | Job |
+|---|---|
+| `app/api/[...path]/route.ts`, `lib/proxy.ts` | Passes requests of the browser to the API, with rules |
+| `lib/api.ts` | Loading, saving and errors |
+| `lib/bars.ts`, `lib/graph-layout.ts`, `lib/format.ts` | Pure logic, tested without a browser |
+| `components/app/` | One file per page, and `bits.tsx` with what they share |
+
+### Decisions and why
+
+- **The browser never talks to the API.** Next.js passes requests on, so the API needs no CORS and
+  its address stays private. This is called a *backend for frontend*. Login (S1) will be added there.
+- **The proxy has its own rules.** Otherwise other websites could use it to get around the API's
+  guard. It knows which paths and methods exist and refuses the rest.
+- **SWR loads the data.** It shares one answer between components and loads again after a change.
+- **Our own graph layout.** An automatic one (dagre) was tried first. It mixed the relations and drew
+  everything tiny. Rows by relation and time need no library and can be read like a timeline.
+- **React Flow draws the graph,** with zooming, keyboard focus and our own boxes.
+- **Colour and word together.** A state has the same colour on every page and is always written too.
+- **Never more precise than the text.** "October" stays "Oct 2026", and an assumed beginning is
+  called "first recorded" and not "since".
+- **Nothing typed is lost.** If a request fails, the text is back in the field.
+
+### Known limits
+
+- The dashboard is dark only, and in English.
+- The graph shows at most 200 facts, and the list of things at most 100.
+- The chat is not saved. A page reload empties it, but the facts stay.
+- It only runs on localhost until S1.
+
+### Interview questions
+
+**1. Why is there a proxy and not CORS?**
+With CORS the API would be open to the browser, and the login token would have to be there too. With
+a proxy the browser only knows one origin. Later the token can stay in a cookie that scripts cannot
+read.
+
+**2. How do you show time honestly?**
+Three ways. The state is calculated for now or for the chosen moment. "Known by" uses only what the
+system had learned by then. And dates are never more precise than the source.
+
+**3. How do you test a frontend?**
+The logic is in functions without React, tested with Node's own test runner, for example that no two
+boxes of a graph with 200 facts overlap. CI then starts the real stack and loads every page, and the
+data through the proxy from the real database.

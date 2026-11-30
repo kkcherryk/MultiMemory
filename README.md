@@ -8,7 +8,7 @@ and explain why.
 
 Built for the SpectoV National Hackathon (SNH'26), challenge SNH-AI-03.
 
-> Status: **Module 7 (REST API)**. Everything works over HTTP, see `/docs`; the dashboard is next.
+> Status: **Module 8 (dashboard)**. Everything works in the browser; the evaluation is next.
 
 ## Architecture
 

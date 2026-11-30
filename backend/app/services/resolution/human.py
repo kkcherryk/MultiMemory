@@ -196,7 +196,7 @@ class Work:
                 if old.start >= new.start:
                     raise ResolveError(
                         f'"{old.value}" did not begin before "{new.value}", so it cannot be what '
-                        'came before it. Use "correct", "older" or "reject".'
+                        "came before it. Please choose another answer."
                     )
         else:
             for old in case.decided:
@@ -217,7 +217,7 @@ class Work:
             if later.start <= new.start:
                 raise ResolveError(
                     f'"{later.value}" did not begin after "{new.value}", so the new text cannot be '
-                    'older. Use "replace", "correct" or "reject".'
+                    "about an earlier time. Please choose another answer."
                 )
         for old in case.others:
             if old.start < new.start and (old.valid_to is None or old.valid_to > new.start):
