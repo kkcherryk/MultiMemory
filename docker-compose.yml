@@ -11,6 +11,11 @@ x-backend: &backend
     POSTGRES_USER: ${POSTGRES_USER:?copy .env.example to .env first}
     POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?copy .env.example to .env first}
     POSTGRES_DB: ${POSTGRES_DB:?copy .env.example to .env first}
+    LLM_PROVIDER: ${LLM_PROVIDER:-groq}
+    LLM_MODEL: ${LLM_MODEL:-}
+    GROQ_API_KEY: ${GROQ_API_KEY:-}
+    GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+    OPENAI_API_KEY: ${OPENAI_API_KEY:-}
     POSTGRES_HOST: db
     POSTGRES_PORT: 5432
 

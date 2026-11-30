@@ -12,7 +12,9 @@ REPO_ROOT = Path(__file__).resolve().parents[3]
 
 
 class Settings(BaseSettings):
-    model_config = SettingsConfigDict(env_file=REPO_ROOT / ".env", extra="ignore")
+    model_config = SettingsConfigDict(
+        env_file=REPO_ROOT / ".env", env_ignore_empty=True, extra="ignore"
+    )
 
     app_name: str = "MultiMemory"
     environment: Literal["development", "test", "production"] = "development"
@@ -23,6 +25,12 @@ class Settings(BaseSettings):
     postgres_db: str
     postgres_host: str = "localhost"
     postgres_port: int = Field(default=5432, ge=1, le=65535)
+
+    llm_provider: Literal["groq", "gemini", "openai"] = "groq"
+    llm_model: str | None = None  # None uses the Groq default
+    groq_api_key: SecretStr | None = None
+    gemini_api_key: SecretStr | None = None
+    openai_api_key: SecretStr | None = None
 
     @property
     def database_url(self) -> URL:
