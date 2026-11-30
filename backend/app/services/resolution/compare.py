@@ -112,6 +112,10 @@ def new_is_short_form(a: str, b: str) -> bool:
     return (len(a) > 1 and a == initials(b)) or (len(b) > 1 and b == initials(a))
 
 
+def split_sentences(text: str) -> list[str]:
+    return re.split(r"[!?;\n]+|\.(?=\s|$)", text)
+
+
 def says(claim: Claim, words: re.Pattern[str]) -> bool:
     """Do the words appear in the sentence that mentions this value?
 
@@ -120,7 +124,7 @@ def says(claim: Claim, words: re.Pattern[str]) -> bool:
     """
     value = clean_value(claim.value, claim.predicate)
     mention = re.compile(rf"(?<!\w)v?{re.escape(value)}(?!\w|\.\d)", re.IGNORECASE)
-    sentences = re.split(r"[!?;\n]+|\.(?=\s|$)", claim.raw_text)
+    sentences = split_sentences(claim.raw_text)
     return any(mention.search(s) and words.search(s) for s in sentences)
 
 

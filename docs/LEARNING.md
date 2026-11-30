@@ -409,6 +409,8 @@ When something is retired, its other facts end, and everything that depends on i
 - **One refresh per workspace at a time** (advisory lock). Otherwise a new dependency and a
   retirement saved at the same moment could each miss the other.
 - **Weak sources cannot start a cascade** unless a trusted source confirms it.
+- **An undated plan does not cascade.** A live LLM shortened "scheduled to be decommissioned" to
+  "decommissioned". Code checks the original sentence. A dated plan starts on its date.
 - **News about a retired entity is shown as disputed.** One of the two texts is probably wrong.
 
 ### Known limits

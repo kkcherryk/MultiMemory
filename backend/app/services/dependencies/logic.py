@@ -7,6 +7,7 @@ from datetime import datetime
 from uuid import UUID
 
 from app.schemas.temporal import FactState
+from app.services.resolution.compare import split_sentences
 
 # "Stopped" and "offline" are missing on purpose: they are temporary.
 RETIRED = re.compile(r"\b(?:decommissioned|retired|deleted|destroyed|terminated)\b", re.IGNORECASE)
@@ -71,6 +72,17 @@ def is_retired(value: str) -> bool:
     return bool(RETIRED.search(value)) and not NOT_YET.search(value)
 
 
+def only_planned(fact: FactState) -> bool:
+    """A live LLM shortened "scheduled to be decommissioned" to "decommissioned".
+
+    With a date this is fine: it begins on that date. Without one it would begin at once.
+    """
+    if not fact.assumed:
+        return False
+    sentences = split_sentences(fact.raw_text)
+    return any(RETIRED.search(text) and NOT_YET.search(text) for text in sentences)
+
+
 def retirements(facts: list[FactState], entity_type: str) -> list[Retirement]:
     """When the entity was out of service, according to statuses that M3 accepted."""
     if entity_type == "person":
@@ -84,6 +96,7 @@ def retirements(facts: list[FactState], entity_type: str) -> list[Retirement]:
             and fact.trusted
             and fact.status in ("active", "historical")
             and is_retired(fact.value)
+            and not only_planned(fact)
             and (fact.end is None or fact.start < fact.end)
         ):
             found.append(

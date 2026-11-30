@@ -67,6 +67,20 @@ def test_what_does_not_retire(fact: FactState) -> None:
     assert retirements([fact], "server") == []
 
 
+@pytest.mark.parametrize(
+    ("text", "assumed", "counts"),
+    [
+        ("Server A is scheduled to be decommissioned", True, False),
+        ("Server A will be retired. App X is fine.", True, False),
+        ("Server A was decommissioned. App X is not ready.", True, True),
+        ("Server A is scheduled to be decommissioned on 10 December", False, True),
+    ],
+)
+def test_an_undated_plan_retires_nothing(text: str, assumed: bool, counts: bool) -> None:
+    found = retirements([status(raw_text=text, assumed=assumed)], "server")
+    assert bool(found) == counts
+
+
 def test_people_are_never_retired() -> None:
     assert retirements([status("deleted")], "person") == []
 
