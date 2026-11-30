@@ -3,6 +3,7 @@
 from datetime import UTC, datetime
 from typing import Annotated, Literal
 from uuid import UUID
+from zoneinfo import ZoneInfo
 
 from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, StringConstraints, field_validator
 
@@ -13,6 +14,7 @@ EntityType = Literal[
     "person", "organization", "server", "application", "database", "place", "device", "other"
 ]
 Cardinality = Literal["single", "multi"]
+Precision = Literal["exact", "day", "week", "month", "year"]
 
 # Until login exists (S1), everything belongs to this workspace.
 DEFAULT_WORKSPACE_ID = UUID("00000000-0000-0000-0000-000000000001")
@@ -34,7 +36,26 @@ class IngestRequest(BaseModel):
     source: SourceInfo = Field(default_factory=SourceInfo)
     # When the text was written. A timezone is required, or "yesterday" would be ambiguous.
     timestamp: AwareDatetime = Field(default_factory=utc_now)
+    # Such as "Asia/Kolkata". Without it, the timestamp's own offset is the local time.
+    timezone: Text | None = None
     context: dict[Text, Text] = Field(default_factory=dict)
+
+    @field_validator("timezone")
+    @classmethod
+    def timezone_exists(cls, value: str | None) -> str | None:
+        if value is not None:
+            try:
+                ZoneInfo(value)
+            except (KeyError, ValueError, OSError) as error:
+                raise ValueError("unknown timezone, use a name such as Asia/Kolkata") from error
+        return value
+
+    @property
+    def local_timestamp(self) -> datetime:
+        """The timestamp on the writer's clock, so "yesterday" means their yesterday."""
+        if self.timezone is None:
+            return self.timestamp
+        return self.timestamp.astimezone(ZoneInfo(self.timezone))
 
 
 class ContextItem(BaseModel):
@@ -55,7 +76,9 @@ class ProposedFact(BaseModel):
     object: Text
     cardinality: Cardinality
     context: list[ContextItem]  # a list, because strict JSON mode forbids free-form objects
-    event_time: AwareDatetime | None
+    negated: bool  # the text says this is not, or no longer, true
+    event_time: Text | None  # on the writer's clock; see extraction/times.py
+    time_precision: Precision | None
     time_expression: Text | None  # the exact words in the text that event_time came from
     confidence: float = Field(ge=0, le=1)
 
@@ -80,6 +103,14 @@ class ProposedFacts(BaseModel):
     facts: list[ProposedFact] = Field(max_length=50)
 
 
+class EventTime(BaseModel):
+    """The event happened at or after start and before end. When exact, both are the same."""
+
+    start: datetime
+    end: datetime
+    precision: Precision
+
+
 class ExtractedFact(BaseModel):
     """A clean fact with its entity and predicate resolved. M2 will store this."""
 
@@ -92,7 +123,8 @@ class ExtractedFact(BaseModel):
     predicate_is_new: bool
     object_value: str
     context: dict[str, str]
-    event_time: datetime | None  # None means the text did not say when
+    negated: bool
+    event_time: EventTime | None  # None means the text did not say when
     observed_at: datetime  # when the text was written
     confidence: float
     raw_text: str

@@ -27,7 +27,9 @@ def fact(**changes: object) -> dict[str, object]:
         "object": "3.12",
         "cardinality": "single",
         "context": [],
+        "negated": False,
         "event_time": None,
+        "time_precision": None,
         "time_expression": None,
         "confidence": 0.9,
     }

@@ -13,7 +13,7 @@ from app.services.extraction.extractor import describe
 from app.services.llm.provider import LLMOutputError, LLMUnavailableError
 
 MAX_ROWS = 1000
-CSV_COLUMNS = {"text", "source_type", "source_name", "timestamp", "context"}
+CSV_COLUMNS = {"text", "source_type", "source_name", "timestamp", "timezone", "context"}
 
 
 class BatchFormatError(ValueError):
@@ -62,6 +62,8 @@ def _parse_csv_row(row: dict[str | None, Any]) -> Row:
         item["source"] = source
     if row.get("timestamp"):
         item["timestamp"] = row["timestamp"]
+    if row.get("timezone"):
+        item["timezone"] = row["timezone"]
     if row.get("context"):
         try:
             item["context"] = json.loads(row["context"])

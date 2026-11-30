@@ -23,12 +23,39 @@ async def run(llm: FakeLLM) -> ProposedFacts:
 
 
 async def test_valid_reply() -> None:
-    llm = FakeLLM(
-        reply(fact(event_time="2026-11-14T00:00:00Z", time_expression="On 14 nov", object=" 3.12 "))
+    item = fact(
+        event_time="2026-11-14", time_precision="day", time_expression="On 14 nov", object=" 3.12 "
     )
-    result = (await run(llm)).facts[0]
+    result = (await run(FakeLLM(reply(item)))).facts[0]
     assert result.object == "3.12"
-    assert result.event_time == datetime(2026, 11, 14, tzinfo=UTC)
+    assert result.event_time == "2026-11-14"
+
+
+async def test_negated_fact_keeps_the_positive_predicate() -> None:
+    result = (await run(FakeLLM(reply(fact(object="3.10", negated=True))))).facts[0]
+    assert (result.predicate, result.object, result.negated) == (
+        "uses_python_version",
+        "3.10",
+        True,
+    )
+
+
+@pytest.mark.parametrize("name", ["has_notes", "uses_notion", "has_note_count", "stopped_at"])
+async def test_names_that_only_look_negative_are_allowed(name: str) -> None:
+    assert len((await run(FakeLLM(reply(fact(predicate=name))))).facts) == 1
+
+
+async def test_no_longer_disliking_is_allowed() -> None:
+    llm = FakeLLM(reply(fact(predicate="dislikes", object="tea", negated=True)))
+    result = await extract_facts(llm, IngestRequest(text="I no longer dislike tea"), {})
+    assert result.facts[0].negated
+
+
+async def test_prompt_uses_the_writers_local_time() -> None:
+    llm = FakeLLM(reply())
+    await extract_facts(llm, REQUEST.model_copy(update={"timezone": "Asia/Kolkata"}), {})
+    payload = json.loads(llm.calls[0][1].content)
+    assert payload["written_at"] == "2026-11-20T05:30:00+05:30"
 
 
 async def test_prompt_contains_text_time_and_known_predicates() -> None:
@@ -55,9 +82,17 @@ BAD_REPLIES = [
     reply(fact(object="")),
     reply(fact(cardinality="many")),
     reply(fact(extra="field")),
-    reply(fact(event_time="2026-11-14T00:00:00", time_expression="on 14 Nov")),  # no timezone
-    reply(fact(event_time="2026-11-14T00:00:00Z")),  # no quote
-    reply(fact(event_time="2026-11-14T00:00:00Z", time_expression="last week")),  # invented
+    reply(fact(negated="maybe")),
+    reply(fact(predicate="does_not_use_python_version", negated=True)),
+    reply(fact(predicate="no longer uses", negated=True)),
+    reply(fact(predicate="stopped_using", negated=True)),
+    reply(fact(predicate="dislikes", negated=True)),  # would reverse the meaning
+    # A clock time that the text never gave, as a real model did.
+    reply(fact(event_time="2026-11-14T10:22:40", time_precision="exact", time_expression="14 Nov")),
+    reply(fact(event_time="2026-11-14", time_precision="day")),  # no quote
+    reply(
+        fact(event_time="2026-11-14", time_precision="day", time_expression="last week")
+    ),  # invented
 ]
 
 

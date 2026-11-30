@@ -1,4 +1,5 @@
 import asyncio
+from datetime import UTC, datetime
 from uuid import uuid4
 
 import pytest
@@ -6,7 +7,7 @@ from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from app.models import EMBEDDING_DIMENSIONS, Entity, Predicate
-from app.schemas.ingestion import IngestRequest
+from app.schemas.ingestion import EventTime, IngestRequest
 from app.services.extraction.ingestion import IngestionService
 from app.services.llm.provider import LLMOutputError
 from tests.fakes import FakeLLM, fact, reply
@@ -47,6 +48,25 @@ async def test_callers_context_wins(sessions: Sessions) -> None:
     request = IngestRequest(text="x", context={"setting": "work"})
     result = await service.ingest(uuid4(), request)
     assert result[0].context == {"setting": "work", "season": "summer"}
+
+
+async def test_negation_and_local_day_reach_the_result(sessions: Sessions) -> None:
+    item = fact(
+        negated=True, event_time="2026-11-29", time_precision="day", time_expression="yesterday"
+    )
+    service = IngestionService(sessions, FakeLLM(reply(item)), FakeEmbedder())
+    request = IngestRequest(
+        text="not since yesterday",
+        timestamp=datetime(2026, 11, 29, 20, 30, tzinfo=UTC),  # already the 30th in India
+        timezone="Asia/Kolkata",
+    )
+    result = (await service.ingest(uuid4(), request))[0]
+    assert result.negated
+    assert result.event_time == EventTime(
+        start=datetime(2026, 11, 28, 18, 30, tzinfo=UTC),
+        end=datetime(2026, 11, 29, 18, 30, tzinfo=UTC),
+        precision="day",
+    )
 
 
 async def count(sessions: Sessions, *, new_predicates: bool = False) -> int:

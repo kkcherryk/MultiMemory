@@ -38,14 +38,16 @@ def test_json_reports_bad_rows_and_keeps_good_ones() -> None:
 
 def test_csv_reads_every_column() -> None:
     content = (
-        "﻿text,source_type,source_name,timestamp,context\r\n"
-        '"Uses Python, at work",system_log,cron,2026-11-14T09:00:00+05:30,"{""setting"": ""work""}"'
+        "﻿text,source_type,source_name,timestamp,timezone,context\r\n"
+        '"Uses Python, at work",system_log,cron,2026-11-14T09:00:00+05:30,Asia/Kolkata,'
+        '"{""setting"": ""work""}"'
         "\r\n"
     )
     row = request(parse_csv(content)[0])
     assert row.text == "Uses Python, at work"
     assert (row.source.type, row.source.name) == ("system_log", "cron")
     assert row.timestamp.isoformat() == "2026-11-14T09:00:00+05:30"
+    assert row.timezone == "Asia/Kolkata"
     assert row.context == {"setting": "work"}
 
 

@@ -93,6 +93,7 @@ It turns a sentence into clean facts. It does not store them (M2) or compare the
 |---|---|
 | `llm/provider.py` | Talks to Groq, Gemini or OpenAI |
 | `extraction/extractor.py` | Prompt, validation, retries, date check |
+| `extraction/times.py` | Turns words about time into a start, an end and a precision |
 | `extraction/names.py` | Text rules for names |
 | `extraction/predicates.py` | Finds or creates a predicate |
 | `extraction/entities.py` | Finds or creates an entity |
@@ -106,8 +107,16 @@ It turns a sentence into clean facts. It does not store them (M2) or compare the
 - **Three kinds of LLM error.** Unavailable: wait and retry. Bad output: show the model its mistake
   and ask again. Wrong setup: stop, because retrying a wrong key never helps.
 - **Dates need evidence.** The model must quote the words behind a date, and we check that they
-  are in the text. Limit: this proves that the text mentions a time, not that the model calculated
-  the date correctly.
+  are in the text.
+- **The LLM finds the time words, our code does the arithmetic.** Live tests showed two faults.
+  "Yesterday" came back as 10:22, a clock time nobody wrote. "Last week" was a week too early in 4
+  of 5 runs. So our code calculates common phrases and stores a start, an end and a precision.
+  Limit: for other phrases ("on Diwali", "last Monday") the LLM's date is still trusted.
+- **Days belong to the writer.** A request can carry a timezone such as Asia/Kolkata. Without one,
+  the timestamp's own offset is used. Results are stored in UTC.
+- **"Not" is a field, not a predicate.** "No longer runs 3.10" is `uses_python_version`, 3.10,
+  `negated`. A separate `does_not_use_...` predicate would never be compared with the fact it ends.
+  Negated opposites need care: "I don't like tea" once came back as "not dislikes tea".
 - **Unknown time stays unknown.** `event_time` (when it happened) is separate from `observed_at`
   (when it was written).
 - **Known predicates override the LLM.** If the model says Python version is `multi`, the registry
@@ -147,3 +156,8 @@ embeddings find candidates and a word rule must agree.
 Both may look and find nothing. Checking first is not safe, so there is a unique constraint on
 workspace and normalized name with `INSERT ... ON CONFLICT DO NOTHING`. One insert wins, the other
 reads the winner. A test runs ten at once on real Postgres and expects one row.
+
+**4. Your mocked tests passed. Why did you still need live tests?**
+Mocks prove that my code handles the replies I imagined. Real replies had made-up clock times,
+invented negative predicates and wrong calendar weeks. I repeated each sentence, because one run
+can pass by luck. I turned the faults into normal tests, so CI guards them without calling an LLM.

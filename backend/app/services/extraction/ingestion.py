@@ -15,6 +15,7 @@ from app.services.extraction.predicates import (
     list_predicates,
     resolve_predicate,
 )
+from app.services.extraction.times import resolve_time
 from app.services.llm.provider import LLMProvider
 
 
@@ -77,7 +78,8 @@ class IngestionService:
                     object_value=fact.object,
                     # What the caller told us wins over what the LLM inferred.
                     context={item.key: item.value for item in fact.context} | request.context,
-                    event_time=fact.event_time,
+                    negated=fact.negated,
+                    event_time=resolve_time(fact, request.local_timestamp, request.text),
                     observed_at=request.timestamp,
                     confidence=fact.confidence,
                     raw_text=request.text,
