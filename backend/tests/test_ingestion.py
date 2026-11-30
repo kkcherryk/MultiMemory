@@ -6,24 +6,14 @@ import pytest
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
-from app.models import EMBEDDING_DIMENSIONS, Entity, Predicate
+from app.models import Entity, Predicate
 from app.schemas.ingestion import EventTime, IngestRequest
 from app.services.extraction.ingestion import IngestionService
 from app.services.llm.provider import LLMOutputError
-from tests.fakes import FakeLLM, fact, reply
+from tests.fakes import FakeEmbedder, FakeLLM, fact, reply
 
 pytestmark = [pytest.mark.anyio, pytest.mark.db]
 Sessions = async_sessionmaker[AsyncSession]
-
-
-class FakeEmbedder:
-    def __init__(self, fail_on: str | None = None) -> None:
-        self.fail_on = fail_on
-
-    async def embed(self, text: str) -> list[float]:
-        if text == self.fail_on:
-            raise RuntimeError("embedding failed")
-        return [1.0] + [0.0] * (EMBEDDING_DIMENSIONS - 1)
 
 
 async def test_two_spellings_resolve_to_one_entity_and_predicate(sessions: Sessions) -> None:

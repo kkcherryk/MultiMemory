@@ -1,6 +1,7 @@
 import json
 from typing import Any
 
+from app.models import EMBEDDING_DIMENSIONS
 from app.schemas.llm import ChatMessage
 
 
@@ -17,6 +18,16 @@ class FakeLLM:
         if isinstance(reply, Exception):
             raise reply
         return reply
+
+
+class FakeEmbedder:
+    def __init__(self, fail_on: str | None = None) -> None:
+        self.fail_on = fail_on
+
+    async def embed(self, text: str) -> list[float]:
+        if text == self.fail_on:
+            raise RuntimeError("embedding failed")
+        return [1.0] + [0.0] * (EMBEDDING_DIMENSIONS - 1)
 
 
 def fact(**changes: object) -> dict[str, object]:

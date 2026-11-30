@@ -5,11 +5,30 @@ from typing import Annotated, Literal
 from uuid import UUID
 from zoneinfo import ZoneInfo
 
-from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, StringConstraints, field_validator
+from pydantic import (
+    AfterValidator,
+    AwareDatetime,
+    BaseModel,
+    ConfigDict,
+    Field,
+    StringConstraints,
+    field_validator,
+)
 
 from app.services.extraction.names import normalize_name, normalize_predicate
 
-Text = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=500)]
+
+def no_nul(value: str) -> str:
+    if "\x00" in value:
+        raise ValueError("NUL characters cannot be stored")
+    return value
+
+
+Text = Annotated[
+    str,
+    StringConstraints(strip_whitespace=True, min_length=1, max_length=500),
+    AfterValidator(no_nul),
+]
 EntityType = Literal[
     "person", "organization", "server", "application", "database", "place", "device", "other"
 ]
@@ -33,7 +52,11 @@ class SourceInfo(BaseModel):
 class IngestRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")  # a misspelled field is an error, not ignored
 
-    text: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=8000)]
+    text: Annotated[
+        str,
+        StringConstraints(strip_whitespace=True, min_length=1, max_length=8000),
+        AfterValidator(no_nul),
+    ]
     source: SourceInfo = Field(default_factory=SourceInfo)
     # When the text was written. A timezone is required, or "yesterday" would be ambiguous.
     timestamp: AwareDatetime = Field(default_factory=utc_now)
@@ -113,7 +136,7 @@ class EventTime(BaseModel):
 
 
 class ExtractedFact(BaseModel):
-    """A clean fact with its entity and predicate resolved. M2 will store this."""
+    """A clean fact with its entity and predicate resolved."""
 
     workspace_id: UUID
     subject_entity_id: UUID
@@ -130,6 +153,7 @@ class ExtractedFact(BaseModel):
     confidence: float
     raw_text: str
     source: SourceInfo
+    memory_id: UUID | None = None  # filled in once the fact is saved
 
 
 class BatchRowResult(BaseModel):
