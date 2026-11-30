@@ -5,7 +5,6 @@ from unittest.mock import AsyncMock
 import httpx
 import pytest
 
-from app.core.config import Settings
 from app.schemas.llm import ChatMessage
 from app.services.llm import provider as llm
 
@@ -102,22 +101,3 @@ async def test_setup_errors_are_not_retried_and_leak_nothing(status: int) -> Non
 async def test_unusable_replies(response: httpx.Response) -> None:
     with pytest.raises(llm.LLMOutputError):
         await call(replies(response))
-
-
-def settings(**values: object) -> Settings:
-    base = {"postgres_user": "u", "postgres_password": "p", "postgres_db": "d"}
-    return Settings.model_validate({**base, **values})
-
-
-async def test_factory() -> None:
-    async with httpx.AsyncClient() as client:
-        assert llm.create_provider(settings(groq_api_key="k"), client)
-        with pytest.raises(llm.LLMConfigError, match="GROQ_API_KEY"):
-            llm.create_provider(settings(groq_api_key=None), client)
-        with pytest.raises(llm.LLMConfigError, match="LLM_MODEL"):
-            gemini = settings(llm_provider="gemini", gemini_api_key="k", llm_model=None)
-            llm.create_provider(gemini, client)
-
-
-def test_api_key_is_hidden_when_printed() -> None:
-    assert "top-secret" not in repr(settings(groq_api_key="top-secret"))

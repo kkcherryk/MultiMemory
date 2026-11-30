@@ -5,7 +5,6 @@ from typing import Any, Protocol
 
 import httpx
 
-from app.core.config import Settings
 from app.schemas.llm import ChatMessage
 
 BASE_URLS = {
@@ -114,21 +113,3 @@ def read_content(response: httpx.Response) -> str:
 def error_code(body: object) -> str | None:
     error = body.get("error") if isinstance(body, dict) else None
     return error.get("code") if isinstance(error, dict) else None
-
-
-def create_provider(settings: Settings, client: httpx.AsyncClient) -> LLMProvider:
-    key = {
-        "groq": settings.groq_api_key,
-        "gemini": settings.gemini_api_key,
-        "openai": settings.openai_api_key,
-    }[settings.llm_provider]
-    if key is None:
-        raise LLMConfigError(f"Set {settings.llm_provider.upper()}_API_KEY in .env")
-    model = settings.llm_model
-    if model is None:
-        if settings.llm_provider != "groq":
-            raise LLMConfigError("Set LLM_MODEL in .env for this provider")
-        model = "openai/gpt-oss-20b"
-    return OpenAICompatibleProvider(
-        client, BASE_URLS[settings.llm_provider], key.get_secret_value(), model
-    )

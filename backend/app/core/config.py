@@ -11,6 +11,7 @@ from sqlalchemy import URL
 from app.schemas.resolution import ResolutionLimits
 from app.schemas.store import TrustDefaults
 
+ProviderName = Literal["groq", "gemini", "openai"]
 REPO_ROOT = Path(__file__).resolve().parents[3]
 
 
@@ -32,8 +33,13 @@ class Settings(BaseSettings):
     postgres_host: str = "localhost"
     postgres_port: int = Field(default=5432, ge=1, le=65535)
 
-    llm_provider: Literal["groq", "gemini", "openai"] = "groq"
-    llm_model: str | None = None  # None uses the Groq default
+    llm_provider: ProviderName = "groq"
+    llm_model: str | None = None  # None uses the default in services/llm/factory.py
+    # Off unless set, because it sends the text to a second company.
+    llm_fallback_provider: ProviderName | None = None
+    llm_fallback_model: str | None = None
+    # Off unless set, because it stores text on disk. Relative to the repository.
+    llm_cache_dir: Path | None = None
     groq_api_key: SecretStr | None = None
     gemini_api_key: SecretStr | None = None
     openai_api_key: SecretStr | None = None
