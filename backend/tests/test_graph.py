@@ -5,18 +5,15 @@ from pydantic import ValidationError
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
-from app.models import Entity
 from app.schemas.store import NewDecision
 from app.services.store.errors import RecordNotFoundError
 from app.services.store.graph import (
-    add_dependency,
     link_memories,
     list_decisions,
-    list_dependents,
     list_memory_edges,
     record_decision,
 )
-from tests.factories import VECTOR, Ids, seed, stored_memory
+from tests.factories import Ids, seed, stored_memory
 
 Sessions = async_sessionmaker[AsyncSession]
 
@@ -78,23 +75,6 @@ async def test_edge_to_another_workspace_is_refused(sessions: Sessions) -> None:
     with pytest.raises(IntegrityError):
         async with sessions.begin() as session:
             await link_memories(session, mine.workspace, a, b, "refines")
-
-
-@pytest.mark.db
-@pytest.mark.anyio
-async def test_dependencies(sessions: Sessions) -> None:
-    ids = await seed(sessions)
-    app = Entity(
-        workspace_id=ids.workspace, name="App X", normalized_name="app x", embedding=VECTOR
-    )
-    async with sessions.begin() as session:
-        session.add(app)
-    async with sessions.begin() as session:
-        assert await add_dependency(session, ids.workspace, app.id, ids.entity)
-        assert not await add_dependency(session, ids.workspace, app.id, ids.entity)
-        assert await list_dependents(session, ids.workspace, ids.entity) == [app.id]
-        assert await list_dependents(session, ids.workspace, app.id) == []
-        assert await list_dependents(session, uuid4(), ids.entity) == []
 
 
 @pytest.mark.db

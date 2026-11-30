@@ -98,6 +98,7 @@ class Memory(Base):
             name="ck_memories_invalidated",
         ),
         Index("ix_memories_lookup", "workspace_id", "subject_entity_id", "predicate", "status"),
+        Index("ix_memories_object", "workspace_id", "object_entity_id"),
         Index("ix_memories_recorded", "workspace_id", "recorded_at"),
     )
 
@@ -187,33 +188,39 @@ class MemoryEdge(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
 
-class EntityEdge(Base):
-    """Dependencies between entities: app X depends_on server A."""
+class Impact(Base):
+    """An alert: this entity may be affected, because something it depends on was retired."""
 
-    __tablename__ = "entity_edges"
+    __tablename__ = "impacts"
     __table_args__ = (
-        UniqueConstraint("from_entity_id", "to_entity_id", "type", name="uq_entity_edges"),
+        UniqueConstraint("cause_memory_id", "entity_id", name="uq_impacts"),
         ForeignKeyConstraint(
-            ["workspace_id", "from_entity_id"],
-            ["entities.workspace_id", "entities.id"],
-            name="fk_entity_edges_from",
+            ["workspace_id", "cause_memory_id"],
+            ["memories.workspace_id", "memories.id"],
+            name="fk_impacts_cause",
         ),
         ForeignKeyConstraint(
-            ["workspace_id", "to_entity_id"],
+            ["workspace_id", "entity_id"],
             ["entities.workspace_id", "entities.id"],
-            name="fk_entity_edges_to",
+            name="fk_impacts_entity",
         ),
-        CheckConstraint("from_entity_id <> to_entity_id", name="ck_entity_edges_not_self"),
-        CheckConstraint("type IN ('depends_on')", name="ck_entity_edges_type"),
-        Index("ix_entity_edges_to", "to_entity_id"),
+        CheckConstraint("status IN ('open', 'cleared')", name="ck_impacts_status"),
+        CheckConstraint("ends_at > starts_at", name="ck_impacts_window"),
+        Index("ix_impacts_entity", "workspace_id", "entity_id"),
     )
 
     id: Mapped[UUID] = mapped_column(primary_key=True, default=uuid4)
     workspace_id: Mapped[UUID]
-    from_entity_id: Mapped[UUID]
-    to_entity_id: Mapped[UUID]
-    type: Mapped[str] = mapped_column(Text)
-    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    cause_memory_id: Mapped[UUID]  # the status that retired the first entity of the path
+    entity_id: Mapped[UUID]
+    path: Mapped[list[UUID]] = mapped_column(ARRAY(Uuid))
+    memory_ids: Mapped[list[UUID]] = mapped_column(ARRAY(Uuid))  # depends_on, along the path
+    starts_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    ends_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    status: Mapped[str] = mapped_column(Text, server_default="open")
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.clock_timestamp()
+    )
 
 
 class Decision(Base):
@@ -227,7 +234,8 @@ class Decision(Base):
             name="fk_decisions_new_memory",
         ),
         CheckConstraint(
-            "action IN ('REPLACE', 'UPDATE', 'COEXIST', 'REJECT', 'MERGE', 'FLAG_FOR_REVIEW')",
+            "action IN ('REPLACE', 'UPDATE', 'COEXIST', 'REJECT', 'MERGE', 'FLAG_FOR_REVIEW',"
+            " 'CASCADE', 'IMPACT')",
             name="ck_decisions_action",
         ),
         # "human" is for answers given in the conflicts inbox (M8).

@@ -96,6 +96,7 @@ def period(fact: FactState, at: datetime) -> Period:
         end_latest=fact.end_latest,
         state=state,
         replaced_by=fact.replaced_by,
+        ended_by=fact.ended_by,
         confidence=fact.confidence,
         current_confidence=decayed(fact, moment),
         source=fact.source,

@@ -7,6 +7,7 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 from app.schemas.ingestion import ExtractedFact, IngestRequest
 from app.schemas.resolution import ResolutionLimits, Verdict
 from app.schemas.store import TrustDefaults
+from app.services.dependencies.service import RELEVANT, refresh_impacts
 from app.services.extraction.embeddings import Embedder
 from app.services.extraction.ingestion import IngestionService
 from app.services.resolution.engine import (
@@ -105,4 +106,9 @@ class MemoryService:
                         }
                     )
                 )
+            # A status or a dependency can affect other entities. Same transaction, so an alert can
+            # never be missing for a change that was saved.
+            changed = {f.subject_entity_id for f in saved if f.predicate in RELEVANT}
+            if changed:
+                await refresh_impacts(session, workspace_id, changed)
         return saved

@@ -14,6 +14,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.config import get_settings
 from app.models import Entity, Memory, MemoryEdge, MemoryVersion, Predicate, Source
 from app.schemas.temporal import FactAt, FactState, Timeline
+from app.services.dependencies.logic import end_facts, retirements
 from app.services.resolution.compare import OPPOSITES, root, same_context
 from app.services.store.errors import RecordNotFoundError
 from app.services.temporal.logic import facts_at, timelines
@@ -80,10 +81,21 @@ async def load_facts(
     known_at: datetime | None,
     predicate: str | None,
 ) -> list[FactState]:
-    entity = select(Entity.id).where(Entity.workspace_id == workspace_id, Entity.id == entity_id)
-    if await session.scalar(entity) is None:
+    """Facts with everything taken into account, also that the entity may have been retired."""
+    kind = await session.scalar(
+        select(Entity.type).where(Entity.workspace_id == workspace_id, Entity.id == entity_id)
+    )
+    if kind is None:
         raise RecordNotFoundError("entity not found")
+    states = await load_states(session, workspace_id, entity_id, known_at)
+    wanted = {predicate, OPPOSITES.get(predicate, predicate)} if predicate else None
+    chosen = [s for s in states if wanted is None or s.predicate in wanted]
+    return end_facts(chosen, retirements(states, kind))
 
+
+async def load_states(
+    session: AsyncSession, workspace_id: UUID, entity_id: UUID, known_at: datetime | None
+) -> list[FactState]:
     # Everything about the entity, because a fact can be replaced under another predicate name.
     rows = await load_rows(session, workspace_id, entity_id, known_at)
     edges = await session.scalars(
@@ -113,11 +125,15 @@ async def load_facts(
         if row.status == "merged" and row.source.trust_score > weak:
             confirmed.setdefault(root(key, parents), []).append(row.memory.observed_at)
 
-    wanted = {predicate, OPPOSITES.get(predicate, predicate)} if predicate else None
     return [
-        to_fact(row, successors.get(key, []), confirmed.get(key, []))
+        to_fact(
+            row,
+            successors.get(key, []),
+            confirmed.get(key, []),
+            trusted=row.source.trust_score > weak or key in confirmed,
+        )
         for key, row in rows.items()
-        if row.status in SHOWN and (wanted is None or row.memory.predicate in wanted)
+        if row.status in SHOWN
     ]
 
 
@@ -174,7 +190,9 @@ async def load_rows(
     }
 
 
-def to_fact(row: Row, successors: list[Row], confirmed: list[datetime]) -> FactState:
+def to_fact(
+    row: Row, successors: list[Row], confirmed: list[datetime], *, trusted: bool
+) -> FactState:
     memory = row.memory
     return FactState.model_validate(
         {
@@ -191,6 +209,7 @@ def to_fact(row: Row, successors: list[Row], confirmed: list[datetime]) -> FactS
             "end": row.valid_to,
             "end_latest": max((s.memory.valid_from_latest for s in successors), default=None),
             "replaced_by": [s.memory.id for s in successors],
+            "trusted": trusted,
             "confidence": row.confidence,
             "last_confirmed": [memory.observed_at, *confirmed],
             "half_life_days": row.half_life,

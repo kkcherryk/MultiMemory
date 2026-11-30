@@ -6,7 +6,7 @@ from sqlalchemy import func, or_, select
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.models import Decision, EntityEdge, Memory, MemoryEdge
+from app.models import Decision, Memory, MemoryEdge
 from app.schemas.store import MemoryEdgeType, NewDecision
 from app.services.store.errors import RecordNotFoundError
 
@@ -33,33 +33,6 @@ async def list_memory_edges(
         or_(MemoryEdge.from_memory_id == memory_id, MemoryEdge.to_memory_id == memory_id),
     )
     return list(await session.scalars(query.order_by(MemoryEdge.created_at, MemoryEdge.id)))
-
-
-async def add_dependency(
-    session: AsyncSession, workspace_id: UUID, entity_id: UUID, depends_on_id: UUID
-) -> bool:
-    created = await session.scalar(
-        insert(EntityEdge)
-        .values(
-            workspace_id=workspace_id,
-            from_entity_id=entity_id,
-            to_entity_id=depends_on_id,
-            type="depends_on",
-        )
-        .on_conflict_do_nothing()
-        .returning(EntityEdge.id)
-    )
-    return created is not None
-
-
-async def list_dependents(session: AsyncSession, workspace_id: UUID, entity_id: UUID) -> list[UUID]:
-    """Entities that directly depend on this one."""
-    query = select(EntityEdge.from_entity_id).where(
-        EntityEdge.workspace_id == workspace_id,
-        EntityEdge.to_entity_id == entity_id,
-        EntityEdge.type == "depends_on",
-    )
-    return list(await session.scalars(query.order_by(EntityEdge.created_at, EntityEdge.id)))
 
 
 async def record_decision(session: AsyncSession, workspace_id: UUID, new: NewDecision) -> Decision:

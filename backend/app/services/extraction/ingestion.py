@@ -11,6 +11,7 @@ from app.services.extraction.entities import resolve_entity
 from app.services.extraction.extractor import extract_facts
 from app.services.extraction.names import normalize_name, normalize_predicate
 from app.services.extraction.predicates import (
+    ENTITY_PREDICATES,
     ensure_starter_predicates,
     list_predicates,
     resolve_predicate,
@@ -56,14 +57,26 @@ class IngestionService:
             predicates[key] = await resolve_predicate(
                 session, workspace_id, fact.predicate, fact.cardinality
             )
+        # Subjects, and objects that are entities too, in one sorted pass.
+        names = {
+            normalize_name(f.subject): (f.subject, f.subject_type) for f in proposed.facts[::-1]
+        }
+        objects: dict[int, str] = {}
+        for index, fact in enumerate(proposed.facts):
+            predicate, _ = predicates[normalize_predicate(fact.predicate)]
+            key = normalize_name(fact.object)
+            if predicate.name in ENTITY_PREDICATES and key:
+                objects[index] = key
+                names.setdefault(key, (fact.object, "other"))
         entities = {}
-        for key, fact in first_by(proposed, lambda f: normalize_name(f.subject)):
+        for key, (name, entity_type) in sorted(names.items()):
             entities[key] = await resolve_entity(
-                session, self._embedder, workspace_id, fact.subject, fact.subject_type
+                session, self._embedder, workspace_id, name, entity_type
             )
 
         results = []
-        for fact in proposed.facts:
+        for index, fact in enumerate(proposed.facts):
+            linked = objects.get(index)
             predicate, is_new = predicates[normalize_predicate(fact.predicate)]
             entity, match = entities[normalize_name(fact.subject)]
             results.append(
@@ -76,6 +89,7 @@ class IngestionService:
                     cardinality="single" if predicate.cardinality == "single" else "multi",
                     predicate_is_new=is_new,
                     object_value=fact.object,
+                    object_entity_id=entities[linked][0].id if linked else None,
                     # What the caller told us wins over what the LLM inferred.
                     context={item.key: item.value for item in fact.context} | request.context,
                     negated=fact.negated,

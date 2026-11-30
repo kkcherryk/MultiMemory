@@ -146,6 +146,7 @@ class ExtractedFact(BaseModel):
     cardinality: Cardinality
     predicate_is_new: bool
     object_value: str
+    object_entity_id: UUID | None = None  # for relations between two entities
     context: dict[str, str]
     negated: bool
     event_time: EventTime | None  # None means the text did not say when

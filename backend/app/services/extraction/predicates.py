@@ -32,6 +32,9 @@ STARTER_PREDICATES: list[tuple[str, Cardinality, list[str]]] = [
     ("has_skill", "multi", ["skill", "skilled_in"]),
 ]
 
+# The value of these is another entity, so it is linked to the real one.
+ENTITY_PREDICATES = {"depends_on"}
+
 # After this many days without confirmation, we are half as sure. The rest never fade.
 HALF_LIFE_DAYS: dict[str, float] = {
     "has_status": 30,

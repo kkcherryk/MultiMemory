@@ -49,6 +49,7 @@ async def save_memory(
         subject_entity_id=fact.subject_entity_id,
         predicate=fact.predicate,
         object_value=fact.object_value,
+        object_entity_id=fact.object_entity_id,
         negated=fact.negated,
         raw_text=fact.raw_text,
         context=fact.context,

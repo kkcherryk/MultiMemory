@@ -8,7 +8,7 @@ and explain why.
 
 Built for the SpectoV National Hackathon (SNH'26), challenge SNH-AI-03.
 
-> Status: **Module 4 (temporal reasoning)**. Conflicts are resolved and history can be queried; there is no API yet.
+> Status: **Module 5 (dependencies)**. Conflicts, history and cascades work; there is no API yet.
 
 ## Architecture
 

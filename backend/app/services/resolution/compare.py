@@ -41,14 +41,13 @@ def same_context(a: dict[str, str], b: dict[str, str]) -> bool:
 
 
 def same_claim(a: Claim, b: Claim) -> bool:
-    return (a.predicate, a.negated, clean_value(a.value, a.predicate)) == (
-        b.predicate,
-        b.negated,
-        clean_value(b.value, b.predicate),
-    )
+    return (a.predicate, a.negated) == (b.predicate, b.negated) and same_value(a, b)
 
 
 def same_value(a: Claim, b: Claim) -> bool:
+    # "Server A" and "server-a" were already matched to one entity.
+    if a.object_entity_id and b.object_entity_id:
+        return a.object_entity_id == b.object_entity_id
     return clean_value(a.value, a.predicate) == clean_value(b.value, b.predicate)
 
 
@@ -58,6 +57,10 @@ def classify(new: Claim, old: Claim, limits: ResolutionLimits) -> Kind:
         if OPPOSITES.get(new.predicate) == old.predicate:
             return _opposite(new, old)
         return "maybe"  # only predicates with similar names get this far
+    if new.object_entity_id and old.object_entity_id:
+        if not same_value(new, old):
+            return "conflict" if new.cardinality == "single" and not new.negated else "unrelated"
+        return "same" if new.negated == old.negated else "conflict"
     a, b = clean_value(new.value, new.predicate), clean_value(old.value, old.predicate)
     detail = _detail(a, b)
     if new.negated != old.negated:

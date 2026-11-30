@@ -13,7 +13,6 @@ from app.models import (
     EMBEDDING_DIMENSIONS,
     Decision,
     Entity,
-    EntityEdge,
     Memory,
     MemoryEdge,
     Predicate,
@@ -113,16 +112,6 @@ async def test_edges_and_decisions_cannot_cross_workspaces(sessions: Sessions) -
     await refused(sessions, edge(a.id, b.id), rule="fk_memory_edges_to")
     await refused(sessions, edge(b.id, a.id), rule="fk_memory_edges_from")
     await refused(sessions, edge(a.id, a.id), rule="ck_memory_edges_not_self")
-    await refused(
-        sessions,
-        EntityEdge(
-            workspace_id=workspace,
-            from_entity_id=mine.entity,
-            to_entity_id=theirs.entity,
-            type="depends_on",
-        ),
-        rule="fk_entity_edges_to",
-    )
     await refused(
         sessions,
         Decision(

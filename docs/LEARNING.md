@@ -180,7 +180,7 @@ text -> M1 facts -> embed each fact -> one transaction: source + memories
 | `models/memory.py` | The five tables and their rules |
 | `services/store/sources.py` | Finds or creates a source, edits its trust |
 | `services/store/memories.py` | Saves, reads, lists and retires memories |
-| `services/store/graph.py` | Edges and the decision log |
+| `services/store/graph.py` | Edges and the decision log (Module 5 replaced `entity_edges`) |
 | `services/store/service.py` | Runs M1 and then saves the result |
 
 ### Decisions and why
@@ -369,3 +369,67 @@ random order and saves a snapshot of the answers after each one. At the end it a
 Updating needs a job, destroys the original confidence and fills the history with noise. As a
 formula it is exact at any moment, also for past ones, and changing a half-life takes effect at
 once.
+
+## Module 5: Dependency propagation
+
+### What it does
+
+When something is retired, its other facts end, and everything that depends on it gets an alert.
+
+```
+"App X depends on Server A", "Web Shop depends on App X"
+"Server A was decommissioned on 20 Nov"
+  -> Server A's other facts end on 20 Nov          (CASCADE in the decision log)
+  -> App X: directly affected                      (IMPACT)
+  -> Web Shop: Server A -> App X -> Web Shop       (IMPACT)
+```
+
+### Key files (in `backend/app/services/dependencies/`)
+
+| File | Job |
+|---|---|
+| `logic.py` | Pure rules: what retires, what ends, how an impact spreads |
+| `service.py` | Loads the graph, saves alerts, writes the log |
+
+### Decisions and why
+
+- **Dependencies are memories.** `depends_on` facts have dates, sources and denials. A separate
+  `entity_edges` table had none of these and could disagree with them, so it was dropped.
+- **The object is an entity too.** "server-a" in "depends on server-a" is matched to the real
+  Server A, with the matching of Module 1.
+- **Ends are calculated, not stored.** Writing `valid_to` into every memory would damage the
+  timeline of Module 3 and make undo unreliable. If the cause is rejected, all facts are back.
+- **An alert is a warning, not a fact.** App X may have a backup. So it lives in `impacts`, and the
+  memory "App X depends on Server A" is not called disputed.
+- **Calculated again after each change.** A dependency can arrive after the retirement. Recalculating
+  makes the result independent of the arrival order.
+- **Impacts follow time.** If App X dropped Server A on 25 Nov, its alert ends that day. A chain only
+  counts if all of its links exist at the same time.
+- **Loops end,** because an entity is visited again only if a path adds time.
+- **One refresh per workspace at a time** (advisory lock). Otherwise a new dependency and a
+  retirement saved at the same moment could each miss the other.
+- **Weak sources cannot start a cascade** unless a trusted source confirms it.
+- **News about a retired entity is shown as disputed.** One of the two texts is probably wrong.
+
+### Known limits
+
+- Retirement words are English and a fixed list. Only `depends_on` is followed.
+- An entity affected in two separate periods gets one alert from the first start to the last end.
+- Retirement in one context (such as staging) does not cascade.
+- Alerts have no `known_at`. The decision log shows when they appeared.
+- A busy workspace updates its alerts one request at a time.
+
+### Interview questions
+
+**1. Why is this hard for plain RAG?**
+No single sentence mentions both Web Shop and Server A, so similarity search has no reason to bring
+the right sentences together. Following stored dependencies finds the chain and can show its path.
+
+**2. How do you avoid infinite loops?**
+In SQL, a recursive query with UNION drops repeated rows. In Python, an entity is put back in the
+queue only if the new path adds time during which it is affected. Time windows have a limited number
+of endpoints, so this must end. A test compares random graphs with a simple moment-by-moment check.
+
+**3. How does undo work?**
+The cascade never changed the memories. Ends and alerts are calculated from the accepted status. When
+it is rejected, the next calculation finds no retirement, clears the alerts and logs "Undone".

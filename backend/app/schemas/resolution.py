@@ -37,6 +37,7 @@ class Claim(BaseModel):
     predicate: str
     cardinality: Cardinality
     value: str
+    object_entity_id: UUID | None = None
     negated: bool
     context: dict[str, str]
     start: datetime
