@@ -43,3 +43,7 @@ plugins = ["pydantic.mypy"]
 pythonpath = ["."]
 testpaths = ["tests"]
 markers = ["db: needs a running Postgres with pgvector"]
+
+[[tool.mypy.overrides]]
+module = ["pgvector.*"]
+ignore_missing_imports = true

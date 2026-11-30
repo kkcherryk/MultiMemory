@@ -10,6 +10,8 @@ from app.core.db import Base, create_engine
 
 
 def run_migrations(connection: Connection) -> None:
+    import app.models  # noqa: F401  registers the tables
+
     context.configure(connection=connection, target_metadata=Base.metadata)
     with context.begin_transaction():
         context.run_migrations()
