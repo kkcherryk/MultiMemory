@@ -534,3 +534,77 @@ write "currently". So code checks the value, the dates and the tense of every ci
 **3. Why combine vector and keyword search?**
 Vectors find the same meaning in other words, but they mix up 3.10 and 3.12. Keywords find exact
 names and numbers, but not synonyms. RRF combines them by position, so no scale has to be tuned.
+
+---
+
+## Module 7: REST API
+
+### What it does
+
+Programs and the dashboard can now use Modules 1 to 6 over HTTP.
+
+| Group | Endpoints |
+|---|---|
+| Uses the LLM | `POST /ingest`, `POST /ingest/batch`, `POST /query` |
+| Reads | `GET /memories`, `/memories/{id}`, `/entities`, `/entities/{id}`, `/entities/{id}/timeline`, `/predicates`, `/decisions`, `/impacts`, `/graph` |
+| A human decides | `GET /conflicts`, `POST /conflicts/{id}/resolve`, `GET /sources`, `PATCH /sources/{id}` |
+
+FastAPI makes the documentation at `/docs` from our Pydantic models.
+
+### Key files
+
+| File | Job |
+|---|---|
+| `api/guard.py` | Runs before every request: host, origin, content type, size, request id |
+| `api/errors.py` | One error format |
+| `api/deps.py` | Builds the services once. Fixes the workspace. Gives readers a read-only session |
+| `api/ask.py`, `read.py`, `review.py` | The endpoints |
+| `services/views.py` | Puts rows together for the API |
+| `services/resolution/human.py` | Applies a human's answer to a conflict |
+| `services/trust.py` | What else must change with a trust score |
+
+### Decisions and why
+
+- **Stored status and state are both shown.** A retired server's facts are stored as `active`, but
+  they are not true now. `state` is calculated from the dates.
+- **Local only, until there is a login.** Any website can make a browser call localhost. So foreign
+  hosts and origins are refused, and only JSON and CSV are accepted, which a website may not send
+  without asking first. No CORS permission is ever given.
+- **The workspace never comes from the request.** Otherwise anyone could read anyone's data.
+- **Readers cannot write.** Their transaction is read-only, and all of a response shows one moment.
+- **Errors never repeat the input.** Not in the response and not in the log, because it is private.
+  The request id joins the two.
+- **Six answers for a conflict.** "It changed" keeps the old fact as history, "it was never true"
+  rejects it, and "it was earlier" makes the new one history. A yes or no could not tell them apart.
+- **A human's answer obeys the dates too.** An answer that does not fit them is refused (422).
+- **Optimistic locking.** A conflict has a version. If the facts changed since the page was opened,
+  the answer is refused (409). The lock is the one that ingestion uses.
+- **A changed trust score calculates alerts again,** in the same transaction. A status of a weak
+  source starts no cascade, so the alerts would be wrong otherwise.
+- **The graph has a limit of 200 memories** and says when there are more.
+- **50 rows per batch,** because each needs an LLM call and the caller is waiting.
+- **No LLM key, no problem for reading.** Only the three LLM endpoints then answer 503.
+
+### Known limits
+
+- No login and no rate limit. Do not put it on the internet before S1 and S3.
+- A changed trust score does not decide old conflicts again.
+- If the connection breaks during a batch, the finished rows stay.
+- Page numbers shift if facts arrive while somebody is paging.
+- A page of memories loads the facts of each entity on it. That is fine for hundreds of facts.
+- A newer fact still closes an older dispute by itself (Module 3), so it can leave the inbox unanswered.
+
+### Interview questions
+
+**1. Why check Host and Origin if it only runs on localhost?**
+Because the attacker is a web page in your own browser, and that is on your localhost. The origin
+check stops direct calls. The host check stops DNS rebinding, where a foreign name is pointed at
+127.0.0.1 so that the browser believes it talks to the attacker's site.
+
+**2. Two people resolve the same conflict at once. What happens?**
+Both send the version that they saw. The first takes the entity lock and changes the facts. The
+second waits for the lock, loads the case again, sees that it is resolved and gets 409. A test does
+exactly this.
+
+**3. Why are 404 and not 403 sent for another workspace's data?**
+403 would confirm that the id exists. With 404 a stranger cannot tell it from an id that does not.

@@ -501,10 +501,13 @@ async def test_correct_extends_what_was_there_before(api: Api) -> None:
     ]
 
 
-async def test_replace_looks_at_facts_that_came_meanwhile(api: Api) -> None:
-    await api.world.version("3.10", 0)
-    await dispute(api, "3.12", 10)
-    await api.world.version("3.13", 20)  # replaced 3.10, because 3.12 is only disputed
+async def test_replace_ends_where_a_later_fact_begins(api: Api) -> None:
+    for value, day in (("3.10", 0), ("3.12", 10), ("3.13", 20)):
+        await api.world.version(value, day)
+    await make_disputed(api, "3.12")
+    old, doubtful, _ = await api.world.memories()
+    async with api.sessions.begin() as session:
+        session.add(contradicts(api, doubtful, old))
     await api.resolve("replace")
     assert await api.state() == [
         ("3.10", "historical", 10),
