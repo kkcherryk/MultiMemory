@@ -187,7 +187,8 @@ text -> M1 facts -> embed each fact -> one transaction: source + memories
 
 - **Two clocks (bitemporal).** World time (`valid_from`, `valid_to`) says when a fact was true.
   System time (`recorded_at`, `invalidated_at`) says when we believed it. They differ when old news
-  arrives late.
+  arrives late. Correction, found in Module 4: these columns alone cannot rebuild past beliefs,
+  because later updates overwrite them. `memory_versions` (Module 4) keeps every version.
 - **The start of a fact is a range.** "Last month" means somewhere between `valid_from` and
   `valid_from_latest`. If the text gives no time, we use the time of writing, marked `assumed`.
 - **`historical` only, no `superseded` status.** Both would mean "was replaced". The `supersedes`
@@ -305,3 +306,66 @@ histories and feeding them in random orders. Every order must give the same hist
 Both lock the entity row, so they are decided one after the other. If one needs the judge, it rolls
 back first, so nobody waits for an LLM. Afterwards it locks again, reloads the candidates and plans
 again. If the old fact changed meanwhile, the verdict does not match and is not used.
+
+## Module 4: Temporal reasoning
+
+### What it does
+
+It answers three questions without any LLM:
+
+- `as_of(T)`: what was true at time T?
+- `as_of(T, known_at=K)`: at time K, what did we believe about time T?
+- `timeline()`: how did a predicate change over time?
+
+### Key files (in `backend/app/services/temporal/`)
+
+| File | Job |
+|---|---|
+| `logic.py` | Pure rules: certainty, timeline, decay |
+| `queries.py` | Loads facts as believed now, or as believed at a past moment |
+| `alembic/versions/0004_memory_versions.py` (in `backend/`) | The version table and its triggers |
+
+### Decisions and why
+
+- **Past beliefs need a version history.** I first thought that `recorded_at` and `invalidated_at`
+  were enough. They are not: a late fact changes an existing `valid_to`, and the old value is lost.
+  Now every change adds a row to `memory_versions`.
+- **A database trigger writes it.** Several modules change memories, and a trigger cannot be
+  forgotten. Another trigger refuses changes to the history.
+- **One time per transaction, taken after its locks.** Otherwise a past belief could show half of a
+  change: the old value already ended, the new one not yet there.
+- **"Now" means dates, not status.** If a move to 3.13 is planned for next month, 3.12 already has an
+  end, but it is still true today.
+- **A period includes its start and excludes its end,** so at the moment of change only the new
+  value is true.
+- **Definite or possible.** If the change happened "in October", both the old and the new value are
+  possible during October.
+- **Decay is calculated when reading.** Confidence halves every half-life without confirmation. The
+  stored number stays, so no nightly job is needed. A trusted repeat restarts the clock, a weak
+  source does not.
+- **Decay does not influence the contradiction engine.** Otherwise the same facts could be resolved
+  differently depending on the day they arrive.
+
+### Known limits
+
+- Beliefs from before this migration cannot be recovered.
+- Trust scores have no history, so a past belief uses today's trust to count confirmations.
+- Half-lives are starting guesses.
+- A fact without a stated date starts when it was written. Before that, we say nothing.
+
+### Interview questions
+
+**1. What is the difference between "true in October" and "believed in October"?**
+A log from October arrives in December. Asked today, October's truth includes it. Asked what we
+believed in October, the answer must not, because we had not seen it yet. The second question
+matters for audits: why did the system act as it did at that time?
+
+**2. How did you test it?**
+Pure rules have unit tests for every boundary. For past beliefs, a test feeds random facts in
+random order and saves a snapshot of the answers after each one. At the end it asks again with
+`known_at` set to each of those moments, and every answer must equal its snapshot.
+
+**3. Why decay on reading instead of updating rows?**
+Updating needs a job, destroys the original confidence and fills the history with noise. As a
+formula it is exact at any moment, also for past ones, and changing a half-life takes effect at
+once.

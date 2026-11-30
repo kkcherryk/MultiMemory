@@ -38,6 +38,7 @@ class Predicate(Base):
     __table_args__ = (
         UniqueConstraint("workspace_id", "name", name="uq_predicates_workspace_name"),
         CheckConstraint("cardinality IN ('single', 'multi')", name="ck_predicates_cardinality"),
+        CheckConstraint("default_decay > 0", name="ck_predicates_decay"),
     )
 
     id: Mapped[UUID] = mapped_column(primary_key=True, default=uuid4)
@@ -45,6 +46,7 @@ class Predicate(Base):
     name: Mapped[str] = mapped_column(Text)
     cardinality: Mapped[str] = mapped_column(Text)
     synonyms: Mapped[list[str]] = mapped_column(ARRAY(Text), server_default="{}")
+    # Half-life in days. NULL means that the fact does not fade.
     default_decay: Mapped[float | None] = mapped_column(Float)
     # False means an LLM guessed the cardinality and no human has confirmed it.
     reviewed: Mapped[bool] = mapped_column(server_default="false")

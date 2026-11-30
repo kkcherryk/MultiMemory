@@ -11,7 +11,7 @@ from app.schemas.ingestion import Cardinality, ExtractedFact
 from app.schemas.resolution import UNSURE, Claim, Plan, ResolutionLimits, Verdict
 from app.schemas.store import NewDecision
 from app.services.extraction.embeddings import Embedder
-from app.services.resolution.compare import OPPOSITES
+from app.services.resolution.compare import OPPOSITES, root
 from app.services.resolution.planner import Planner
 from app.services.store.graph import link_memories, record_decision
 from app.services.store.memories import get_memory, save_memory, set_status, valid_range
@@ -163,14 +163,6 @@ async def load_candidates(
 
 def as_cardinality(value: str) -> Cardinality:
     return "single" if value == "single" else "multi"
-
-
-def root(memory_id: UUID, parents: dict[UUID, UUID]) -> UUID:
-    seen = {memory_id}
-    while (parent := parents.get(memory_id)) and parent not in seen:
-        memory_id = parent
-        seen.add(parent)
-    return memory_id
 
 
 def cosine(a: Sequence[float], b: Sequence[float]) -> float:

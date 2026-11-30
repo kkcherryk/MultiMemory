@@ -32,6 +32,16 @@ STARTER_PREDICATES: list[tuple[str, Cardinality, list[str]]] = [
     ("has_skill", "multi", ["skill", "skilled_in"]),
 ]
 
+# After this many days without confirmation, we are half as sure. The rest never fade.
+HALF_LIFE_DAYS: dict[str, float] = {
+    "has_status": 30,
+    "has_ip_address": 180,
+    "uses_python_version": 365,
+    "works_at": 730,
+    "has_role": 730,
+    "lives_in": 1095,
+}
+
 
 async def ensure_starter_predicates(session: AsyncSession, workspace_id: UUID) -> None:
     rows = [
@@ -41,6 +51,7 @@ async def ensure_starter_predicates(session: AsyncSession, workspace_id: UUID) -
             "cardinality": cardinality,
             "synonyms": synonyms,
             "reviewed": True,
+            "default_decay": HALF_LIFE_DAYS.get(name),
         }
         for name, cardinality, synonyms in STARTER_PREDICATES
     ]

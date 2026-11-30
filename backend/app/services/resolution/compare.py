@@ -2,6 +2,7 @@
 
 import re
 from typing import Literal
+from uuid import UUID
 
 from app.schemas.resolution import Claim, ResolutionLimits
 
@@ -31,11 +32,12 @@ def clean_value(value: str, predicate: str) -> str:
     return re.sub(r"^v(?=\d)", "", " ".join(words))
 
 
-def same_context(a: dict[str, str], b: dict[str, str]) -> bool:
-    def clean(context: dict[str, str]) -> dict[str, str]:
-        return {k.casefold().strip(): v.casefold().strip() for k, v in context.items()}
+def clean_context(context: dict[str, str]) -> dict[str, str]:
+    return {k.casefold().strip(): v.casefold().strip() for k, v in context.items()}
 
-    return clean(a) == clean(b)
+
+def same_context(a: dict[str, str], b: dict[str, str]) -> bool:
+    return clean_context(a) == clean_context(b)
 
 
 def same_claim(a: Claim, b: Claim) -> bool:
@@ -127,3 +129,12 @@ def order(new: Claim, old: Claim) -> Order:
     if old.start >= new.latest and old.start > new.start:
         return "unclear" if old.assumed and not new.assumed else "older"
     return "unclear"
+
+
+def root(memory_id: UUID, parents: dict[UUID, UUID]) -> UUID:
+    """Follows "is a duplicate of" to the memory that stands for all of them."""
+    seen = {memory_id}
+    while (parent := parents.get(memory_id)) and parent not in seen:
+        memory_id = parent
+        seen.add(parent)
+    return memory_id
