@@ -129,8 +129,8 @@ def corrected(parsed: ParsedQuery, request: QueryRequest) -> ParsedQuery:
         event = words or parsed.change_predicate or parsed.change_value
         if PREVIOUSLY.search(request.text) and not event:
             changes |= {"kind": "history", "when": "now"}
-        elif parsed.kind == "history":
-            changes["kind"] = "value"  # "which one before the migration" asks for one time
+    if parsed.kind == "history" and parsed.when != "now" and "when" not in changes:
+        changes["kind"] = "value"  # "before the migration" and "in 2024" ask for one time
     if not parsed.entities and ABOUT_SELF.search(request.text):
         changes["entities"] = ["user"]  # "which language do I use at college"
     return parsed.model_copy(update=changes)

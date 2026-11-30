@@ -4,24 +4,27 @@ Most foreign keys include workspace_id, so the database itself refuses links bet
 """
 
 from datetime import datetime
-from typing import Any
+from typing import Any, cast
 from uuid import UUID, uuid4
 
 from pgvector.sqlalchemy import Vector
 from sqlalchemy import (
     BigInteger,
     CheckConstraint,
+    Column,
+    Computed,
     DateTime,
     Float,
     ForeignKeyConstraint,
     Identity,
     Index,
+    Table,
     Text,
     UniqueConstraint,
     Uuid,
     func,
 )
-from sqlalchemy.dialects.postgresql import ARRAY, JSONB
+from sqlalchemy.dialects.postgresql import ARRAY, JSONB, TSVECTOR
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.core.db import Base
@@ -131,6 +134,18 @@ class Memory(Base):
     confidence: Mapped[float] = mapped_column(Float)
     status: Mapped[str] = mapped_column(Text, server_default="active")
     embedding: Mapped[list[float]] = mapped_column(Vector(EMBEDDING_DIMENSIONS))
+
+
+# Filled by Postgres, for keyword search. A column of the table, but not an attribute of Memory, so
+# it is not loaded with every memory.
+SEARCH_TEXT_SQL = (
+    "setweight(to_tsvector('english', replace(predicate, '_', ' ') || ' ' || object_value), 'A')"
+    " || setweight(to_tsvector('english', raw_text), 'D')"
+)
+SEARCH_TEXT = Column("search_text", TSVECTOR, Computed(SEARCH_TEXT_SQL, persisted=True))
+MEMORIES = cast(Table, Memory.__table__)
+MEMORIES.append_column(SEARCH_TEXT)
+Index("ix_memories_search", SEARCH_TEXT, postgresql_using="gin")
 
 
 class MemoryVersion(Base):

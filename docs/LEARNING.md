@@ -502,7 +502,7 @@ Also new: `llm/extras.py` (reply cache, backup provider) and migration 0007 (ful
 
 | Model said | What code does now |
 |---|---|
-| "before it moved to 3.12" asks for the whole history | before/after always asks for one time |
+| "before it moved to 3.12" and "in 2024" ask for the whole history | a named time always asks for that time |
 | made up 1 October for "before the migration" | words without a date are an event, looked up in the timeline |
 | forgot the user in "which language do I use" | adds "user" if the question says I or my |
 | "user uses Python", without "at college" | a setting must be named |

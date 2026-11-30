@@ -279,6 +279,12 @@ MADE_UP_DATE = {
     "event_time": "2026-10-01",
     "time_precision": "day",
 }
+IN_2024 = {
+    "when": "during",
+    "time_expression": "2024",
+    "event_time": "2024-01-01",
+    "time_precision": "year",
+}
 NAMED_CHANGE = {"when": "before", "change_value": "3.12"}
 
 
@@ -292,6 +298,8 @@ NAMED_CHANGE = {"when": "before", "change_value": "3.12"}
         ("Server A previously?", {"when": "before"}, "kind", "history"),
         ("What was Server A previously, before 3.12?", NAMED_CHANGE, "when", "before"),
         ("How did Server A change?", {"kind": "history"}, "kind", "history"),
+        ("Where was Server A in 2024?", {**IN_2024, "kind": "history"}, "kind", "value"),
+        ("Where was Server A in 2024?", {**IN_2024, "kind": "history"}, "event_time", "2024-01-01"),
         ("What do I use at college?", {"entities": []}, "entities", ["user"]),
         ("Tell me which servers use it", {"entities": []}, "entities", []),
         ("Is Server A mine?", {}, "entities", ["Server A"]),
