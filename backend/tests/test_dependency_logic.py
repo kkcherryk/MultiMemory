@@ -86,7 +86,19 @@ def test_facts_end_with_the_entity() -> None:
 
 def test_status_itself_stays() -> None:
     retired = retirements([status()], "server")
-    assert facts_at(end_facts([status()], retired), at(30))[0].value == "decommissioned"
+    [found] = facts_at(end_facts([status()], retired), at(30))
+    assert (found.value, found.disputed) == ("decommissioned", False)
+
+
+def test_fact_that_ended_at_the_same_moment_was_replaced_not_retired() -> None:
+    old = state("3.8", 0, status="historical", end=at(20), replaced_by=[uuid4()])
+    assert end_facts([old], retirements([status()], "server")) == [old]
+
+
+def test_fact_that_starts_when_the_retirement_ends_is_untouched() -> None:
+    new = state("3.13", 25)
+    over = status(status="historical", end=at(25))
+    assert end_facts([new], retirements([over], "server")) == [new]
 
 
 def test_already_ended_facts_keep_their_end() -> None:

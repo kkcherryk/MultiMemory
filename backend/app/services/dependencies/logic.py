@@ -161,8 +161,6 @@ def spread(root: UUID, window: Window, edges: list[Dependency]) -> tuple[list[Af
     while queue:
         target, during = queue.popleft()
         for edge in by_target.get(target, []):
-            if edge.dependent == root:
-                continue
             common = [c for w in edge.windows if (c := w.overlap(during))]
             if not common:
                 continue
