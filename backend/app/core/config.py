@@ -8,6 +8,8 @@ from pydantic import Field, SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 from sqlalchemy import URL
 
+from app.schemas.store import TrustDefaults
+
 REPO_ROOT = Path(__file__).resolve().parents[3]
 
 
@@ -31,6 +33,23 @@ class Settings(BaseSettings):
     groq_api_key: SecretStr | None = None
     gemini_api_key: SecretStr | None = None
     openai_api_key: SecretStr | None = None
+
+    # Starting trust of a new source, by type. Existing sources keep their own score.
+    trust_system_log: float = Field(default=0.9, ge=0, le=1)
+    trust_api: float = Field(default=0.8, ge=0, le=1)
+    trust_document: float = Field(default=0.7, ge=0, le=1)
+    trust_user_chat: float = Field(default=0.6, ge=0, le=1)
+    trust_web: float = Field(default=0.4, ge=0, le=1)
+
+    @property
+    def trust_defaults(self) -> TrustDefaults:
+        return TrustDefaults(
+            system_log=self.trust_system_log,
+            api=self.trust_api,
+            document=self.trust_document,
+            user_chat=self.trust_user_chat,
+            web=self.trust_web,
+        )
 
     @property
     def database_url(self) -> URL:

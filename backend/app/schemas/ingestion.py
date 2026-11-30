@@ -14,6 +14,7 @@ EntityType = Literal[
     "person", "organization", "server", "application", "database", "place", "device", "other"
 ]
 Cardinality = Literal["single", "multi"]
+SourceType = Literal["user_chat", "document", "system_log", "api", "web"]
 Precision = Literal["exact", "day", "week", "month", "year"]
 
 # Until login exists (S1), everything belongs to this workspace.
@@ -25,7 +26,7 @@ def utc_now() -> datetime:
 
 
 class SourceInfo(BaseModel):
-    type: Literal["user_chat", "document", "system_log", "api", "web"] = "user_chat"
+    type: SourceType = "user_chat"
     name: Text = "unknown"
 
 
