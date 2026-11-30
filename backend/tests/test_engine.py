@@ -53,6 +53,7 @@ class World:
         source: SourceType = "system_log",
         name: str = "cron",
         context: dict[str, str] | None = None,
+        text: str = "text",
     ) -> list[ExtractedFact]:
         embedder = FakeEmbedder()
         ingestion = IngestionService(self.sessions, FakeLLM(reply(*facts)), embedder)
@@ -66,7 +67,7 @@ class World:
             settings.resolution,
         )
         request = IngestRequest(
-            text="text",
+            text=text,
             timestamp=T0 + timedelta(days=day),
             source=SourceInfo(type=source, name=name),
             context=context or {},
@@ -246,7 +247,9 @@ async def test_dislikes_ends_likes(sessions: Sessions) -> None:
 async def test_two_facts_at_the_same_time_are_flagged(sessions: Sessions) -> None:
     judge = FakeJudge(verdict("conflict"))
     world = World(sessions, judge)
-    result = await world.tell(fact(object="3.10"), fact(object="3.12"))
+    result = await world.tell(
+        fact(object="3.10"), fact(object="3.12"), text="Server A now uses 3.10 and 3.12"
+    )
     assert result[1].action == "FLAG_FOR_REVIEW"
     assert await world.state() == [("3.10", "active"), ("3.12", "disputed")]
     # The first try was rolled back to ask the judge, and left nothing behind.
@@ -287,7 +290,9 @@ async def test_reviewed_predicates_are_never_compared(sessions: Sessions) -> Non
 async def test_questions_are_limited(sessions: Sessions, monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr("app.services.store.service.MAX_VERDICTS_PER_FACT", 0)
     world = World(sessions)
-    result = await world.tell(fact(object="3.10"), fact(object="3.12"))
+    result = await world.tell(
+        fact(object="3.10"), fact(object="3.12"), text="Server A now uses 3.10 and 3.12"
+    )
     assert result[1].action == "FLAG_FOR_REVIEW"
 
 
@@ -309,7 +314,7 @@ async def test_data_that_changes_while_the_judge_thinks_is_planned_again(
 
     slow = World(sessions, SlowJudge(verdict("conflict", "new_replaces")))
     slow.workspace = world.workspace
-    await slow.version("3.11", 0)
+    await slow.version("3.11", 0, text="Server A now uses 3.11")
     assert ("3.12", "active") in await world.state()
     assert ("3.11", "active") not in await world.state()
 

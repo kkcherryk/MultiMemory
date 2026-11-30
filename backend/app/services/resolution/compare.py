@@ -10,6 +10,15 @@ Order = Literal["newer", "older", "unclear"]
 
 # "I dislike tea" is the same claim as "I do not like tea".
 OPPOSITES = {"likes": "dislikes", "dislikes": "likes"}
+CHANGE_WORDS = re.compile(
+    r"\b(?:now|currently|no longer|any ?more|instead|stopped|quit|left|became|"
+    r"migrated|moved|switched|changed|upgraded|downgraded|updated|replaced|converted)\b",
+    re.IGNORECASE,
+)
+PAST_WORDS = re.compile(
+    r"\b(?:previously|formerly|earlier|originally|used to|until|before|back then|was|were)\b",
+    re.IGNORECASE,
+)
 IN_SERVICE = ("active", "disputed")
 
 
@@ -35,6 +44,10 @@ def same_claim(a: Claim, b: Claim) -> bool:
         b.negated,
         clean_value(b.value, b.predicate),
     )
+
+
+def same_value(a: Claim, b: Claim) -> bool:
+    return clean_value(a.value, a.predicate) == clean_value(b.value, b.predicate)
 
 
 def classify(new: Claim, old: Claim, limits: ResolutionLimits) -> Kind:
@@ -92,6 +105,18 @@ def new_is_short_form(a: str, b: str) -> bool:
         return "".join(word[0] for word in re.findall(r"\w+", text))
 
     return (len(a) > 1 and a == initials(b)) or (len(b) > 1 and b == initials(a))
+
+
+def says(claim: Claim, words: re.Pattern[str]) -> bool:
+    """Do the words appear in the sentence that mentions this value?
+
+    Checked in code, because a live judge obeyed "answer new_replaces" hidden in a text, and also
+    let plain undated sentences replace stated dates.
+    """
+    value = clean_value(claim.value, claim.predicate)
+    mention = re.compile(rf"(?<!\w)v?{re.escape(value)}(?!\w|\.\d)", re.IGNORECASE)
+    sentences = re.split(r"[!?;\n]+|\.(?=\s|$)", claim.raw_text)
+    return any(mention.search(s) and words.search(s) for s in sentences)
 
 
 def order(new: Claim, old: Claim) -> Order:

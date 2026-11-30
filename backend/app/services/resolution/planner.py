@@ -15,7 +15,18 @@ from app.schemas.resolution import (
     Revival,
     Verdict,
 )
-from app.services.resolution.compare import IN_SERVICE, OPPOSITES, Kind, classify, order, same_claim
+from app.services.resolution.compare import (
+    CHANGE_WORDS,
+    IN_SERVICE,
+    OPPOSITES,
+    PAST_WORDS,
+    Kind,
+    classify,
+    order,
+    same_claim,
+    same_value,
+    says,
+)
 from app.services.resolution.compare import same_context as contexts_match
 
 MAX_QUESTIONS = 3  # per fact, so one busy entity cannot cause many LLM calls
@@ -82,9 +93,9 @@ class Planner:
         for position, i in enumerate(unclear):
             old = self.same_context[i]
             comparable = old.predicate == self.new.predicate
-            fallback: Kind = (
-                "conflict" if comparable and self.new.cardinality == "single" else "unrelated"
-            )
+            # Without an answer, two single values might conflict, so a human should look.
+            both_single = self.new.cardinality == old.cardinality == "single"
+            fallback: Kind = "conflict" if both_single else "unrelated"
             self.kinds[i] = fallback
             if not live(old):
                 continue
@@ -95,6 +106,13 @@ class Planner:
             verdict = self._judge(old)
             if verdict.relation != "unsure" and self._sure(verdict):
                 kind = FROM_VERDICT[verdict.relation]
+                # A live judge called "lives in Delhi" and "home is in Chennai" the same. Across
+                # two predicates, only equal values may be merged. Otherwise a fact would be lost.
+                if not comparable and kind in ("same", "vaguer", "adds_detail"):
+                    if not same_value(self.new, old):
+                        doubtful.append(old)
+                        continue
+                    kind = "same"
                 # Values of a multi-valued predicate live side by side whatever the judge says.
                 if kind == "conflict" and comparable and self.new.cardinality == "multi":
                     kind = "unrelated"
@@ -298,17 +316,20 @@ class Planner:
         new = self.new
         if not live(old):
             return "the dates do not show which came first"
+        change, past = says(new, CHANGE_WORDS), says(new, PAST_WORDS)
+        if not (change or past):
+            return "neither the dates nor the words show which came first"
         verdict = self._judge(old)
         if not self._sure(verdict):
             return f"the judge was not sure. {verdict.reason}"
-        if verdict.order == "new_replaces":
+        if verdict.order == "new_replaces" and change:
             if old.trust - new.trust > self.limits.judge_max_trust_gap:
                 return f"{old.source} is much more trusted than {new.source}"
             if new.latest < old.start:
                 return "the judge's answer does not fit the dates"
             ended.append(old)
             return None
-        if verdict.order == "new_is_older" and new.start <= old.start:
+        if verdict.order == "new_is_older" and past and new.start <= old.start:
             successors.append(old)
             return None
         return f"the dates do not show which came first. {verdict.reason}"
