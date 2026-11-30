@@ -3,7 +3,7 @@
 from typing import Literal
 from uuid import UUID
 
-from sqlalchemy import select
+from sqlalchemy import func, literal, select
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -51,6 +51,41 @@ async def resolve_entity(
     found = await _find_exact(session, workspace_id, normalized)
     assert found is not None  # the conflict proves that the row exists
     return found, "exact"
+
+
+async def find_entity(
+    session: AsyncSession, embedder: Embedder, workspace_id: UUID, name: str
+) -> Entity | None:
+    """For questions: the same matching, but nothing is ever created."""
+    normalized = normalize_name(name)
+    if not normalized:
+        return None
+    if found := await _find_exact(session, workspace_id, normalized):
+        return found
+    if found := await _find_alias(session, workspace_id, normalized):
+        return found
+    embedding = await embedder.embed(normalized)
+    return await _find_similar(session, workspace_id, normalized, "other", embedding)
+
+
+async def entities_in_text(session: AsyncSession, workspace_id: UUID, text: str) -> list[Entity]:
+    """Known entities whose name is in the text, longest name first."""
+    words = literal(f" {normalize_name(text)} ")
+    query = (
+        select(Entity)
+        .where(
+            Entity.workspace_id == workspace_id,
+            func.length(Entity.normalized_name) >= 2,  # "a" is in almost every sentence
+            func.strpos(words, func.concat(" ", Entity.normalized_name, " ")) > 0,
+        )
+        .order_by(func.length(Entity.normalized_name).desc(), Entity.normalized_name)
+    )
+    found: list[Entity] = []
+    for entity in await session.scalars(query):
+        # "Server A" inside "Server A Backup" is not a second entity.
+        if not any(f" {entity.normalized_name} " in f" {f.normalized_name} " for f in found):
+            found.append(entity)
+    return found
 
 
 async def _find_exact(session: AsyncSession, workspace_id: UUID, name: str) -> Entity | None:

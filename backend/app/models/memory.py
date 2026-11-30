@@ -12,6 +12,7 @@ from sqlalchemy import (
     BigInteger,
     CheckConstraint,
     DateTime,
+    FetchedValue,
     Float,
     ForeignKeyConstraint,
     Identity,
@@ -21,7 +22,7 @@ from sqlalchemy import (
     Uuid,
     func,
 )
-from sqlalchemy.dialects.postgresql import ARRAY, JSONB
+from sqlalchemy.dialects.postgresql import ARRAY, JSONB, TSVECTOR
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.core.db import Base
@@ -99,6 +100,7 @@ class Memory(Base):
         ),
         Index("ix_memories_lookup", "workspace_id", "subject_entity_id", "predicate", "status"),
         Index("ix_memories_object", "workspace_id", "object_entity_id"),
+        Index("ix_memories_search", "search_text", postgresql_using="gin"),
         Index("ix_memories_recorded", "workspace_id", "recorded_at"),
     )
 
@@ -131,6 +133,10 @@ class Memory(Base):
     confidence: Mapped[float] = mapped_column(Float)
     status: Mapped[str] = mapped_column(Text, server_default="active")
     embedding: Mapped[list[float]] = mapped_column(Vector(EMBEDDING_DIMENSIONS))
+    # Filled by Postgres (migration 0007). Deferred: large, and only needed for searching.
+    search_text: Mapped[str] = mapped_column(
+        TSVECTOR, FetchedValue(), server_onupdate=FetchedValue(), deferred=True
+    )
 
 
 class MemoryVersion(Base):

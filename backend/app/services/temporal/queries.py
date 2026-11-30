@@ -209,6 +209,7 @@ def to_fact(
             "end": row.valid_to,
             "end_latest": max((s.memory.valid_from_latest for s in successors), default=None),
             "replaced_by": [s.memory.id for s in successors],
+            "trust": row.source.trust_score,
             "trusted": trusted,
             "confidence": row.confidence,
             "last_confirmed": [memory.observed_at, *confirmed],

@@ -2,8 +2,9 @@
 
 import re
 from datetime import UTC, date, datetime, time, timedelta, tzinfo
+from typing import Protocol
 
-from app.schemas.ingestion import EventTime, Precision, ProposedFact
+from app.schemas.ingestion import EventTime, Precision
 
 ORDER: list[Precision] = ["exact", "day", "week", "month", "year"]  # finest first
 
@@ -44,6 +45,19 @@ NUMBERS = {
 } | {"a": 1, "an": 1}
 
 
+class TimeFields(Protocol):
+    """Facts and questions both have these."""
+
+    @property
+    def event_time(self) -> str | None: ...
+
+    @property
+    def time_precision(self) -> Precision | None: ...
+
+    @property
+    def time_expression(self) -> str | None: ...
+
+
 class TimeProblem(ValueError):
     """The proposed time is unusable. The message is shown to the LLM so it can correct it."""
 
@@ -55,7 +69,7 @@ def finest_supported(words: str) -> Precision:
     return "day"  # for example "on Diwali"
 
 
-def resolve_time(fact: ProposedFact, written_at: datetime, text: str) -> EventTime | None:
+def resolve_time(fact: TimeFields, written_at: datetime, text: str) -> EventTime | None:
     """`written_at` must be on the writer's clock: it decides both "today" and the timezone."""
     if fact.event_time is None:
         return None

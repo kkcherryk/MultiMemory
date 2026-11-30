@@ -9,6 +9,7 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 from sqlalchemy import URL
 
 from app.schemas.resolution import ResolutionLimits
+from app.schemas.retrieval import RetrievalLimits
 from app.schemas.store import TrustDefaults
 
 ProviderName = Literal["groq", "gemini", "openai"]
@@ -53,6 +54,7 @@ class Settings(BaseSettings):
 
     # Change one with, for example, RESOLUTION__REJECT_MAX_TRUST=0.4
     resolution: ResolutionLimits = Field(default_factory=ResolutionLimits)
+    retrieval: RetrievalLimits = Field(default_factory=RetrievalLimits)
 
     @property
     def trust_defaults(self) -> TrustDefaults:

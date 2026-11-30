@@ -27,6 +27,7 @@ class FactState(BaseModel):
     end_latest: datetime | None
     replaced_by: list[UUID]
     ended_by: UUID | None = None  # the status that retired the entity
+    trust: float = 0.5
     trusted: bool = True  # said or confirmed by a source that is not weak
     confidence: float
     last_confirmed: list[datetime]  # when trusted texts said so, the first one included

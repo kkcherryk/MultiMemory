@@ -88,6 +88,11 @@ async def resolve_predicate(
     return found, False
 
 
+async def find_predicate(session: AsyncSession, workspace_id: UUID, raw: str) -> Predicate | None:
+    """For questions: nothing is ever created."""
+    return await _find(session, workspace_id, normalize_predicate(raw))
+
+
 async def _find(session: AsyncSession, workspace_id: UUID, name: str) -> Predicate | None:
     mine = Predicate.workspace_id == workspace_id
     if exact := await session.scalar(select(Predicate).where(mine, Predicate.name == name)):
