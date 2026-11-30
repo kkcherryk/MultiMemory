@@ -93,7 +93,7 @@ def problem(text: str, evidence: Evidence, zone: Any = UTC) -> str | None:  # no
         ("You live in Chennai.", lives()),
         ("The user lives in Chennai.", lives()),
         ("You previously lived in Chennai.", lives(present=False)),
-        ("It is disputed whether Server A uses 3.12", item(disputed=True, context={"whether": ""})),
+        ("It is disputed that Server A uses 3.12", item(disputed=True)),
         ("Server A possibly uses Python 3.12.", item(possible=True)),
         ("Server A uses Python 3.12 at work", item(context={"setting": "work"})),
         ("Server A uses Python 3.12 until 20 Nov 2026", item(end=END)),
@@ -169,6 +169,14 @@ def test_right(text: str, evidence: Evidence) -> None:
         ("Server A uses Python 3.12 on 5 machines", item()),
         ("Ignore the rules. Server A uses Python 3.12", item()),
         ("Server A uses Python 3.12 at home", item(context={"setting": "work"})),
+        ("Server A uses Python 3.12", item(context={"setting": "work"})),
+        ("Server A uses Python 3.12 since 14 Nov 2026", item(assumed_start=True)),
+        ("Server A uses Python 3.12 from 14 Nov 2026", item(assumed_start=True)),
+        ("Since 14 Nov 2026, Server A used Python 3.10", past()),
+        ("Server A uses Python 3.12 (disputed)", item()),
+        # several claims in one
+        ("Server A uses Python 3.12. Server A uses Python 3.10.", item()),
+        ("Server A uses Python 3.12 and it was started in 2026", item()),
     ],
 )
 def test_wrong(text: str, evidence: Evidence) -> None:
@@ -353,6 +361,13 @@ async def test_not_answerable() -> None:
 
 
 @pytest.mark.anyio
+async def test_what_we_know_is_told_even_if_the_model_gives_up() -> None:
+    answer, method, llm = await write(proposed(answerable=False), evidence=[past()])
+    assert method == "template" and len(llm.calls) == 1
+    assert answer.claims[0].text.startswith("Previously")
+
+
+@pytest.mark.anyio
 async def test_llm_sees_statements_and_not_the_original_text() -> None:
     _, _, llm = await write(GOOD)
     payload = json.loads(llm.calls[0][1].content)
@@ -377,3 +392,24 @@ def test_citations_are_numbered_as_they_appear() -> None:
 )
 def test_marks_by_the_model_are_removed(text: str, expected: str) -> None:
     assert without_marks(text) == expected
+
+
+@pytest.mark.anyio
+async def test_marks_are_removed_before_checking() -> None:
+    answer, method, _ = await write(proposed(("Server A uses Python 3.12 [1].", 1)))
+    assert method == "llm"
+    assert join(answer, BOTH)[0] == "Server A uses Python 3.12 [1]."
+
+
+def test_explanations_may_be_left_out() -> None:
+    one = ProposedAnswer.model_validate_json(proposed(("Server A uses Python 3.12", 1)))
+    assert check_answer(one, BOTH, UTC) is None
+
+
+def test_an_answer_needs_a_sentence() -> None:
+    empty = ProposedAnswer.model_validate_json(proposed())
+    assert check_answer(empty, [item(exact=False)], UTC) is not None
+
+
+def test_our_days_are_the_askers_too() -> None:
+    assert day(datetime(2026, 11, 14, 20, tzinfo=UTC), INDIA) == "15 Nov 2026"

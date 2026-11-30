@@ -82,9 +82,14 @@ def check_claim(claim: ProposedClaim, item: Evidence, zone: tzinfo) -> str | Non
         return "write the subject before the value"
     # Only what is around the name and the value is free text.
     rest = f"{text[: name.start()]} {text[name.end() : value.start()]} {text[value.end() :]}"
+    for setting in item.context.values():
+        if not _find(rest, [setting]):
+            return f'it holds only for "{setting}", so say that'
     for detail in [*item.context.values(), item.source, *item.path]:
         if found := _find(rest, [detail]):
             rest = f"{rest[: found.start()]} {rest[found.end() :]}"
+    if item.assumed_start and not item.planned and re.search(r"\b(?:since|from)\b", rest):
+        return "the beginning is not known, so say first recorded instead of since"
     rest, problem = _check_dates(rest, item, zone)
     return problem or _check_meaning(rest, item) or _check_words(rest, item)
 

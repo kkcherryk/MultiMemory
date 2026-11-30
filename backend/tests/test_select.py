@@ -302,3 +302,51 @@ def test_future_answer_is_planned() -> None:
     [item] = choose([state("3.14", 60)], moment=instant(70)).evidence
     assert (item.role, item.planned, item.present) == ("answer", True, False)
     assert not any(e.planned for e in choose(chain()).evidence)
+
+
+def test_overlap_of_two_uncertain_ends_is_only_possible() -> None:
+    # It began on day 5 to 9 and ended on day 8 to 12, so it may have lasted no time at all.
+    fact = state(start=5, start_latest=at(9), end=at(8), end_latest=at(12))
+    assert during(fact, Moment(start=at(0), end=at(20))) == "possible"
+
+
+def test_disputed_plan_is_not_shown_as_a_plan() -> None:
+    facts = [state("3.12", 20), state("3.14", 50, status="disputed")]
+    assert short(choose(facts)) == [("3.12", "answer")]
+
+
+def test_disputed_fact_is_not_the_previous_one() -> None:
+    new = state("3.12", 20)
+    old = state("3.11", 10, end=at(20), status="disputed", replaced_by=[new.memory_id])
+    assert short(choose([old, new])) == [("3.12", "answer")]
+
+
+def test_no_answer_is_not_a_fallback() -> None:
+    assert not choose([], context={"setting": "home"}).context_fallback
+    ended = state("Go", 0, end=at(10))
+    assert not choose([ended], context={"setting": "home"}).context_fallback
+
+
+def test_history_says_why_it_ended() -> None:
+    facts = [*chain(), state("decommissioned", 30, predicate="has_status")]
+    found = choose(end_facts(facts, retirements(facts, "server")), kind="history")
+    assert short(found)[-1] == ("decommissioned", "past")
+
+
+def test_open_question_is_answered_by_everything() -> None:
+    assert all(e.exact for e in choose([state()], predicates=set(), open=True).evidence)
+
+
+def test_history_leaves_out_what_was_never_true() -> None:
+    facts = [state("3.11", 5, end=at(5)), state("3.12", 5)]
+    assert short(choose(facts, kind="history")) == [("3.12", "answer")]
+
+
+def test_explanations_have_a_fixed_order() -> None:
+    plan = uuid4()
+    facts = [*chain()[:2], state("3.12", 20, memory_id=uuid4())]
+    facts[1] = facts[1].model_copy(update={"replaced_by": [facts[2].memory_id]})
+    facts[2] = facts[2].model_copy(update={"end": at(50), "replaced_by": [plan]})
+    facts.append(state("3.14", 50, memory_id=plan))
+    expected = [("3.12", "answer"), ("3.10", "past"), ("3.14", "planned")]
+    assert short(choose(facts)) == short(choose(facts[::-1])) == expected

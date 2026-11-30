@@ -272,16 +272,25 @@ def test_facts_that_are_not_a_change(bad: dict[str, object]) -> None:
         change(facts=[state("3.10", 9, **bad)], change_value="3.10")
 
 
+HISTORY_BEFORE = {"kind": "history", "when": "before"}
+MADE_UP_DATE = {
+    "when": "before",
+    "time_expression": "before the migration",
+    "event_time": "2026-10-01",
+    "time_precision": "day",
+}
+NAMED_CHANGE = {"when": "before", "change_value": "3.12"}
+
+
 @pytest.mark.anyio
 @pytest.mark.parametrize(
     ("text", "changes", "field", "expected"),
     [
-        (
-            "Before it moved?",
-            {"entities": [], "kind": "history", "when": "before"},
-            "kind",
-            "value",
-        ),
+        ("Before it moved?", {"entities": [], **HISTORY_BEFORE}, "kind", "value"),
+        ("Server A before the migration?", MADE_UP_DATE, "event_time", None),
+        ("Server A before the migration?", MADE_UP_DATE, "when", "before"),
+        ("Server A previously?", {"when": "before"}, "kind", "history"),
+        ("What was Server A previously, before 3.12?", NAMED_CHANGE, "when", "before"),
         ("How did Server A change?", {"kind": "history"}, "kind", "history"),
         ("What do I use at college?", {"entities": []}, "entities", ["user"]),
         ("Tell me which servers use it", {"entities": []}, "entities", []),
@@ -305,3 +314,13 @@ def test_next_month_by_our_own_calendar() -> None:
 def test_tomorrow() -> None:
     result = moment(dated("during", "tomorrow", "2026-01-01"), "x tomorrow?")
     assert result and result.start == datetime(2026, 12, 1, tzinfo=UTC)
+
+
+def test_the_nearest_planned_change_is_meant() -> None:
+    first, second = uuid4(), uuid4()
+    facts = [
+        state("3.8", 0, end=at(50), replaced_by=[first]),
+        state("3.9", 50, end=at(60), replaced_by=[second], memory_id=first),
+        state("3.10", 60, memory_id=second),
+    ]
+    assert change(facts=facts)[0].start == at(50) - INSTANT
