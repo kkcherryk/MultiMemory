@@ -8,7 +8,7 @@ and explain why.
 
 Built for the SpectoV National Hackathon (SNH'26), challenge SNH-AI-03.
 
-> Status: **Module 5 (dependencies)**. Conflicts, history and cascades work; there is no API yet.
+> Status: **Module 6 (answers)**. Questions get checked answers with citations; there is no API yet.
 
 ## Architecture
 

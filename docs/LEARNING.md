@@ -435,3 +435,102 @@ of endpoints, so this must end. A test compares random graphs with a simple mome
 **3. How does undo work?**
 The cascade never changed the memories. Ends and alerts are calculated from the accepted status. When
 it is rejected, the next calculation finds no retirement, clears the alerts and logs "Undone".
+
+---
+
+## Module 6: Retrieval and verified answers (RAG)
+
+### What it does
+
+RAG means *Retrieval-Augmented Generation*: first find the right facts, then let an LLM answer with
+only those. Plain RAG finds similar text and leaves it to the LLM to choose between old and new. Here
+wrong facts are removed **before** the LLM sees anything, and its answer is checked **afterwards**.
+
+```
+question
+  -> understand   (LLM call 1, checked by code)
+  -> find         entities (never created), the asked time, search in Postgres
+  -> filter       true at that time? right setting? not retired? not rejected?
+  -> rank         meaning + keywords + confidence + trust + recency
+  -> write        (LLM call 2, sees only numbered facts)
+  -> verify       by code; a wrong answer is sent back once, then our own sentences are used
+  -> "Server A uses Python 3.12 since 14 Nov 2026 [1]. It ... [2]."
+```
+
+### Key files (in `backend/app/services/retrieval/`)
+
+| File | Job |
+|---|---|
+| `query.py` | Understands the question. Everything the LLM read must really be in it |
+| `when.py` | "last month", "before the migration" become a moment |
+| `search.py` | Vector and keyword search in one database |
+| `select.py` | Filter, context, ranking, and which past facts explain the answer |
+| `answer.py` | Prompt, our own sentences, citations |
+| `verify.py` | Checks each sentence against the one fact that it cites |
+| `service.py` | Runs the steps |
+
+Also new: `llm/extras.py` (reply cache, backup provider) and migration 0007 (full-text column).
+
+### Decisions and why
+
+- **Filter by time before the LLM.** "3.10" and "3.12" are almost equal as vectors, so similarity
+  cannot tell which is current. Dates can.
+- **One sentence, one fact.** Then every word can be checked: the subject, its position before the
+  value, the value, each date and whether it is a beginning or an end, present or past, denied,
+  disputed, possible, the setting. Any word outside the fact and a fixed list is refused.
+- **Refusing a good sentence is cheap, accepting a wrong one is not.** The fallback is a correct
+  sentence written by code. A test proves that all 960 kinds of our own sentences pass the check.
+- **No evidence, no LLM.** It cannot invent an answer if it is not asked.
+- **A question never creates entities.** Otherwise a typo would add a server that does not exist.
+- **Code decides the time.** The LLM copies "last month", code does the calendar. "Before the
+  migration" is looked up in the timeline, and the answer says which change was meant.
+- **RRF (reciprocal rank fusion).** Vector and keyword scores have different scales, so positions
+  are added (`1 / (60 + rank)`) instead. Confidence, trust and recency then adjust it a little.
+- **Old versions are filtered inside SQL.** If the top 50 were taken first and filtered afterwards,
+  fifty old versions could push out the current one.
+- **Postgres full-text instead of Elasticsearch.** Same database, same transaction, same filters.
+  Postgres keeps the column up to date by itself.
+- **One snapshot.** All reads of a question use REPEATABLE READ, so a fact saved meanwhile cannot
+  give a mixture of old and new.
+- **No LangChain.** There are few steps and they are our own. Every line can be explained.
+- **The original text is not given to the LLM**, only the facts. Less text, and fewer hidden
+  instructions. A value can still contain some, and then the check refuses what the LLM makes of it.
+- **The backup LLM is off by default.** It sends the text to a second company, so a human decides.
+- **The reply cache is off by default and refused in production.** It stores answers on disk.
+
+### What real models got wrong
+
+| Model said | What code does now |
+|---|---|
+| "before it moved to 3.12" asks for the whole history | before/after always asks for one time |
+| made up 1 October for "before the migration" | words without a date are an event, looked up in the timeline |
+| forgot the user in "which language do I use" | adds "user" if the question says I or my |
+| "user uses Python", without "at college" | a setting must be named |
+| "cannot be answered" for a denied or retired fact | if the asked relation is known, our own sentence tells it |
+
+### Known limits
+
+- The time words and the list of harmless words are English.
+- The check proves names, values, dates, tense and denials. It cannot prove that the facts are a
+  complete answer to the question.
+- Ranking weights are guesses until Module 9 measures them.
+- Vector search looks at every memory of the workspace. An index comes when there are many.
+- Without an entity in the question, at most 10 entities and 50 facts per search are looked at.
+- Context values are compared as words: "college" and "university" are different.
+- If the writer and the asker are in different timezones, a day can differ by one.
+- "Affected" questions use the alerts of Module 5, which have no own `known_at`.
+
+### Interview questions
+
+**1. How do you stop the LLM from hallucinating?**
+Three times. Before: it gets only facts that were true at the asked time, and is not asked if there
+are none. During: it must return one sentence per fact, with the number of that fact. After: code
+compares each sentence with that fact, word by word. Two failures give an answer written by code.
+
+**2. Is a citation not enough?**
+No. A model can write "Server A uses 3.10 [1]" while [1] says 3.12. It can also cite an old fact and
+write "currently". So code checks the value, the dates and the tense of every cited sentence.
+
+**3. Why combine vector and keyword search?**
+Vectors find the same meaning in other words, but they mix up 3.10 and 3.12. Keywords find exact
+names and numbers, but not synonyms. RRF combines them by position, so no scale has to be tuned.
