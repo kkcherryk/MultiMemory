@@ -58,7 +58,7 @@ async def test_respects_retry_after(sleep: AsyncMock) -> None:
 
 
 async def test_long_quota_wait_fails_fast(sleep: AsyncMock) -> None:
-    with pytest.raises(llm.LLMUnavailableError):
+    with pytest.raises(llm.LLMUnavailableError, match="usage limit is reached"):
         await call(replies(httpx.Response(429, headers={"retry-after": "3600"})))
     sleep.assert_not_awaited()
 

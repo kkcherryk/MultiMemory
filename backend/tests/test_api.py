@@ -735,7 +735,7 @@ async def test_the_second_answer_is_told_that_it_is_settled(api: Api) -> None:
     await api.world.version("3.10", 0)
     await dispute(api, "3.12", 10)
     seen = await api.conflict()
-    await api.resolve("reject")
+    await api.resolve("keep_both")
     path = f"/conflicts/{seen['memory']['id']}/resolve"
     body = {"answer": "replace", "reason": "x", "version": seen["version"]}
     response = await api.client.post(path, json=body)

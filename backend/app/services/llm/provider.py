@@ -74,6 +74,10 @@ class OpenAICompatibleProvider:
                     break  # for example a daily quota: waiting here would hang the request
             if attempt < MAX_ATTEMPTS - 1:
                 await asyncio.sleep(wait)
+        if problem == "HTTP 429":
+            raise LLMUnavailableError(
+                "The AI model's usage limit is reached (HTTP 429). Please try again later."
+            )
         raise LLMUnavailableError(f"LLM provider is unavailable ({problem})")
 
 
