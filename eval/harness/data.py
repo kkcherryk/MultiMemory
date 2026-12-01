@@ -13,7 +13,7 @@ from app.schemas.retrieval import QueryRequest
 from app.services.extraction.names import normalize_name
 
 DATASETS = Path(__file__).resolve().parents[1] / "datasets"
-Split = Literal["dev", "test"]
+Split = Literal["dev", "test", "long"]
 Category = Literal[
     "supersession",
     "paraphrase",
@@ -24,6 +24,7 @@ Category = Literal[
     "multi",
     "doubt",
     "unknown",
+    "long",
 ]
 
 
@@ -109,11 +110,13 @@ def parse(text: str) -> list[Scenario]:
 
 
 def load(split: Split | None = None) -> list[Scenario]:
-    everything = parse((DATASETS / "scenarios.json").read_text(encoding="utf-8"))
+    everything: list[Scenario] = []
+    for name in ("scenarios.json", "long.json"):
+        everything += parse((DATASETS / name).read_text(encoding="utf-8"))
     return [s for s in everything if split in (None, s.split)]
 
 
-def fingerprint(scenarios: list[Scenario]) -> str:
-    """The test set is frozen: a change of one letter changes this, and a test fails."""
-    data = [s.model_dump(mode="json") for s in scenarios if s.split == "test"]
+def fingerprint(scenarios: list[Scenario], split: Split = "test") -> str:
+    """These sets are frozen: a change of one letter changes this, and a test fails."""
+    data = [s.model_dump(mode="json") for s in scenarios if s.split == split]
     return hashlib.sha256(json.dumps(data, sort_keys=True).encode()).hexdigest()

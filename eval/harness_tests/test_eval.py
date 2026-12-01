@@ -26,6 +26,7 @@ from tests.fakes import FakeEmbedder, FakeLLM, fact, reply
 
 # The test set was frozen before any system was run on it. Do not update this after a run.
 FROZEN = "06b02641d7def44e9a12b123b8f67be9af08527971df84aab6e3b2e36e7607b7"
+FROZEN_LONG = "b7794c48f04240319138be4982021186bc4b53ed08d2f12331a52862a17d4f0e"
 
 
 # --- The data ---
@@ -34,24 +35,33 @@ FROZEN = "06b02641d7def44e9a12b123b8f67be9af08527971df84aab6e3b2e36e7607b7"
 def test_the_data_is_sound() -> None:
     scenarios = load()
     splits = Counter(s.split for s in scenarios)
-    assert splits == {"dev": 20, "test": 40}
+    assert splits == {"dev": 20, "test": 40, "long": 6}
     for split in ("dev", "test"):
         assert len({s.category for s in load(split)}) == 9
 
 
 def test_the_test_set_is_frozen() -> None:
     assert fingerprint(load()) == FROZEN
+    assert fingerprint(load(), "long") == FROZEN_LONG
 
 
-def test_the_json_is_what_the_script_writes() -> None:
+def test_long_histories_are_long() -> None:
+    for scenario in load("long"):
+        assert len(scenario.inputs) >= 23 and len(scenario.questions) == 10
+
+
+@pytest.mark.parametrize(
+    ("script", "data"), [("write_scenarios", "scenarios"), ("write_long", "long")]
+)
+def test_the_json_is_what_the_script_writes(script: str, data: str) -> None:
     import importlib.util
 
-    path = Path(__file__).parents[1] / "datasets" / "write_scenarios.py"
-    spec = importlib.util.spec_from_file_location("write_scenarios", path)
+    folder = Path(__file__).parents[1] / "datasets"
+    spec = importlib.util.spec_from_file_location(script, folder / f"{script}.py")
     assert spec and spec.loader
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
-    stored = json.loads(path.with_name("scenarios.json").read_text(encoding="utf-8"))
+    stored = json.loads((folder / f"{data}.json").read_text(encoding="utf-8"))
     assert stored == json.loads(json.dumps(module.SCENARIOS))
 
 
@@ -137,6 +147,7 @@ def test_the_fingerprint_notices_every_change_of_the_test_set() -> None:
     one = fingerprint([make(split="test")])
     assert one != fingerprint([make(split="test", question={"text": "Which Python is it?"})])
     assert fingerprint([make()]) == fingerprint([make(id="y")])  # development may change
+    assert fingerprint([make(split="long")], "long") != fingerprint([], "long")
 
 
 # --- Scoring ---
@@ -430,6 +441,11 @@ async def test_the_nearest_texts_are_found() -> None:
     await system.ask(make().questions[0])
     memories = json.loads(llm.calls[0][1].content)["memories"]
     assert len(memories) == 5 and memories[0]["text"] == base.text
+    wide = Rag("x", "X", FakeLLM(ANSWER), WordEmbedder(), careful=True, top_k=7)
+    wide._store = system._store
+    await wide.ask(make().questions[0])
+    assert isinstance(wide._provider, FakeLLM)
+    assert len(json.loads(wide._provider.calls[0][1].content)["memories"]) == 7
 
 
 @pytest.mark.anyio

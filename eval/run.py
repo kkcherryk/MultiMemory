@@ -24,7 +24,7 @@ from harness.replies import (  # noqa: E402
 )
 from harness.report import write_report  # noqa: E402
 from harness.run import Results, run_all, save  # noqa: E402
-from harness.systems import MultiMemory, Rag  # noqa: E402
+from harness.systems import MultiMemory, Rag, System  # noqa: E402
 
 EVAL = ROOT / "eval"
 PROVIDER = "groq"
@@ -33,7 +33,7 @@ MODEL = DEFAULT_MODELS[PROVIDER]  # fixed, so all systems and all days use the s
 
 async def main() -> int:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--split", choices=["dev", "test"], required=True)
+    parser.add_argument("--split", choices=["dev", "test", "long"], required=True)
     parser.add_argument("--offline", action="store_true", help="only saved replies, no key")
     parser.add_argument("--only", help="one scenario, without a report")
     args = parser.parse_args()
@@ -53,11 +53,15 @@ async def main() -> int:
         replies = SavedReplies(path, MODEL, provider)
         embedder = FastEmbedder()
         await embedder.embed("warm up")  # loading the model is not the latency of the first text
-        systems = [
+        systems: list[System] = [
             Rag("naive", "Naive RAG", replies, embedder, careful=False),
             Rag("careful", "Date-aware RAG", replies, embedder, careful=True),
-            MultiMemory(sessions, replies, embedder, settings),
         ]
+        if args.split == "long":
+            # Reads four times as much. Nearly everything that a story has to offer.
+            title = "Date-aware RAG, top 20"
+            systems.append(Rag("careful20", title, replies, embedder, careful=True, top_k=20))
+        systems.append(MultiMemory(sessions, replies, embedder, settings))
         try:
             found = await run_all(systems, scenarios, replies.meter)
         except QuotaReachedError:

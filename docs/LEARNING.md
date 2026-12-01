@@ -707,6 +707,11 @@ the answers with the expected ones.
 - **A strong baseline too.** Beating a RAG that cannot see dates proves little.
 - **20 stories for development, 40 for the test.** The test stories are frozen by a fingerprint that
   a unit test checks. They are run once. Otherwise we would tune on the questions.
+- **Six long histories** (23 to 26 texts, 10 questions each) have a report of their own. They were
+  added after the baselines had been run on the development stories, which were too short to test
+  retrieval, and before MultiMemory had been run on anything. They are frozen too. Here a third
+  baseline reads the top 20 instead of 5, so that nobody can say that 5 was chosen against it.
+- **Expected answers of tables are looked up by code,** so a history has only one source of truth.
 - **Values are scored, not wording.** Every system must name the values of its answer. All expected
   ones and no other is right. For MultiMemory they are the citations that answer the question.
 - **Code scores.** An LLM as a judge would cost quota, vary, and may prefer a style.
@@ -724,6 +729,8 @@ the answers with the expected ones.
 - **The stories are tiny.** A store of four texts fits into the top five, so retrieval can hardly
   fail and the LLM sees everything, sorted out by its prompt. That favours the baselines. On the
   development stories naive RAG reached 69% (22 of 32) and date-aware RAG 94% (30 of 32).
+- The long histories are still small. A store with thousands of texts was not tested, because every
+  text costs an LLM call.
 - We wrote the stories and the system, so they may suit it without our noticing.
 - One small model, English only.
 - Contradictions are judged per text. A text with two facts counts once.

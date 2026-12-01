@@ -8,7 +8,12 @@ from harness.run import InputResult, QuestionResult, Results, ScenarioResult
 from harness.score import Rate, compare
 
 OURS = "multimemory"
-COLORS = {"naive": "#9aa3ad", "careful": "#5b8fc9", "multimemory": "#1f9d73"}
+COLORS = {
+    "naive": "#9aa3ad",
+    "careful": "#5b8fc9",
+    "careful20": "#2f5f9e",
+    "multimemory": "#1f9d73",
+}
 Pick = Callable[[QuestionResult], bool]
 Step = InputResult | QuestionResult
 

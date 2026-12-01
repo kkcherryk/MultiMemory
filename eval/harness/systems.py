@@ -86,13 +86,21 @@ class Rag:
     """Stores every text, finds the nearest ones, and lets the LLM answer."""
 
     def __init__(
-        self, name: str, title: str, provider: LLMProvider, embedder: Embedder, *, careful: bool
+        self,
+        name: str,
+        title: str,
+        provider: LLMProvider,
+        embedder: Embedder,
+        *,
+        careful: bool,
+        top_k: int = TOP_K,
     ) -> None:
         self.name = name
         self.title = title
         self._provider = provider
         self._embedder = embedder
         self._careful = careful
+        self._top_k = top_k
         self._store: list[tuple[list[float], Input]] = []
 
     async def start(self) -> None:
@@ -108,7 +116,7 @@ class Rag:
         payload: dict[str, object] = {"question": question.text}
         if self._careful:
             payload["asked_at"] = question.at.isoformat()
-        payload["memories"] = [self._show(item) for _, item in ranked[:TOP_K]]
+        payload["memories"] = [self._show(item) for _, item in ranked[: self._top_k]]
         messages = [
             ChatMessage(role="system", content=CAREFUL if self._careful else PLAIN),
             ChatMessage(role="user", content=json.dumps(payload, ensure_ascii=False)),
