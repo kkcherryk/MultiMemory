@@ -712,6 +712,9 @@ the answers with the expected ones.
   retrieval, and before MultiMemory had been run on anything. They are frozen too. Here a third
   baseline reads the top 20 instead of 5, so that nobody can say that 5 was chosen against it.
 - **Expected answers of tables are looked up by code,** so a history has only one source of truth.
+- **One model per reported table.** The test and long sets use Groq. Development uses Gemini, so that
+  it does not eat the quota of the final runs. Several accounts at one provider would be against its
+  rules.
 - **Values are scored, not wording.** Every system must name the values of its answer. All expected
   ones and no other is right. For MultiMemory they are the citations that answer the question.
 - **Code scores.** An LLM as a judge would cost quota, vary, and may prefer a style.

@@ -19,6 +19,9 @@ from harness.replies import Meter
 from harness.score import is_correct
 from harness.systems import System
 
+# One model per reported table. Development is not reported, so it may use another free quota.
+PROVIDERS = {"dev": "gemini", "test": "groq", "long": "groq"}
+
 
 class InputResult(BaseModel):
     contradicts: bool

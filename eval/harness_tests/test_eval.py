@@ -19,7 +19,7 @@ from harness import replies as replies_module
 from harness.data import Input, Question, Scenario, fingerprint, load, parse, problems
 from harness.replies import Meter, MissingReplyError, QuotaReachedError, SavedReplies
 from harness.report import accuracy, detection, duplicates, write_report
-from harness.run import Results, run_all
+from harness.run import PROVIDERS, Results, run_all
 from harness.score import Rate, compare, is_correct
 from harness.systems import Answer, MultiMemory, Rag, Told, values_of
 from tests.fakes import FakeEmbedder, FakeLLM, fact, reply
@@ -306,6 +306,11 @@ async def test_an_empty_quota_stops_the_run_and_saves_nothing(tmp_path: Path) ->
 
 
 # --- Systems and runs ---
+
+
+def test_both_reported_tables_use_one_model() -> None:
+    assert set(PROVIDERS) == {s.split for s in load()}
+    assert PROVIDERS["test"] == PROVIDERS["long"]
 
 
 class Perfect:

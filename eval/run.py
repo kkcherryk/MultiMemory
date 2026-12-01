@@ -23,12 +23,10 @@ from harness.replies import (  # noqa: E402
     counting_provider,
 )
 from harness.report import write_report  # noqa: E402
-from harness.run import Results, run_all, save  # noqa: E402
+from harness.run import PROVIDERS, Results, run_all, save  # noqa: E402
 from harness.systems import MultiMemory, Rag, System  # noqa: E402
 
 EVAL = ROOT / "eval"
-PROVIDER = "groq"
-MODEL = DEFAULT_MODELS[PROVIDER]  # fixed, so all systems and all days use the same one
 
 
 async def main() -> int:
@@ -38,19 +36,21 @@ async def main() -> int:
     parser.add_argument("--only", help="one scenario, without a report")
     args = parser.parse_args()
     settings = get_settings()
+    name = PROVIDERS[args.split]
+    model = DEFAULT_MODELS[name]
     scenarios = [s for s in load(args.split) if args.only in (None, s.id)]
     engine = create_engine(settings)
     sessions = async_sessionmaker(engine, expire_on_commit=False)
     async with httpx.AsyncClient(timeout=60) as client:
         provider = None
         if not args.offline:
-            if settings.groq_api_key is None:
-                print("Set GROQ_API_KEY in .env, or use --offline")
+            secret = settings.gemini_api_key if name == "gemini" else settings.groq_api_key
+            if secret is None:
+                print(f"Set {name.upper()}_API_KEY in .env, or use --offline")
                 return 2
-            key = settings.groq_api_key.get_secret_value()
-            provider = counting_provider(client, PROVIDER, key, MODEL)
-        path = EVAL / "replies" / f"{MODEL.replace('/', '_')}.jsonl"
-        replies = SavedReplies(path, MODEL, provider)
+            provider = counting_provider(client, name, secret.get_secret_value(), model)
+        path = EVAL / "replies" / f"{model.replace('/', '_')}.jsonl"
+        replies = SavedReplies(path, model, provider)
         embedder = FastEmbedder()
         await embedder.embed("warm up")  # loading the model is not the latency of the first text
         systems: list[System] = [
@@ -78,7 +78,7 @@ async def main() -> int:
         return 0
     results = Results(
         split=args.split,
-        model=MODEL,
+        model=model,
         rehearsal=False,
         titles={s.name: s.title for s in systems},
         results=found,
