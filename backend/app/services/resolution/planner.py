@@ -265,6 +265,12 @@ class Planner:
             if problem:
                 return self._flag(unclear, problem)
 
+        # Only a human settles a dispute. A newer fact that ended it would make it accepted history,
+        # and as a successor it would end a fact although nobody has accepted it.
+        waiting = [c for c in ended + successors if c.status == "disputed"]
+        ended = [c for c in ended if c.status != "disputed"]
+        successors = [c for c in successors if c.status != "disputed"]
+
         # 3.12, then 3.12 again (merged), then news of 3.10 in between: 3.12 came back.
         revived = [
             Revival(memory_id=c.id, status=old.status, valid_to=old.valid_to)
@@ -289,6 +295,7 @@ class Planner:
             why = (
                 f"Stored as history: {phrase(new)} from {day(new.start)} was later replaced by "
                 f"{phrase(first)} on {day(first.start)}. It arrived late."
+                f"{still_waiting(waiting)}"
             )
             return self._result(
                 "REPLACE",
@@ -302,14 +309,16 @@ class Planner:
             )
         if ended:
             why = "Replaced: " + "; ".join(self._reason(c) for c in ended) + "."
+            why += still_waiting(waiting)
             return self._result(
                 "REPLACE", why, "active", ended + refined, links=links, endings=endings
             )
         if refined:
             names = ", ".join(f'"{c.value}"' for c in refined)
             why = f'Updated: "{new.value}" adds detail to {names} without contradicting it.'
+            why += still_waiting(waiting)
             return self._result("UPDATE", why, "active", refined, links=links)
-        return self._coexist()
+        return self._coexist(waiting)
 
     def _judge_time(self, old: Claim, ended: list[Claim], successors: list[Claim]) -> str | None:
         """Sorts `old` into ended or successors, or returns why a human must decide."""
@@ -369,7 +378,7 @@ class Planner:
         why = f"Needs review: {phrase(self.new)} may contradict {names}, and {reason}."
         return self._result("FLAG_FOR_REVIEW", why, "disputed", others, links=links)
 
-    def _coexist(self) -> Plan:
+    def _coexist(self, waiting: list[Claim]) -> Plan:
         new = self.new
         friends = [
             c
@@ -380,8 +389,11 @@ class Planner:
             why = f"Coexists: {phrase(new)} can be true together with what is already known."
         elif self.other_context:
             why = f"Coexists: {phrase(new)} applies in a different context, so both can be true."
+        elif waiting:
+            why = f"Stored: nothing accepted conflicts with {phrase(new)}."
         else:
             why = f"Stored: nothing already known conflicts with {phrase(new)}."
+        why += still_waiting(waiting)
         near = sorted(friends + self.other_context, key=lambda c: -c.similarity)[:MAX_COEXIST_LINKS]
         links = [Link(start=new.id, end=c.id, type="coexists_with") for c in near]
         return self._result("COEXIST", why, "active", near, links=links)
@@ -433,6 +445,12 @@ class Planner:
 
 def live(claim: Claim) -> bool:
     return claim.status in IN_SERVICE
+
+
+def still_waiting(claims: list[Claim]) -> str:
+    if not claims:
+        return ""
+    return f" Disputed and still waiting for a human: {', '.join(phrase(c) for c in claims)}."
 
 
 def day(moment: datetime) -> str:

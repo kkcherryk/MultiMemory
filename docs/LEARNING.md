@@ -574,6 +574,8 @@ FastAPI makes the documentation at `/docs` from our Pydantic models.
 - **Readers cannot write.** Their transaction is read-only, and all of a response shows one moment.
 - **Errors never repeat the input.** Not in the response and not in the log, because it is private.
   The request id joins the two.
+- **Only a human settles a dispute.** Module 3 first let a newer fact close it, which made an
+  unaccepted fact accepted history. Now a disputed fact is neither ended nor ends another one.
 - **Six answers for a conflict.** "It changed" keeps the old fact as history, "it was never true"
   rejects it, and "it was earlier" makes the new one history. A yes or no could not tell them apart.
 - **A human's answer obeys the dates too.** An answer that does not fit them is refused (422).
@@ -592,7 +594,7 @@ FastAPI makes the documentation at `/docs` from our Pydantic models.
 - If the connection breaks during a batch, the finished rows stay.
 - Page numbers shift if facts arrive while somebody is paging.
 - A page of memories loads the facts of each entity on it. That is fine for hundreds of facts.
-- A newer fact still closes an older dispute by itself (Module 3), so it can leave the inbox unanswered.
+- A dispute waits until a human answers, so the inbox can grow.
 
 ### Interview questions
 

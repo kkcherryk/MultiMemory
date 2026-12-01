@@ -661,3 +661,54 @@ async def test_trust_of_a_confirmation_moves_alerts(api: Api) -> None:
     [monitor] = [s for s in await api.get("/sources") if s["name"] == "monitor"]
     await api.client.patch(f"/sources/{monitor['id']}", json={"trust_score": 0.1})
     assert await api.get("/impacts") == []
+
+
+# --- A dispute waits for a human, whatever arrives meanwhile ---
+
+
+async def waiting_dispute(api: Api) -> None:
+    await api.world.version("3.10", 0)
+    await dispute(api, "3.12", 10)
+    await api.world.version("3.13", 20)
+
+
+async def test_newer_fact_leaves_the_dispute_open(api: Api) -> None:
+    await waiting_dispute(api)
+    assert await api.state() == [
+        ("3.10", "historical", 20),
+        ("3.12", "disputed", None),
+        ("3.13", "active", None),
+    ]
+    assert (await api.conflict())["memory"]["value"] == "3.12"
+    memory = (await api.world.memories())[0]
+    path = f"/entities/{memory.subject_entity_id}/timeline"
+    [python] = (await api.get(path, at=(T0 + timedelta(days=15)).isoformat()))["timelines"]
+    states = {p["value"]: p["state"] for p in python["periods"]}
+    assert states == {"3.10": "present", "3.12": "disputed", "3.13": "future"}
+
+
+@pytest.mark.parametrize(
+    ("answer", "old", "new"),
+    [
+        ("replace", ("historical", 10), ("historical", 20)),
+        ("correct", ("rejected", None), ("historical", 20)),
+        ("reject", ("historical", 20), ("rejected", None)),
+        ("keep_both", ("historical", 20), ("historical", 20)),
+        ("same", ("historical", 20), ("merged", None)),
+    ],
+)
+async def test_late_answers(api: Api, answer: str, old: Any, new: Any) -> None:  # noqa: ANN401
+    await waiting_dispute(api)
+    await api.resolve(answer)
+    assert await api.state() == [("3.10", *old), ("3.12", *new), ("3.13", "active", None)]
+
+
+async def test_late_old_fact_is_not_ended_by_a_dispute(api: Api) -> None:
+    await api.world.version("3.8", 0)
+    await dispute(api, "3.12", 10)
+    await api.world.version("3.10", 5)
+    assert await api.state() == [
+        ("3.8", "historical", 5),
+        ("3.12", "disputed", None),
+        ("3.10", "active", None),
+    ]

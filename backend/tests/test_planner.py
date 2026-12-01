@@ -342,10 +342,50 @@ def test_overlapping_the_past_is_flagged_without_the_judge() -> None:
     assert (result.action, result.method) == ("FLAG_FOR_REVIEW", "rule")
 
 
-def test_newer_fact_also_closes_a_dispute() -> None:
+def test_newer_fact_does_not_settle_a_dispute() -> None:
     old, disputed = claim("3.10"), claim("3.11", 0, status="disputed")
     result = plan(claim("3.12", 5), old, disputed)
-    assert endings(result) == {old.id: at(5), disputed.id: at(5)}
+    assert endings(result) == {old.id: at(5)}
+    assert disputed.id not in {end for _, end, _ in links(result)}
+    assert 'waiting for a human: "3.11"' in result.explanation
+
+
+def test_dispute_alone_does_not_stop_a_newer_fact() -> None:
+    disputed = claim("3.11", 0, status="disputed")
+    result = plan(claim("3.12", 5), disputed)
+    assert (result.action, result.status, result.endings) == ("COEXIST", "active", [])
+    assert result.explanation.startswith("Stored: nothing accepted conflicts")
+    assert 'waiting for a human: "3.11"' in result.explanation
+
+
+def test_dispute_does_not_end_an_older_fact() -> None:
+    disputed = claim("3.12", 10, status="disputed")
+    result = plan(claim("3.10", 5), disputed)
+    assert (result.status, result.valid_to, result.links) == ("active", None, [])
+
+
+def test_late_fact_ends_at_the_next_accepted_one() -> None:
+    disputed, accepted = claim("3.12", 10, status="disputed"), claim("3.13", 20)
+    result = plan(claim("3.10", 5), disputed, accepted)
+    assert (result.status, result.valid_to) == ("historical", at(20))
+    assert links(result) == {(accepted.id, result_id(result), "supersedes")}
+    assert 'waiting for a human: "3.12"' in result.explanation
+
+
+def result_id(result: Plan) -> UUID:
+    return result.links[0].end
+
+
+def test_the_judge_cannot_settle_a_dispute_either() -> None:
+    disputed = claim("3.11", 0, status="disputed", assumed=True)
+    new = claim("3.12", 0, assumed=True, raw_text="It was migrated to 3.12")
+    result = plan(new, disputed, judge=verdict("conflict", "new_replaces"))
+    assert disputed.id not in endings(result)
+
+
+def test_doubtful_text_stays_doubtful() -> None:
+    disputed = claim("3.11", 0, status="disputed")
+    assert plan(claim("3.12", 5, confidence=0.5), disputed).action == "FLAG_FOR_REVIEW"
 
 
 def test_replacing_closes_the_detail_too() -> None:

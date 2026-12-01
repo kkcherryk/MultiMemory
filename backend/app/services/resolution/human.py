@@ -154,7 +154,7 @@ async def resolve(
     if answer == "reject":
         await set_status(session, workspace_id, memory_id, "rejected")
     elif answer == "keep_both":
-        await set_status(session, workspace_id, memory_id, "active")
+        await work.set_new(case.others)  # both, until a later fact ends them
         for claim in case.decided:
             await link_memories(session, workspace_id, memory_id, claim.id, "coexists_with")
     elif answer == "same":
@@ -207,7 +207,7 @@ class Work:
         for old in before:
             if old.valid_to is None or old.valid_to > new.start:
                 await self._end(old, new.start)
-        await self._set_new(case.others)
+        await self.set_new(case.others)
 
     async def make_older(self) -> None:
         new, case = self.case.new, self.case
@@ -222,11 +222,12 @@ class Work:
         for old in case.others:
             if old.start < new.start and (old.valid_to is None or old.valid_to > new.start):
                 await self._end(old, new.start)
-        await self._set_new([*case.others, *case.decided])
+        await self.set_new([*case.others, *case.decided])
 
     async def merge(self, same_as: UUID | None, limits: ResolutionLimits) -> None:
         new = self.case.new
-        options = [c for c in self.case.decided if c.status in ("active", "disputed")]
+        # What has ended since can still be the same, if it was true when the new one began.
+        options = [c for c in self.case.decided if c.valid_to is None or c.valid_to > new.start]
         if same_as is not None:
             options = [c for c in options if c.id == same_as]
         if len(options) != 1:
@@ -261,7 +262,7 @@ class Work:
                 raise ResolveError("The dates do not fit together. Reject one of the facts.")
             await self._end(claim, new.start)
 
-    async def _set_new(self, possible: list[Claim]) -> None:
+    async def set_new(self, possible: list[Claim]) -> None:
         new = self.case.new
         later = [c for c in possible if c.start > new.start]
         # A fact that was rejected a moment ago cannot end the new one.
