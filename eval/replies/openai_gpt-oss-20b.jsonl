@@ -1,0 +1,62 @@
+{"key":"cf057c42c37ddd3cbd72bfa7896099c430d7eab50b8c41bbea9cc8b198b5abde","text":"{\"answer\":\"Python 3.12\",\"values\":[\"3.12\"]}","error":null,"seconds":0.747269999999844,"tokens":470}
+{"key":"bf96fdeb0c788ead4d6acda2eee577cf31cc9df7489a50e7bf505d39cbdeecb3","text":"{\"answer\":\"The memories do not specify which version was used on that date.\",\"values\":[]}","error":null,"seconds":0.7899932000000263,"tokens":677}
+{"key":"de1d5756431aecdc1c00962b6a807d67e66b5db9368b117748636023a203a265","text":"{\"answer\":\"Python 3.10\",\"values\":[\"3.10\"]}","error":null,"seconds":0.5751788000015949,"tokens":515}
+{"key":"87829456c41904e1e91caa0956444cc081bee350e471a931f0dac48a93e7c3a9","text":"{\"answer\":\"Zoho\",\"values\":[\"Zoho\"]}","error":null,"seconds":0.5987127000007604,"tokens":461}
+{"key":"3661e04fa8a113368a3ce9655768db7d32eb3d5cc5086e7e55ff89b2c2f45a72","text":"{\"answer\":\"I don't know.\",\"values\":[]}","error":null,"seconds":0.9437816999998176,"tokens":773}
+{"key":"2a36c3b415c6dbaa5400b5e6dccbbf6b9e8c2e5a9ce3e338070d6aa9326a8b48","text":"{\"answer\":\"Ravi's current role is team lead.\",\"values\":[\"team lead\"]}","error":null,"seconds":0.8609317999980703,"tokens":824}
+{"key":"bc25e5fd1d66d39981406cc64d3122a889e3301ee8993bcf85deb25ac38e44ef","text":"{\"answer\":\"I don't know\",\"values\":[]}","error":null,"seconds":0.5686129999994591,"tokens":590}
+{"key":"07179283f816868ca7b9da0e660b1f41483e089fced83914b0a79d5914b05cf3","text":"{\"answer\":\"Python 3.12\",\"values\":[\"3.12\"]}","error":null,"seconds":0.48989029999938793,"tokens":475}
+{"key":"fa0d4a630e67abf0bc487268ab9c47f7e3617a094f2b8fbbad17f3d5fb0c4256","text":"{\"answer\":\"Ubuntu 24.04\",\"values\":[\"Ubuntu 24.04\"]}","error":null,"seconds":0.6215966999989178,"tokens":586}
+{"key":"73875004b89eb2772899eaff67a08a2b33b4591a3f89f57f839a3f336acded43","text":"{\"answer\":\"The payment service is down.\",\"values\":[\"down\",\"offline\"]}","error":null,"seconds":0.9493092000011529,"tokens":796}
+{"key":"94beb69637337bb1227e9705de39f479d4d5e356034919b326163101badc4fed","text":"{\"answer\":\"Python\",\"values\":[\"Python\"]}","error":null,"seconds":0.5310783999993873,"tokens":435}
+{"key":"9231ed11c90f7271660e047dbe309660d2848cfccf025c5212bf2ce55f4d25d0","text":"{\"answer\":\"JavaScript\",\"values\":[\"JavaScript\"]}","error":null,"seconds":2.332325300001685,"tokens":441}
+{"key":"37554bde4fdf7e5c6542c17c1f49cbf12f97a9abe8164a5754c136237e5bca13","text":"{\"answer\":\"Python 3.11\",\"values\":[\"3.11\"]}","error":null,"seconds":0.550156599998445,"tokens":570}
+{"key":"84dd4d3b09fbe6ce1f576faf1edf66d04ac405ccc790d562f4b3c8d2bc6fc080","text":"{\"answer\":\"Python 3.13\",\"values\":[\"3.13\"]}","error":null,"seconds":0.955035200000566,"tokens":939}
+{"key":"6b94c8fcbfc7de21207431ac16907ad0e2c74261f287d68a12be7a4d74b7549e","text":"{\"answer\":\"Java\",\"values\":[\"Java\"]}","error":null,"seconds":0.5475903000005928,"tokens":416}
+{"key":"8e5c38eda07adab5a83d0152f07a3e2ccc076f82a42eb2e15fe190de5d51d803","text":"{\"answer\":\"I don't know.\",\"values\":[]}","error":null,"seconds":0.5476882000002661,"tokens":495}
+{"key":"1028ae7ba4899581d2034f73af8f4b95cc7d8610ff45c7da086daedd2ffc70da","text":"{\"answer\":\"Server A uses Python 2.7 and Python 3.12.\",\"values\":[\"2.7\",\"3.12\"]}","error":null,"seconds":1.032976200000121,"tokens":717}
+{"key":"73fbed4936c7460ea4641e9c9263e7fc2a1bfa87fc6144765b3ccb7561449cbd","text":"{\"answer\":\"No information available.\",\"values\":[]}","error":null,"seconds":0.634829799997533,"tokens":545}
+{"key":"b25877a38884af08dc588e1bae40ea86cd7805d894c07881735ca0d541589a27","text":"{\"answer\":\"The login service is running, but it was also deleted.\",\"values\":[\"running\",\"deleted\"]}","error":null,"seconds":5.4107235000010405,"tokens":1270}
+{"key":"7a8f74c4305d9e6c6f300d2b48e5c38e37d8505593342826d9148b60761bdbfc","text":"{\"answer\":\"App Nova depends on the cache service.\",\"values\":[\"cache service\"]}","error":null,"seconds":11.655551900003047,"tokens":1391}
+{"key":"2680c4558d869c5f62d06961d3197a4b2a9b9db5087804612998d86ba566cdba","text":"{\"answer\":\"I don't know.\",\"values\":[]}","error":null,"seconds":9.889566100002412,"tokens":646}
+{"key":"cb3c706779b6b8de3f6300b040b10e481d7faf7dca01ccb6c137709306e8faf4","text":"{\"answer\":\"Farah\",\"values\":[\"Farah\"]}","error":null,"seconds":3.3876472000010835,"tokens":447}
+{"key":"f854355a3e45b32afe36717f050e08a8c0ebaf737ecbf9395f4081a834d8fa91","text":"{\"answer\":\"I don't know.\",\"values\":[]}","error":null,"seconds":0.9526410999969812,"tokens":815}
+{"key":"e2d19f10724fe6adfa4036023686e42b61259482f9db92ad665bb2bfa6d00e44","text":"{\"answer\":\"Server A uses Python 3.12.\",\"values\":[\"3.12\"]}","error":null,"seconds":6.920666500001971,"tokens":662}
+{"key":"12833a68589da22bf7e550203b703df0644db95a5f897f1b76b9aa3d996078ec","text":"{\"answer\":\"3.12\",\"values\":[\"3.12\"]}","error":null,"seconds":0.623202399998263,"tokens":522}
+{"key":"71fcc174d96c9b46dabb510cca13863a3a7ebe74b83d1ba2213259d8c7df9add","text":"{\"answer\":\"App Y is affected.\",\"values\":[\"App Y\"]}","error":null,"seconds":4.6994451999999,"tokens":478}
+{"key":"54a8c1bbb7e4dce28e52a1f751aaa63bdc8af87d1bbe967462c8d33918f17bc7","text":"{\"answer\":\"You like coffee and tea.\",\"values\":[\"coffee\",\"tea\"]}","error":null,"seconds":3.632086400000844,"tokens":424}
+{"key":"3811c879a2d4151c753ad3dddc027382abd1ebbc4f1d4e4c72103ac7a6597cb3","text":"{\"answer\":\"Omar has the skills SQL and Docker.\",\"values\":[\"SQL\",\"Docker\"]}","error":null,"seconds":3.631331999997201,"tokens":464}
+{"key":"43f9bc36c174da8fb2afdfff27792d3c06146357fd3006e742652161fe715652","text":"{\"answer\":\"Server A uses Python 3.10.\",\"values\":[\"3.10\"]}","error":null,"seconds":3.8026965000026394,"tokens":583}
+{"key":"ef6665cfde0fcc361f7f30d6ec25a188bc54faef0899b4814451db1fadab0363","text":"{\"answer\":\"No information available.\",\"values\":[]}","error":null,"seconds":1.6803837000006752,"tokens":514}
+{"key":"3da28bef80ec356866dc7de04942eb3741dc8646b52972a503891a03d09e5bce","text":"{\"answer\":\"No information available.\",\"values\":[]}","error":null,"seconds":0.6476285999997344,"tokens":523}
+{"key":"819b735e247238be2c3ab997afc3d5f0724284559c2722c8f374121b6157e72c","text":"{\"answer\":\"Python 3.12\",\"values\":[\"3.12\"]}","error":null,"seconds":4.706712100000004,"tokens":670}
+{"key":"b3fe457112ddd900d1b2628f98cdeb87cffdf7f3753e6d1c307bf3d079cd0f07","text":"{\"answer\":\"Python 3.10\",\"values\":[\"3.10\"]}","error":null,"seconds":5.759786999999051,"tokens":714}
+{"key":"3cfa07bc2431b06365310ed89ae87c57d77ec48cfb83b3ee01a3df5e95d0b29d","text":"{\"answer\":\"Python 3.10\",\"values\":[\"3.10\"]}","error":null,"seconds":4.670256299999892,"tokens":693}
+{"key":"5ae1ee1f4084c096b598ef4cf73e29ceb0fcf80565a1297062b697257a08e5a4","text":"{\"answer\":\"Zoho\",\"values\":[\"Zoho\"]}","error":null,"seconds":5.695647500000632,"tokens":667}
+{"key":"60862b827688e2270e495ce1c468f873bb86ce8b9704f737ecdc5a4b0b8f1faa","text":"{\"answer\":\"Infosys\",\"values\":[\"Infosys\"]}","error":null,"seconds":0.4894918999998481,"tokens":703}
+{"key":"a1453d6164e4c0c6929bd11394347415551f554428df695629f4fd058bb479c1","text":"{\"answer\":\"engineering manager\",\"values\":[\"engineering manager\"]}","error":null,"seconds":10.711696800000936,"tokens":721}
+{"key":"7f3c647004dd9b64f3bf24d11ac93ed2b2a7430a26149e6e08c20a777206d7b1","text":"{\"answer\":\"team lead\",\"values\":[\"team lead\"]}","error":null,"seconds":4.6891980999971565,"tokens":760}
+{"key":"b4c4d259e105f8840f38675cf2613cfb9a28e6617e1690c523d3b75e2289dfd8","text":"{\"answer\":\"Python 3.12\",\"values\":[\"3.12\"]}","error":null,"seconds":5.642376899999363,"tokens":693}
+{"key":"1055158c40819cb4d7cb6e0d69a75916b5700724ed8c2cb805708515e61faf27","text":"{\"answer\":\"Server A runs on Ubuntu 24.04.\",\"values\":[\"ubuntu 24.04\"]}","error":null,"seconds":0.8274129999990691,"tokens":905}
+{"key":"8ccc4e7fe3c5e10ae82ad394f27281126df51427ddd90c6c7d16f7e727cb2b1a","text":"{\"answer\":\"The payment service is offline.\",\"values\":[\"offline\"]}","error":null,"seconds":6.481059199999436,"tokens":691}
+{"key":"dec921df67c165796104866701b134c7f3a53a64928000231f5a140ff430cf57","text":"{\"answer\":\"Python\",\"values\":[\"Python\"]}","error":null,"seconds":8.686709900001006,"tokens":694}
+{"key":"e6b7d83bc3468a68dc760a842ef7a5899032cf7b9c6cc3da5bfe000e457e01bb","text":"{\"answer\":\"JavaScript\",\"values\":[\"JavaScript\"]}","error":null,"seconds":6.724344199999905,"tokens":708}
+{"key":"87f89e8fd3a8098a3187f32855e8e27c73c32389f18b491a960c03e880a84538","text":"{\"answer\":\"Python 3.11\",\"values\":[\"3.11\"]}","error":null,"seconds":0.8348638999996183,"tokens":777}
+{"key":"f94833c9f570fb0bb789c1cd347d2d064924150f952b8d0c3eeabb74fefe0013","text":"{\"answer\":\"Python 3.13\",\"values\":[\"3.13\"]}","error":null,"seconds":6.5897901999996975,"tokens":757}
+{"key":"9b31089b7c49b0b24c1c02d254665ef4d468a5012c97a681afc0af38824eef39","text":"{\"answer\":\"Java\",\"values\":[\"Java\"]}","error":null,"seconds":0.573284899997816,"tokens":642}
+{"key":"4c11b3213d19d0a5c29ac138a765c29e31b0aa77fb0012101037bbe5951df21d","text":"{\"answer\":\"I don't know.\",\"values\":[]}","error":null,"seconds":7.63715719999891,"tokens":712}
+{"key":"536a6bc0f982b0d640ed4c81c5ba9fb1872cfafb23eea64d4bdccac00142acd7","text":"{\"answer\":\"Python 3.12\",\"values\":[\"3.12\"]}","error":null,"seconds":3.6661807999989833,"tokens":712}
+{"key":"5b2f5332628f98f226e259c156700000ef8a2f0bfe7147cf395aef29024eb0b8","text":"{\"answer\":\"Python 2.7\",\"values\":[\"2.7\"]}","error":null,"seconds":2.587596299999859,"tokens":707}
+{"key":"d8988bcf2568f4bde9229b70265c56e7ccd4a8d1bef4a56505bf70ab899c9fe0","text":"{\"answer\":\"The login service was deleted.\",\"values\":[\"deleted\"]}","error":null,"seconds":7.789501100000052,"tokens":796}
+{"key":"127c6d5998f0f267f484922a2cb700189bc25e6b2e2624967d4ee16ad7077072","text":"{\"answer\":\"App Nova depends on the cache service.\",\"values\":[\"cache service\"]}","error":null,"seconds":3.8364037000028475,"tokens":893}
+{"key":"ecdcc6a6623bc162bc6f921d85e2230ff3a36aec5599a3e1031dfd2c27696237","text":"{\"answer\":\"Python 3.10\",\"values\":[\"3.10\"]}","error":null,"seconds":6.713775399999577,"tokens":730}
+{"key":"56be3e4593f2037776ebb99e207f45b204b3bc0e1898224143f8bb456ce18f82","text":"{\"answer\":\"Farah\",\"values\":[\"Farah\"]}","error":null,"seconds":0.6013958000003186,"tokens":690}
+{"key":"31392d7b6821616f529b2af5c901abf3707c4d9bac400975289812ea43f0261d","text":"{\"answer\":\"Gita\",\"values\":[\"Gita\"]}","error":null,"seconds":10.480315900000278,"tokens":696}
+{"key":"4f9787a338a67df1e969f6ccfcd4001e32a01fd86961c1543c484a213cf1c533","text":"{\"answer\":\"Server A has been decommissioned and no longer uses any Python version.\",\"values\":[]}","error":null,"seconds":4.6987152000001515,"tokens":792}
+{"key":"07836cc9bfbe375de1a8289bba95f3664c3060f72458090c997f2fcabc1876ae","text":"{\"answer\":\"Python 3.12\",\"values\":[\"3.12\"]}","error":null,"seconds":0.6870973000004597,"tokens":714}
+{"key":"aac64e42ca90261a31aa2b05aa92cd7e64b410817999038764af33c0e6c4fe4f","text":"{\"answer\":\"App Y is affected.\",\"values\":[\"App Y\"]}","error":null,"seconds":6.705022899997857,"tokens":689}
+{"key":"3f28fbebf128fd3c97913d569b896cc3cf2cd533c45de169b9d2533561a7605e","text":"{\"answer\":\"You like coffee and tea.\",\"values\":[\"coffee\",\"tea\"]}","error":null,"seconds":2.699571899996954,"tokens":890}
+{"key":"2680b19ecaffa5744907fa0ac57660c17c9ba972ec2fe1bde2aedc39dc3f59d5","text":"{\"answer\":\"Omar has SQL and Docker.\",\"values\":[\"SQL\",\"Docker\"]}","error":null,"seconds":6.710625800002163,"tokens":706}
+{"key":"1b3bf65ea84d184eaa0cda77b49df65537bb1ddccd2e134629277398160e2711","text":"{\"answer\":\"Server A uses Python 3.10.\",\"values\":[\"3.10\"]}","error":null,"seconds":3.9764386999995622,"tokens":981}
+{"key":"2a6a79034a1756e1a135a52f202f0d68f03d9a5544d4b29074de405234e64cb6","text":"{\"answer\":\"No information available\",\"values\":[]}","error":null,"seconds":3.3430536999985634,"tokens":562}
+{"key":"878a27dc9f6f28cf6109eb77127a1f6a6e501b114b40921579d46506bdaeb5aa","text":"{\"answer\":\"No information available.\",\"values\":[]}","error":null,"seconds":3.6433618999981263,"tokens":651}

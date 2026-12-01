@@ -13,7 +13,8 @@ from app.schemas.ingestion import IngestRequest
 from app.services.extraction.extractor import extract_facts
 from app.services.extraction.predicates import STARTER_PREDICATES
 from app.services.extraction.times import resolve_time
-from app.services.llm.provider import LLMError, create_provider
+from app.services.llm.factory import create_provider
+from app.services.llm.provider import LLMError
 
 
 async def main(text: str) -> None:

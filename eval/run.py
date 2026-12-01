@@ -1,0 +1,88 @@
+"""The command. See harness/run.py for how to use it."""
+
+import argparse
+import asyncio
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path[:0] = [str(ROOT / "backend"), str(ROOT / "eval")]
+
+import httpx  # noqa: E402
+from sqlalchemy.ext.asyncio import async_sessionmaker  # noqa: E402
+
+from app.core.config import get_settings  # noqa: E402
+from app.core.db import create_engine  # noqa: E402
+from app.services.extraction.embeddings import FastEmbedder  # noqa: E402
+from app.services.llm.factory import DEFAULT_MODELS  # noqa: E402
+from harness.data import load  # noqa: E402
+from harness.replies import (  # noqa: E402
+    MissingReplyError,
+    QuotaReachedError,
+    SavedReplies,
+    counting_provider,
+)
+from harness.report import write_report  # noqa: E402
+from harness.run import Results, run_all, save  # noqa: E402
+from harness.systems import MultiMemory, Rag  # noqa: E402
+
+EVAL = ROOT / "eval"
+PROVIDER = "groq"
+MODEL = DEFAULT_MODELS[PROVIDER]  # fixed, so all systems and all days use the same one
+
+
+async def main() -> int:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--split", choices=["dev", "test"], required=True)
+    parser.add_argument("--offline", action="store_true", help="only saved replies, no key")
+    parser.add_argument("--only", help="one scenario, without a report")
+    args = parser.parse_args()
+    settings = get_settings()
+    scenarios = [s for s in load(args.split) if args.only in (None, s.id)]
+    engine = create_engine(settings)
+    sessions = async_sessionmaker(engine, expire_on_commit=False)
+    async with httpx.AsyncClient(timeout=60) as client:
+        provider = None
+        if not args.offline:
+            if settings.groq_api_key is None:
+                print("Set GROQ_API_KEY in .env, or use --offline")
+                return 2
+            key = settings.groq_api_key.get_secret_value()
+            provider = counting_provider(client, PROVIDER, key, MODEL)
+        path = EVAL / "replies" / f"{MODEL.replace('/', '_')}.jsonl"
+        replies = SavedReplies(path, MODEL, provider)
+        embedder = FastEmbedder()
+        await embedder.embed("warm up")  # loading the model is not the latency of the first text
+        systems = [
+            Rag("naive", "Naive RAG", replies, embedder, careful=False),
+            Rag("careful", "Date-aware RAG", replies, embedder, careful=True),
+            MultiMemory(sessions, replies, embedder, settings),
+        ]
+        try:
+            found = await run_all(systems, scenarios, replies.meter)
+        except QuotaReachedError:
+            print("The quota is empty. Nothing is lost: run the same command again tomorrow.")
+            return 3
+        except MissingReplyError as error:
+            print(error)
+            return 4
+        finally:
+            await engine.dispose()
+    if args.only:
+        for result in found:
+            print(result.model_dump_json(indent=1))
+        return 0
+    results = Results(
+        split=args.split,
+        model=MODEL,
+        rehearsal=False,
+        titles={s.name: s.title for s in systems},
+        results=found,
+    )
+    save(results, EVAL / "reports")
+    print(write_report(results, EVAL / "reports"))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(asyncio.run(main()))

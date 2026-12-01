@@ -672,3 +672,75 @@ system had learned by then. And dates are never more precise than the source.
 The logic is in functions without React, tested with Node's own test runner, for example that no two
 boxes of a graph with 200 facts overlap. CI then starts the real stack and loads every page, and the
 data through the proxy from the real database.
+
+---
+
+## Module 9: Evaluation
+
+> The harness is finished. The real run has **not** been done yet, so there is no result to quote.
+
+### What it does
+
+60 short stories are told to three systems. Then all are asked the same questions, and code compares
+the answers with the expected ones.
+
+| System | What it is |
+|---|---|
+| Naive RAG | Stores every text, finds the nearest five, the LLM answers |
+| Date-aware RAG | The same, but the LLM also sees dates and sources and is told how to use them |
+| MultiMemory | Ours |
+
+### Key files (in `eval/`)
+
+| File | Job |
+|---|---|
+| `datasets/write_scenarios.py` | The stories in a short notation. Writes `scenarios.json` |
+| `harness/data.py` | Format, checks of the data, fingerprint of the test set |
+| `harness/replies.py` | Saves every LLM reply, stops at an empty quota, continues later |
+| `harness/systems.py` | The three systems |
+| `harness/score.py` | Scoring, confidence intervals, comparison |
+| `harness/report.py` | Report and chart |
+| `run.py` | The command |
+
+### Decisions and why
+
+- **A strong baseline too.** Beating a RAG that cannot see dates proves little.
+- **20 stories for development, 40 for the test.** The test stories are frozen by a fingerprint that
+  a unit test checks. They are run once. Otherwise we would tune on the questions.
+- **Values are scored, not wording.** Every system must name the values of its answer. All expected
+  ones and no other is right. For MultiMemory they are the citations that answer the question.
+- **Code scores.** An LLM as a judge would cost quota, vary, and may prefer a style.
+- **An empty quota stops the run.** The systems catch LLM errors and answer without the LLM. Then an
+  empty quota would look like a bad system. So that error is of a kind that nobody catches.
+- **Unusable replies are saved too.** They are a result of the model, and a repeat must show the same.
+- **Latency is measured when the LLM is really asked,** and is saved with the reply. Waiting for a
+  quota is not counted.
+- **Whole stories are drawn in the bootstrap.** Questions of one story rise and fall together.
+  Treating them as independent would claim too much certainty.
+- **The ruler is tested.** A perfect system must get 100%, a silent and a blurting one almost nothing.
+
+### Known limits
+
+- **The stories are tiny.** A store of four texts fits into the top five, so retrieval can hardly
+  fail and the LLM sees everything, sorted out by its prompt. That favours the baselines. On the
+  development stories naive RAG reached 69% (22 of 32) and date-aware RAG 94% (30 of 32).
+- We wrote the stories and the system, so they may suit it without our noticing.
+- One small model, English only.
+- Contradictions are judged per text. A text with two facts counts once.
+- The duplicate rate of the baselines is 100% by construction, because they merge nothing.
+
+### Interview questions
+
+**1. How do you know that your evaluation is right?**
+It is tested like the product. Systems with known quality go through it and must get the marks that
+they deserve. And the code was broken on purpose in 39 ways to see whether a test notices. The first
+attempt said that all were caught, but the tests had not even started. Now the unbroken code is
+always checked first.
+
+**2. Why confidence intervals?**
+With about 65 test questions, one answer is 1.5 points. An interval shows whether a difference can be
+luck. Wilson is used for single rates, because the simple formula is wrong near 0% and 100%.
+
+**3. What if a baseline wins?**
+Then the report says so, with every failure listed. A system that only wins against a weak opponent
+has not been tested.

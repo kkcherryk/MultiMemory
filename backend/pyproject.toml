@@ -21,7 +21,7 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-dev = ["pytest>=8.3,<10", "ruff==0.17.6", "mypy>=1.14,<3", "pre-commit>=4,<5"]
+dev = ["matplotlib>=3.10,<4", "pytest>=8.3,<10", "ruff==0.17.6", "mypy>=1.14,<3", "pre-commit>=4,<5"]
 
 [tool.setuptools.packages.find]
 include = ["app*"]
@@ -39,12 +39,14 @@ known-third-party = ["alembic"]
 
 [tool.mypy]
 strict = true
-files = ["app", "tests"]
+files = ["app", "tests", "../eval/harness", "../eval/harness_tests"]
+mypy_path = ["../eval"]
+explicit_package_bases = true
 plugins = ["pydantic.mypy"]
 
 [tool.pytest.ini_options]
-pythonpath = ["."]
-testpaths = ["tests"]
+pythonpath = [".", "../eval"]
+testpaths = ["tests", "../eval/harness_tests"]
 markers = ["db: needs a running Postgres with pgvector"]
 
 [[tool.mypy.overrides]]

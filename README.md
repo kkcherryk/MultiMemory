@@ -8,7 +8,7 @@ and explain why.
 
 Built for the SpectoV National Hackathon (SNH'26), challenge SNH-AI-03.
 
-> Status: **Module 8 (dashboard)**. Everything works in the browser; the evaluation is next.
+> Status: **Module 9 (evaluation)**. The harness is ready; the real run has not been done yet.
 
 ## Architecture
 
@@ -73,7 +73,7 @@ extension. They only ever connect to a database named `multimemory_test`. CI alw
 |---|---|
 | `backend/` | FastAPI app, migrations, tests |
 | `frontend/` | Next.js dashboard |
-| `eval/` | Evaluation datasets and reports (planned) |
+| `eval/` | Evaluation: scenarios, baselines, harness and reports |
 | `scripts/` | Demo data (planned) |
 | `sdk/python/` | Python SDK (planned) |
 | `docs/` | Learning notes |

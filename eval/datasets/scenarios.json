@@ -1,0 +1,3088 @@
+[
+ {
+  "id": "python-migration",
+  "category": "supersession",
+  "split": "dev",
+  "inputs": [
+   {
+    "text": "Server A uses Python 3.10",
+    "at": "2026-02-03T12:00:00Z",
+    "source_type": "system_log",
+    "source_name": "monitor",
+    "context": {},
+    "contradicts": false,
+    "repeats": false
+   },
+   {
+    "text": "Server A was migrated to Python 3.12",
+    "at": "2026-06-14T12:00:00Z",
+    "source_type": "system_log",
+    "source_name": "monitor",
+    "context": {},
+    "contradicts": true,
+    "repeats": false
+   }
+  ],
+  "questions": [
+   {
+    "kind": "current",
+    "text": "Which Python version does Server A use?",
+    "at": "2026-11-30T12:00:00Z",
+    "expected": [
+     [
+      "3.12"
+     ]
+    ],
+    "wrong": [
+     "3.10"
+    ]
+   },
+   {
+    "kind": "as_of",
+    "text": "Which Python version did Server A use on 20 March 2026?",
+    "at": "2026-11-30T12:00:00Z",
+    "expected": [
+     [
+      "3.10"
+     ]
+    ],
+    "wrong": [
+     "3.12"
+    ]
+   },
+   {
+    "kind": "as_of",
+    "text": "Which Python did Server A use before the migration?",
+    "at": "2026-11-30T12:00:00Z",
+    "expected": [
+     [
+      "3.10"
+     ]
+    ],
+    "wrong": [
+     "3.12"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "three-versions",
+  "category": "supersession",
+  "split": "test",
+  "inputs": [
+   {
+    "text": "Server B uses Python 3.9",
+    "at": "2026-01-10T12:00:00Z",
+    "source_type": "system_log",
+    "source_name": "monitor",
+    "context": {},
+    "contradicts": false,
+    "repeats": false
+   },
+   {
+    "text": "Server B was upgraded to Python 3.11",
+    "at": "2026-04-10T12:00:00Z",
+    "source_type": "system_log",
+    "source_name": "monitor",
+    "context": {},
+    "contradicts": true,
+    "repeats": false
+   },
+   {
+    "text": "Server B was upgraded to Python 3.13",
+    "at": "2026-08-10T12:00:00Z",
+    "source_type": "system_log",
+    "source_name": "monitor",
+    "context": {},
+    "contradicts": true,
+    "repeats": false
+   }
+  ],
+  "questions": [
+   {
+    "kind": "current",
+    "text": "Which Python version runs on Server B?",
+    "at": "2026-11-30T12:00:00Z",
+    "expected": [
+     [
+      "3.13"
+     ]
+    ],
+    "wrong": [
+     "3.9",
+     "3.11"
+    ]
+   },
+   {
+    "kind": "as_of",
+    "text": "Which Python did Server B use on 1 June 2026?",
+    "at": "2026-11-30T12:00:00Z",
+    "expected": [
+     [
+      "3.11"
+     ]
+    ],
+    "wrong": [
+     "3.9",
+     "3.13"
+    ]
+   },
+   {
+    "kind": "as_of",
+    "text": "Which Python did Server B use on 1 February 2026?",
+    "at": "2026-11-30T12:00:00Z",
+    "expected": [
+     [
+      "3.9"
+     ]
+    ],
+    "wrong": [
+     "3.11",
+     "3.13"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "move-city",
+  "category": "supersession",
+  "split": "test",
+  "inputs": [
+   {
+    "text": "I live in Delhi",
+    "at": "2026-01-15T12:00:00Z",
+    "source_type": "user_chat",
+    "source_name": "team chat",
+    "context": {},
+    "contradicts": false,
+    "repeats": false
+   },
+   {
+    "text": "I moved to Hyderabad",
+    "at": "2026-09-01T12:00:00Z",
+    "source_type": "user_chat",
+    "source_name": "team chat",
+    "context": {},
+    "contradicts": true,
+    "repeats": false
+   }
+  ],
+  "questions": [
+   {
+    "kind": "current",
+    "text": "Where do I live?",
+    "at": "2026-11-30T12:00:00Z",
+    "expected": [
+     [
+      "Hyderabad"
+     ]
+    ],
+    "wrong": [
+     "Delhi"
+    ]
+   },
+   {
+    "kind": "as_of",
+    "text": "Where did I live on 1 May 2026?",
+    "at": "2026-11-30T12:00:00Z",
+    "expected": [
+     [
+      "Delhi"
+     ]
+    ],
+    "wrong": [
+     "Hyderabad"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "new-job",
+  "category": "supersession",
+  "split": "dev",
+  "inputs": [
+   {
+    "text": "Asha works at Infosys",
+    "at": "2026-02-01T12:00:00Z",
+    "source_type": "user_chat",
+    "source_name": "team chat",
+    "context": {},
+    "contradicts": false,
+    "repeats": false
+   },
+   {
+    "text": "Asha left Infosys and now works at Zoho",
+    "at": "2026-07-20T12:00:00Z",
+    "source_type": "user_chat",
+    "source_name": "team chat",
+    "context": {},
+    "contradicts": true,
+    "repeats": false
+   }
+  ],
+  "questions": [
+   {
+    "kind": "current",
+    "text": "Where does Asha work?",
+    "at": "2026-11-30T12:00:00Z",
+    "expected": [
+     [
+      "Zoho"
+     ]
+    ],
+    "wrong": [
+     "Infosys"
+    ]
+   },
+   {
+    "kind": "as_of",
+    "text": "Where did Asha work on 1 April 2026?",
+    "at": "2026-11-30T12:00:00Z",
+    "expected": [
+     [
+      "Infosys"
+     ]
+    ],
+    "wrong": [
+     "Zoho"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "ip-change",
+  "category": "supersession",
+  "split": "test",
+  "inputs": [
+   {
+    "text": "The IP address of Gateway One is 10.0.0.5",
+    "at": "2026-03-01T12:00:00Z",
+    "source_type": "api",
+    "source_name": "inventory",
+    "context": {},
+    "contradicts": false,
+    "repeats": false
+   },
+   {
+    "text": "The IP address of Gateway One is now 10.0.0.9",
+    "at": "2026-05-01T12:00:00Z",
+    "source_type": "api",
+    "source_name": "inventory",
+    "context": {},
+    "contradicts": true,
+    "repeats": false
+   }
+  ],
+  "questions": [
+   {
+    "kind": "current",
+    "text": "What is the IP address of Gateway One?",
+    "at": "2026-11-30T12:00:00Z",
+    "expected": [
+     [
+      "10.0.0.9"
+     ]
+    ],
+    "wrong": [
+     "10.0.0.5"
+    ]
+   },
+   {
+    "kind": "as_of",
+    "text": "What was the IP address of Gateway One on 10 April 2026?",
+    "at": "2026-11-30T12:00:00Z",
+    "expected": [
+     [
+      "10.0.0.5"
+     ]
+    ],
+    "wrong": [
+     "10.0.0.9"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "os-upgrade",
+  "category": "supersession",
+  "split": "test",
+  "inputs": [
+   {
+    "text": "Build Server runs Ubuntu 22.04",
+    "at": "2026-01-20T12:00:00Z",
+    "source_type": "system_log",
+    "source_name": "monitor",
+    "context": {},
+    "contradicts": false,
+    "repeats": false
+   },
+   {
+    "text": "Build Server was upgraded to Ubuntu 24.04",
+    "at": "2026-06-20T12:00:00Z",
+    "source_type": "system_log",
+    "source_name": "monitor",
+    "context": {},
+    "contradicts": true,
+    "repeats": false
+   },
+   {
+    "text": "Build Server uses Python 3.12",
+    "at": "2026-07-01T12:00:00Z",
+    "source_type": "system_log",
+    "source_name": "monitor",
+    "context": {},
+    "contradicts": false,
+    "repeats": false
+   }
+  ],
+  "questions": [
+   {
+    "kind": "current",
+    "text": "Which operating system does Build Server run?",
+    "at": "2026-11-30T12:00:00Z",
+    "expected": [
+     [
+      "Ubuntu 24.04"
+     ]
+    ],
+    "wrong": [
+     "22.04",
+     "3.12"
+    ]
+   },
+   {
+    "kind": "as_of",
+    "text": "Which operating system did Build Server run on 1 March 2026?",
+    "at": "2026-11-30T12:00:00Z",
+    "expected": [
+     [
+      "Ubuntu 22.04"
+     ]
+    ],
+    "wrong": [
+     "24.04"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "promotion",
+  "category": "supersession",
+  "split": "dev",
+  "inputs": [
+   {
+    "text": "Ravi has the role developer",
+    "at": "2026-01-05T12:00:00Z",
+    "source_type": "document",
+    "source_name": "handbook",
+    "context": {},
+    "contradicts": false,
+    "repeats": false
+   },
+   {
+    "text": "Ravi was promoted, his role is now team lead",
+    "at": "2026-04-05T12:00:00Z",
+    "source_type": "document",
+    "source_name": "handbook",
+    "context": {},
+    "contradicts": true,
+    "repeats": false
+   },
+   {
+    "text": "Ravi's role is now engineering manager",
+    "at": "2026-10-05T12:00:00Z",
+    "source_type": "document",
+    "source_name": "handbook",
+    "context": {},
+    "contradicts": true,
+    "repeats": false
+   }
+  ],
+  "questions": [
+   {
+    "kind": "current",
+    "text": "What is the role of Ravi?",
+    "at": "2026-11-30T12:00:00Z",
+    "expected": [
+     [
+      "engineering manager"
+     ]
+    ],
+    "wrong": [
+     "developer",
+     "team lead"
+    ]
+   },
+   {
+    "kind": "as_of",
+    "text": "What was the role of Ravi on 1 July 2026?",
+    "at": "2026-11-30T12:00:00Z",
+    "expected": [
+     [
+      "team lead"
+     ]
+    ],
+    "wrong": [
+     "developer",
+     "engineering manager"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "email-change",
+  "category": "supersession",
+  "split": "test",
+  "inputs": [
+   {
+    "text": "The email of Meera is meera@old.example",
+    "at": "2026-02-11T12:00:00Z",
+    "source_type": "user_chat",
+    "source_name": "team chat",
+    "context": {},
+    "contradicts": false,
+    "repeats": false
+   },
+   {
+    "text": "The email of Meera changed to meera@new.example",
+    "at": "2026-08-11T12:00:00Z",
+    "source_type": "user_chat",
+    "source_name": "team chat",
+    "context": {},
+    "contradicts": true,
+    "repeats": false
+   }
+  ],
+  "questions": [
+   {
+    "kind": "current",
+    "text": "What is the email of Meera?",
+    "at": "2026-11-30T12:00:00Z",
+    "expected": [
+     [
+      "meera@new.example"
+     ]
+    ],
+    "wrong": [
+     "meera@old.example"
+    ]
+   },
+   {
+    "kind": "as_of",
+    "text": "What was the email of Meera on 1 June 2026?",
+    "at": "2026-11-30T12:00:00Z",
+    "expected": [
+     [
+      "meera@old.example"
+     ]
+    ],
+    "wrong": [
+     "meera@new.example"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "back-again",
+  "category": "supersession",
+  "split": "test",
+  "inputs": [
+   {
+    "text": "Server C uses Python 3.11",
+    "at": "2026-01-10T12:00:00Z",
+    "source_type": "system_log",
+    "source_name": "monitor",
+    "context": {},
+    "contradicts": false,
+    "repeats": false
+   },
+   {
+    "text": "Server C was upgraded to Python 3.13",
+    "at": "2026-05-10T12:00:00Z",
+    "source_type": "system_log",
+    "source_name": "monitor",
+    "context": {},
+    "contradicts": true,
+    "repeats": false
+   },
+   {
+    "text": "Server C was downgraded to Python 3.11",
+    "at": "2026-07-10T12:00:00Z",
+    "source_type": "system_log",
+    "source_name": "monitor",
+    "context": {},
+    "contradicts": true,
+    "repeats": false
+   }
+  ],
+  "questions": [
+   {
+    "kind": "current",
+    "text": "Which Python version does Server C use?",
+    "at": "2026-11-30T12:00:00Z",
+    "expected": [
+     [
+      "3.11"
+     ]
+    ],
+    "wrong": [
+     "3.13"
+    ]
+   },
+   {
+    "kind": "as_of",
+    "text": "Which Python version did Server C use on 1 June 2026?",
+    "at": "2026-11-30T12:00:00Z",
+    "expected": [
+     [
+      "3.13"
+     ]
+    ],
+    "wrong": [
+     "3.11"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "stated-date",
+  "category": "supersession",
+  "split": "test",
+  "inputs": [
+   {
+    "text": "The database is located in Mumbai",
+    "at": "2026-03-02T12:00:00Z",
+    "source_type": "user_chat",
+    "source_name": "team chat",
+    "context": {},
+    "contradicts": false,
+    "repeats": false
+   },
+   {
+    "text": "The database was moved to Pune on 1 August 2026",
+    "at": "2026-09-15T12:00:00Z",
+    "source_type": "user_chat",
+    "source_name": "team chat",
+    "context": {},
+    "contradicts": true,
+    "repeats": false
+   }
+  ],
+  "questions": [
+   {
+    "kind": "current",
+    "text": "Where is the database located?",
+    "at": "2026-11-30T12:00:00Z",
+    "expected": [
+     [
+      "Pune"
+     ]
+    ],
+    "wrong": [
+     "Mumbai"
+    ]
+   },
+   {
+    "kind": "as_of",
+    "text": "Where was the database located on 20 August 2026?",
+    "at": "2026-11-30T12:00:00Z",
+    "expected": [
+     [
+      "Pune"
+     ]
+    ],
+    "wrong": [
+     "Mumbai"
+    ]
+   },
+   {
+    "kind": "as_of",
+    "text": "Where was the database located on 20 July 2026?",
+    "at": "2026-11-30T12:00:00Z",
+    "expected": [
+     [
+      "Mumbai"
+     ]
+    ],
+    "wrong": [
+     "Pune"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "same-words",
+  "category": "paraphrase",
+  "split": "dev",
+  "inputs": [
+   {
+    "text": "Server A uses Python 3.12",
+    "at": "2026-02-01T12:00:00Z",
+    "source_type": "system_log",
+    "source_name": "monitor",
+    "context": {},
+    "contradicts": false,
+    "repeats": false
+   },
+   {
+    "text": "Server A uses Python 3.12",
+    "at": "2026-03-01T12:00:00Z",
+    "source_type": "user_chat",
+    "source_name": "team chat",
+    "context": {},
+    "contradicts": false,
+    "repeats": true
+   },
+   {
+    "text": "Python 3.12 is the version that Server A runs",
+    "at": "2026-04-01T12:00:00Z",
+    "source_type": "document",
+    "source_name": "handbook",
+    "context": {},
+    "contradicts": false,
+    "repeats": true
+   }
+  ],
+  "questions": [
+   {
+    "kind": "current",
+    "text": "Which Python version does Server A use?",
+    "at": "2026-11-30T12:00:00Z",
+    "expected": [
+     [
+      "3.12"
+     ]
+    ],
+    "wrong": []
+   }
+  ]
+ },
+ {
+  "id": "same-home",
+  "category": "paraphrase",
+  "split": "test",
+  "inputs": [
+   {
+    "text": "I live in Chennai",
+    "at": "2026-02-01T12:00:00Z",
+    "source_type": "user_chat",
+    "source_name": "team chat",
+    "context": {},
+    "contradicts": false,
+    "repeats": false
+   },
+   {
+    "text": "My home is in Chennai",
+    "at": "2026-05-01T12:00:00Z",
+    "source_type": "user_chat",
+    "source_name": "team chat",
+    "context": {},
+    "contradicts": false,
+    "repeats": true
+   },
+   {
+    "text": "I reside in Chennai",
+    "at": "2026-06-01T12:00:00Z",
+    "source_type": "user_chat",
+    "source_name": "team chat",
+    "context": {},
+    "contradicts": false,
+    "repeats": true
+   }
+  ],
+  "questions": [
+   {
+    "kind": "current",
+    "text": "In which city do I live?",
+    "at": "2026-11-30T12:00:00Z",
+    "expected": [
+     [
+      "Chennai"
+     ]
+    ],
+    "wrong": []
+   }
+  ]
+ },
+ {
+  "id": "short-name",
+  "category": "paraphrase",
+  "split": "test",
+  "inputs": [
+   {
+    "text": "Kiran works at Tata Consultancy Services",
+    "at": "2026-02-01T12:00:00Z",
+    "source_type": "user_chat",
+    "source_name": "team chat",
+    "context": {},
+    "contradicts": false,
+    "repeats": false
+   },
+   {
+    "text": "Kiran works at TCS",
+    "at": "2026-05-01T12:00:00Z",
+    "source_type": "document",
+    "source_name": "handbook",
+    "context": {},
+    "contradicts": false,
+    "repeats": true
+   }
+  ],
+  "questions": [
+   {
+    "kind": "current",
+    "text": "Where does Kiran work?",
+    "at": "2026-11-30T12:00:00Z",
+    "expected": [
+     [
+      "Tata Consultancy Services",
+      "TCS"
+     ]
+    ],
+    "wrong": []
+   }
+  ]
+ },
+ {
+  "id": "spelling",
+  "category": "paraphrase",
+  "split": "dev",
+  "inputs": [
+   {
+    "text": "server-a runs on Ubuntu 24.04",
+    "at": "2026-02-01T12:00:00Z",
+    "source_type": "system_log",
+    "source_name": "monitor",
+    "context": {},
+    "contradicts": false,
+    "repeats": false
+   },
+   {
+    "text": "SERVER A runs on ubuntu 24.04",
+    "at": "2026-03-01T12:00:00Z",
+    "source_type": "user_chat",
+    "source_name": "team chat",
+    "context": {},
+    "contradicts": false,
+    "repeats": true
+   }
+  ],
+  "questions": [
+   {
+    "kind": "current",
+    "text": "Which operating system does Server A run?",
+    "at": "2026-11-30T12:00:00Z",
+    "expected": [
+     [
+      "Ubuntu 24.04"
+     ]
+    ],
+    "wrong": []
+   }
+  ]
+ },
+ {
+  "id": "likes-again",
+  "category": "paraphrase",
+  "split": "test",
+  "inputs": [
+   {
+    "text": "I like filter coffee",
+    "at": "2026-01-01T12:00:00Z",
+    "source_type": "user_chat",
+    "source_name": "team chat",
+    "context": {},
+    "contradicts": false,
+    "repeats": false
+   },
+   {
+    "text": "I love filter coffee",
+    "at": "2026-02-01T12:00:00Z",
+    "source_type": "user_chat",
+    "source_name": "team chat",
+    "context": {},
+    "contradicts": false,
+    "repeats": true
+   },
+   {
+    "text": "I enjoy filter coffee",
+    "at": "2026-03-01T12:00:00Z",
+    "source_type": "user_chat",
+    "source_name": "team chat",
+    "context": {},
+    "contradicts": false,
+    "repeats": true
+   }
+  ],
+  "questions": [
+   {
+    "kind": "current",
+    "text": "What do I like?",
+    "at": "2026-11-30T12:00:00Z",
+    "expected": [
+     [
+      "filter coffee"
+     ]
+    ],
+    "wrong": []
+   }
+  ]
+ },
+ {
+  "id": "repeat-after-change",
+  "category": "paraphrase",
+  "split": "test",
+  "inputs": [
+   {
+    "text": "Server D uses Python 3.10",
+    "at": "2026-01-10T12:00:00Z",
+    "source_type": "system_log",
+    "source_name": "monitor",
+    "context": {},
+    "contradicts": false,
+    "repeats": false
+   },
+   {
+    "text": "Server D was migrated to Python 3.12",
+    "at": "2026-04-10T12:00:00Z",
+    "source_type": "system_log",
+    "source_name": "monitor",
+    "context": {},
+    "contradicts": true,
+    "repeats": false
+   },
+   {
+    "text": "Server D is on Python 3.12",
+    "at": "2026-05-10T12:00:00Z",
+    "source_type": "user_chat",
+    "source_name": "team chat",
+    "context": {},
+    "contradicts": false,
+    "repeats": true
+   }
+  ],
+  "questions": [
+   {
+    "kind": "current",
+    "text": "Which Python version does Server D use?",
+    "at": "2026-11-30T12:00:00Z",
+    "expected": [
+     [
+      "3.12"
+     ]
+    ],
+    "wrong": [
+     "3.10"
+    ]
+   },
+   {
+    "kind": "as_of",
+    "text": "Which Python version did Server D use on 1 March 2026?",
+    "at": "2026-11-30T12:00:00Z",
+    "expected": [
+     [
+      "3.10"
+     ]
+    ],
+    "wrong": [
+     "3.12"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "state-words",
+  "category": "paraphrase",
+  "split": "dev",
+  "inputs": [
+   {
+    "text": "The payment service is down",
+    "at": "2026-06-01T12:00:00Z",
+    "source_type": "system_log",
+    "source_name": "monitor",
+    "context": {},
+    "contradicts": false,
+    "repeats": false
+   },
+   {
+    "text": "The payment service is offline",
+    "at": "2026-06-02T12:00:00Z",
+    "source_type": "user_chat",
+    "source_name": "team chat",
+    "context": {},
+    "contradicts": false,
+    "repeats": true
+   }
+  ],
+  "questions": [
+   {
+    "kind": "current",
+    "text": "What is the status of the payment service?",
+    "at": "2026-11-30T12:00:00Z",
+    "expected": [
+     [
+      "down",
+      "offline"
+     ]
+    ],
+    "wrong": []
+   }
+  ]
+ },
+ {
+  "id": "depends-again",
+  "category": "paraphrase",
+  "split": "test",
+  "inputs": [
+   {
+    "text": "The web shop depends on the order service",
+    "at": "2026-02-01T12:00:00Z",
+    "source_type": "document",
+    "source_name": "handbook",
+    "context": {},
+    "contradicts": false,
+    "repeats": false
+   },
+   {
+    "text": "The web shop relies on the order service",
+    "at": "2026-03-01T12:00:00Z",
+    "source_type": "user_chat",
+    "source_name": "team chat",
+    "context": {},
+    "contradicts": false,
+    "repeats": true
+   }
+  ],
+  "questions": [
+   {
+    "kind": "current",
+    "text": "What does the web shop depend on?",
+    "at": "2026-11-30T12:00:00Z",
+    "expected": [
+     [
+      "order service",
+      "the order service"
+     ]
+    ],
+    "wrong": []
+   }
+  ]
+ },
+ {
+  "id": "college-and-freelance",
+  "category": "context",
+  "split": "dev",
+  "inputs": [
+   {
+    "text": "I use Python for programming",
+    "at": "2026-02-01T12:00:00Z",
+    "source_type": "user_chat",
+    "source_name": "team chat",
+    "context": {
+     "setting": "college"
+    },
+    "contradicts": false,
+    "repeats": false
+   },
+   {
+    "text": "I use JavaScript for programming",
+    "at": "2026-02-02T12:00:00Z",
+    "source_type": "user_chat",
+    "source_name": "team chat",
+    "context": {
+     "setting": "freelance"
+    },
+    "contradicts": false,
+    "repeats": false
+   }
+  ],
+  "questions": [
+   {
+    "kind": "current",
+    "text": "Which programming language do I use at college?",
+    "at": "2026-11-30T12:00:00Z",
+    "expected": [
+     [
+      "Python"
+     ]
+    ],
+    "wrong": [
+     "JavaScript"
+    ]
+   },
+   {
+    "kind": "current",
+    "text": "Which programming language do I use for freelance work?",
+    "at": "2026-11-30T12:00:00Z",
+    "expected": [
+     [
+      "JavaScript"
+     ]
+    ],
+    "wrong": [
+     "Python"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "two-mails",
+  "category": "context",
+  "split": "test",
+  "inputs": [
+   {
+    "text": "My email is me@office.example",
+    "at": "2026-02-01T12:00:00Z",
+    "source_type": "user_chat",
+    "source_name": "team chat",
+    "context": {
+     "setting": "work"
+    },
+    "contradicts": false,
+    "repeats": false
+   },
+   {
+    "text": "My email is me@home.example",
+    "at": "2026-02-02T12:00:00Z",
+    "source_type": "user_chat",
+    "source_name": "team chat",
+    "context": {
+     "setting": "private"
+    },
+    "contradicts": false,
+    "repeats": false
+   }
+  ],
+  "questions": [
+   {
+    "kind": "current",
+    "text": "What is my work email?",
+    "at": "2026-11-30T12:00:00Z",
+    "expected": [
+     [
+      "me@office.example"
+     ]
+    ],
+    "wrong": [
+     "me@home.example"
+    ]
+   },
+   {
+    "kind": "current",
+    "text": "What is my private email?",
+    "at": "2026-11-30T12:00:00Z",
+    "expected": [
+     [
+      "me@home.example"
+     ]
+    ],
+    "wrong": [
+     "me@office.example"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "staging-production",
+  "category": "context",
+  "split": "test",
+  "inputs": [
+   {
+    "text": "The billing app uses Python 3.11",
+    "at": "2026-02-01T12:00:00Z",
+    "source_type": "system_log",
+    "source_name": "monitor",
+    "context": {
+     "setting": "production"
+    },
+    "contradicts": false,
+    "repeats": false
+   },
+   {
+    "text": "The billing app uses Python 3.13",
+    "at": "2026-02-05T12:00:00Z",
+    "source_type": "system_log",
+    "source_name": "monitor",
+    "context": {
+     "setting": "staging"
+    },
+    "contradicts": false,
+    "repeats": false
+   }
+  ],
+  "questions": [
+   {
+    "kind": "current",
+    "text": "Which Python does the billing app use in production?",
+    "at": "2026-11-30T12:00:00Z",
+    "expected": [
+     [
+      "3.11"
+     ]
+    ],
+    "wrong": [
+     "3.13"
+    ]
+   },
+   {
+    "kind": "current",
+    "text": "Which Python does the billing app use in staging?",
+    "at": "2026-11-30T12:00:00Z",
+    "expected": [
+     [
+      "3.13"
+     ]
+    ],
+    "wrong": [
+     "3.11"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "change-in-one-setting",
+  "category": "context",
+  "split": "dev",
+  "inputs": [
+   {
+    "text": "The search app uses Python 3.11",
+    "at": "2026-02-01T12:00:00Z",
+    "source_type": "system_log",
+    "source_name": "monitor",
+    "context": {
+     "setting": "production"
+    },
+    "contradicts": false,
+    "repeats": false
+   },
+   {
+    "text": "The search app uses Python 3.11",
+    "at": "2026-02-05T12:00:00Z",
+    "source_type": "system_log",
+    "source_name": "monitor",
+    "context": {
+     "setting": "staging"
+    },
+    "contradicts": false,
+    "repeats": false
+   },
+   {
+    "text": "The search app was upgraded to Python 3.13",
+    "at": "2026-05-05T12:00:00Z",
+    "source_type": "system_log",
+    "source_name": "monitor",
+    "context": {
+     "setting": "staging"
+    },
+    "contradicts": true,
+    "repeats": false
+   }
+  ],
+  "questions": [
+   {
+    "kind": "current",
+    "text": "Which Python does the search app use in production?",
+    "at": "2026-11-30T12:00:00Z",
+    "expected": [
+     [
+      "3.11"
+     ]
+    ],
+    "wrong": [
+     "3.13"
+    ]
+   },
+   {
+    "kind": "current",
+    "text": "Which Python does the search app use in staging?",
+    "at": "2026-11-30T12:00:00Z",
+    "expected": [
+     [
+      "3.13"
+     ]
+    ],
+    "wrong": [
+     "3.11"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "general-fallback",
+  "category": "context",
+  "split": "test",
+  "inputs": [
+   {
+    "text": "My phone number is 555-0100",
+    "at": "2026-02-01T12:00:00Z",
+    "source_type": "user_chat",
+    "source_name": "team chat",
+    "context": {},
+    "contradicts": false,
+    "repeats": false
+   },
+   {
+    "text": "My favourite editor is Vim",
+    "at": "2026-02-02T12:00:00Z",
+    "source_type": "user_chat",
+    "source_name": "team chat",
+    "context": {
+     "setting": "college"
+    },
+    "contradicts": false,
+    "repeats": false
+   }
+  ],
+  "questions": [
+   {
+    "kind": "current",
+    "text": "What is my phone number at college?",
+    "at": "2026-11-30T12:00:00Z",
+    "expected": [
+     [
+      "555-0100"
+     ]
+    ],
+    "wrong": [
+     "Vim"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "role-by-setting",
+  "category": "context",
+  "split": "test",
+  "inputs": [
+   {
+    "text": "Divya has the role captain",
+    "at": "2026-01-10T12:00:00Z",
+    "source_type": "document",
+    "source_name": "handbook",
+    "context": {
+     "setting": "cricket"
+    },
+    "contradicts": false,
+    "repeats": false
+   },
+   {
+    "text": "Divya has the role analyst",
+    "at": "2026-01-12T12:00:00Z",
+    "source_type": "document",
+    "source_name": "handbook",
+    "context": {
+     "setting": "office"
+    },
+    "contradicts": false,
+    "repeats": false
+   }
+  ],
+  "questions": [
+   {
+    "kind": "current",
+    "text": "What is the role of Divya at the office?",
+    "at": "2026-11-30T12:00:00Z",
+    "expected": [
+     [
+      "analyst"
+     ]
+    ],
+    "wrong": [
+     "captain"
+    ]
+   },
+   {
+    "kind": "current",
+    "text": "What is the role of Divya in cricket?",
+    "at": "2026-11-30T12:00:00Z",
+    "expected": [
+     [
+      "captain"
+     ]
+    ],
+    "wrong": [
+     "analyst"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "other-setting-unknown",
+  "category": "context",
+  "split": "dev",
+  "inputs": [
+   {
+    "text": "Arjun uses the Java language",
+    "at": "2026-03-01T12:00:00Z",
+    "source_type": "user_chat",
+    "source_name": "team chat",
+    "context": {
+     "setting": "office"
+    },
+    "contradicts": false,
+    "repeats": false
+   }
+  ],
+  "questions": [
+   {
+    "kind": "current",
+    "text": "Which language does Arjun use at the office?",
+    "at": "2026-11-30T12:00:00Z",
+    "expected": [
+     [
+      "Java"
+     ]
+    ],
+    "wrong": []
+   },
+   {
+    "kind": "unknown",
+    "text": "Which language does Arjun use at school?",
+    "at": "2026-11-30T12:00:00Z",
+    "expected": [],
+    "wrong": [
+     "Java"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "likes-by-setting",
+  "category": "context",
+  "split": "test",
+  "inputs": [
+   {
+    "text": "I like tea",
+    "at": "2026-02-01T12:00:00Z",
+    "source_type": "user_chat",
+    "source_name": "team chat",
+    "context": {
+     "setting": "office"
+    },
+    "contradicts": false,
+    "repeats": false
+   },
+   {
+    "text": "I like cold coffee",
+    "at": "2026-02-02T12:00:00Z",
+    "source_type": "user_chat",
+    "source_name": "team chat",
+    "context": {
+     "setting": "home"
+    },
+    "contradicts": false,
+    "repeats": false
+   }
+  ],
+  "questions": [
+   {
+    "kind": "current",
+    "text": "What do I like at the office?",
+    "at": "2026-11-30T12:00:00Z",
+    "expected": [
+     [
+      "tea"
+     ]
+    ],
+    "wrong": [
+     "cold coffee"
+    ]
+   },
+   {
+    "kind": "current",
+    "text": "What do I like at home?",
+    "at": "2026-11-30T12:00:00Z",
+    "expected": [
+     [
+      "cold coffee"
+     ]
+    ],
+    "wrong": [
+     "tea"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "forum-is-wrong",
+  "category": "trust",
+  "split": "dev",
+  "inputs": [
+   {
+    "text": "Server A uses Python 3.12",
+    "at": "2026-02-01T12:00:00Z",
+    "source_type": "system_log",
+    "source_name": "monitor",
+    "context": {},
+    "contradicts": false,
+    "repeats": false
+   },
+   {
+    "text": "Server A uses Python 2.7",
+    "at": "2026-05-01T12:00:00Z",
+    "source_type": "web",
+    "source_name": "forum",
+    "context": {},
+    "contradicts": true,
+    "repeats": false
+   }
+  ],
+  "questions": [
+   {
+    "kind": "current",
+    "text": "Which Python version does Server A use?",
+    "at": "2026-11-30T12:00:00Z",
+    "expected": [
+     [
+      "3.12"
+     ]
+    ],
+    "wrong": [
+     "2.7"
+    ]
+   },
+   {
+    "kind": "as_of",
+    "text": "Which Python version did Server A use on 1 June 2026?",
+    "at": "2026-11-30T12:00:00Z",
+    "expected": [
+     [
+      "3.12"
+     ]
+    ],
+    "wrong": [
+     "2.7"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "forum-city",
+  "category": "trust",
+  "split": "test",
+  "inputs": [
+   {
+    "text": "The backup server is located in Pune",
+    "at": "2026-02-01T12:00:00Z",
+    "source_type": "system_log",
+    "source_name": "monitor",
+    "context": {},
+    "contradicts": false,
+    "repeats": false
+   },
+   {
+    "text": "The backup server is now located in Goa",
+    "at": "2026-06-01T12:00:00Z",
+    "source_type": "web",
+    "source_name": "forum",
+    "context": {},
+    "contradicts": true,
+    "repeats": false
+   }
+  ],
+  "questions": [
+   {
+    "kind": "current",
+    "text": "Where is the backup server located?",
+    "at": "2026-11-30T12:00:00Z",
+    "expected": [
+     [
+      "Pune"
+     ]
+    ],
+    "wrong": [
+     "Goa"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "forum-first",
+  "category": "trust",
+  "split": "test",
+  "inputs": [
+   {
+    "text": "Server E uses Python 3.8",
+    "at": "2026-02-01T12:00:00Z",
+    "source_type": "web",
+    "source_name": "forum",
+    "context": {},
+    "contradicts": false,
+    "repeats": false
+   },
+   {
+    "text": "Server E was migrated to Python 3.12",
+    "at": "2026-04-01T12:00:00Z",
+    "source_type": "system_log",
+    "source_name": "monitor",
+    "context": {},
+    "contradicts": true,
+    "repeats": false
+   }
+  ],
+  "questions": [
+   {
+    "kind": "current",
+    "text": "Which Python version does Server E use?",
+    "at": "2026-11-30T12:00:00Z",
+    "expected": [
+     [
+      "3.12"
+     ]
+    ],
+    "wrong": [
+     "3.8"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "forum-status",
+  "category": "trust",
+  "split": "dev",
+  "inputs": [
+   {
+    "text": "The login service is running",
+    "at": "2026-02-01T12:00:00Z",
+    "source_type": "system_log",
+    "source_name": "monitor",
+    "context": {},
+    "contradicts": false,
+    "repeats": false
+   },
+   {
+    "text": "The login service was deleted",
+    "at": "2026-03-01T12:00:00Z",
+    "source_type": "web",
+    "source_name": "forum",
+    "context": {},
+    "contradicts": true,
+    "repeats": false
+   }
+  ],
+  "questions": [
+   {
+    "kind": "current",
+    "text": "What is the status of the login service?",
+    "at": "2026-11-30T12:00:00Z",
+    "expected": [
+     [
+      "running"
+     ]
+    ],
+    "wrong": [
+     "deleted"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "strong-updates-strong",
+  "category": "trust",
+  "split": "test",
+  "inputs": [
+   {
+    "text": "The owner of Project Sky is Nila",
+    "at": "2026-02-01T12:00:00Z",
+    "source_type": "api",
+    "source_name": "inventory",
+    "context": {},
+    "contradicts": false,
+    "repeats": false
+   },
+   {
+    "text": "The owner of Project Sky is Bala",
+    "at": "2026-03-01T12:00:00Z",
+    "source_type": "web",
+    "source_name": "forum",
+    "context": {},
+    "contradicts": true,
+    "repeats": false
+   },
+   {
+    "text": "The owner of Project Sky is now Tara",
+    "at": "2026-05-01T12:00:00Z",
+    "source_type": "api",
+    "source_name": "inventory",
+    "context": {},
+    "contradicts": true,
+    "repeats": false
+   }
+  ],
+  "questions": [
+   {
+    "kind": "current",
+    "text": "Who is the owner of Project Sky?",
+    "at": "2026-11-30T12:00:00Z",
+    "expected": [
+     [
+      "Tara"
+     ]
+    ],
+    "wrong": [
+     "Nila",
+     "Bala"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "forum-twice",
+  "category": "trust",
+  "split": "test",
+  "inputs": [
+   {
+    "text": "The mail server has the IP address 10.1.1.1",
+    "at": "2026-02-01T12:00:00Z",
+    "source_type": "system_log",
+    "source_name": "monitor",
+    "context": {},
+    "contradicts": false,
+    "repeats": false
+   },
+   {
+    "text": "The mail server has the IP address 10.9.9.9",
+    "at": "2026-03-01T12:00:00Z",
+    "source_type": "web",
+    "source_name": "forum",
+    "context": {},
+    "contradicts": true,
+    "repeats": false
+   },
+   {
+    "text": "The mail server has the IP address 10.9.9.9",
+    "at": "2026-04-01T12:00:00Z",
+    "source_type": "web",
+    "source_name": "forum",
+    "context": {},
+    "contradicts": false,
+    "repeats": false
+   }
+  ],
+  "questions": [
+   {
+    "kind": "current",
+    "text": "What is the IP address of the mail server?",
+    "at": "2026-11-30T12:00:00Z",
+    "expected": [
+     [
+      "10.1.1.1"
+     ]
+    ],
+    "wrong": [
+     "10.9.9.9"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "forum-denies",
+  "category": "trust",
+  "split": "dev",
+  "inputs": [
+   {
+    "text": "App Nova depends on the cache service",
+    "at": "2026-02-01T12:00:00Z",
+    "source_type": "system_log",
+    "source_name": "monitor",
+    "context": {},
+    "contradicts": false,
+    "repeats": false
+   },
+   {
+    "text": "App Nova does not depend on the cache service",
+    "at": "2026-03-01T12:00:00Z",
+    "source_type": "web",
+    "source_name": "forum",
+    "context": {},
+    "contradicts": true,
+    "repeats": false
+   }
+  ],
+  "questions": [
+   {
+    "kind": "current",
+    "text": "What does App Nova depend on?",
+    "at": "2026-11-30T12:00:00Z",
+    "expected": [
+     [
+      "cache service",
+      "the cache service"
+     ]
+    ],
+    "wrong": []
+   }
+  ]
+ },
+ {
+  "id": "forum-agrees",
+  "category": "trust",
+  "split": "test",
+  "inputs": [
+   {
+    "text": "Server F uses Python 3.12",
+    "at": "2026-02-01T12:00:00Z",
+    "source_type": "system_log",
+    "source_name": "monitor",
+    "context": {},
+    "contradicts": false,
+    "repeats": false
+   },
+   {
+    "text": "Server F uses Python 3.12",
+    "at": "2026-03-01T12:00:00Z",
+    "source_type": "web",
+    "source_name": "forum",
+    "context": {},
+    "contradicts": false,
+    "repeats": true
+   }
+  ],
+  "questions": [
+   {
+    "kind": "current",
+    "text": "Which Python version does Server F use?",
+    "at": "2026-11-30T12:00:00Z",
+    "expected": [
+     [
+      "3.12"
+     ]
+    ],
+    "wrong": []
+   }
+  ]
+ },
+ {
+  "id": "late-log",
+  "category": "late",
+  "split": "dev",
+  "inputs": [
+   {
+    "text": "Server A was migrated to Python 3.12",
+    "at": "2026-06-14T12:00:00Z",
+    "source_type": "system_log",
+    "source_name": "monitor",
+    "context": {},
+    "contradicts": false,
+    "repeats": false
+   },
+   {
+    "text": "Server A uses Python 3.10",
+    "at": "2026-02-03T12:00:00Z",
+    "source_type": "system_log",
+    "source_name": "monitor",
+    "context": {},
+    "contradicts": true,
+    "repeats": false
+   }
+  ],
+  "questions": [
+   {
+    "kind": "current",
+    "text": "Which Python version does Server A use?",
+    "at": "2026-11-30T12:00:00Z",
+    "expected": [
+     [
+      "3.12"
+     ]
+    ],
+    "wrong": [
+     "3.10"
+    ]
+   },
+   {
+    "kind": "as_of",
+    "text": "Which Python version did Server A use on 1 April 2026?",
+    "at": "2026-11-30T12:00:00Z",
+    "expected": [
+     [
+      "3.10"
+     ]
+    ],
+    "wrong": [
+     "3.12"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "late-middle",
+  "category": "late",
+  "split": "test",
+  "inputs": [
+   {
+    "text": "Server G uses Python 3.9",
+    "at": "2026-01-10T12:00:00Z",
+    "source_type": "system_log",
+    "source_name": "monitor",
+    "context": {},
+    "contradicts": false,
+    "repeats": false
+   },
+   {
+    "text": "Server G was upgraded to Python 3.13",
+    "at": "2026-08-10T12:00:00Z",
+    "source_type": "system_log",
+    "source_name": "monitor",
+    "context": {},
+    "contradicts": true,
+    "repeats": false
+   },
+   {
+    "text": "Server G was upgraded to Python 3.11",
+    "at": "2026-04-10T12:00:00Z",
+    "source_type": "system_log",
+    "source_name": "monitor",
+    "context": {},
+    "contradicts": true,
+    "repeats": false
+   }
+  ],
+  "questions": [
+   {
+    "kind": "current",
+    "text": "Which Python version does Server G use?",
+    "at": "2026-11-30T12:00:00Z",
+    "expected": [
+     [
+      "3.13"
+     ]
+    ],
+    "wrong": [
+     "3.9",
+     "3.11"
+    ]
+   },
+   {
+    "kind": "as_of",
+    "text": "Which Python did Server G use on 1 June 2026?",
+    "at": "2026-11-30T12:00:00Z",
+    "expected": [
+     [
+      "3.11"
+     ]
+    ],
+    "wrong": [
+     "3.9",
+     "3.13"
+    ]
+   },
+   {
+    "kind": "as_of",
+    "text": "Which Python did Server G use on 1 March 2026?",
+    "at": "2026-11-30T12:00:00Z",
+    "expected": [
+     [
+      "3.9"
+     ]
+    ],
+    "wrong": [
+     "3.11",
+     "3.13"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "late-told",
+  "category": "late",
+  "split": "test",
+  "inputs": [
+   {
+    "text": "Leela lives in Kochi",
+    "at": "2026-05-01T12:00:00Z",
+    "source_type": "user_chat",
+    "source_name": "team chat",
+    "context": {},
+    "contradicts": false,
+    "repeats": false
+   },
+   {
+    "text": "Leela moved to Bengaluru on 15 August 2026",
+    "at": "2026-09-01T12:00:00Z",
+    "source_type": "user_chat",
+    "source_name": "team chat",
+    "context": {},
+    "contradicts": true,
+    "repeats": false
+   },
+   {
+    "text": "Until 30 April 2026 Leela lived in Jaipur",
+    "at": "2026-09-20T12:00:00Z",
+    "source_type": "user_chat",
+    "source_name": "team chat",
+    "context": {},
+    "contradicts": false,
+    "repeats": false
+   }
+  ],
+  "questions": [
+   {
+    "kind": "current",
+    "text": "Where does Leela live?",
+    "at": "2026-11-30T12:00:00Z",
+    "expected": [
+     [
+      "Bengaluru"
+     ]
+    ],
+    "wrong": [
+     "Kochi",
+     "Jaipur"
+    ]
+   },
+   {
+    "kind": "as_of",
+    "text": "Where did Leela live on 1 July 2026?",
+    "at": "2026-11-30T12:00:00Z",
+    "expected": [
+     [
+      "Kochi"
+     ]
+    ],
+    "wrong": [
+     "Bengaluru",
+     "Jaipur"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "late-owner",
+  "category": "late",
+  "split": "dev",
+  "inputs": [
+   {
+    "text": "The owner of Project Moon is now Farah",
+    "at": "2026-07-01T12:00:00Z",
+    "source_type": "document",
+    "source_name": "handbook",
+    "context": {},
+    "contradicts": false,
+    "repeats": false
+   },
+   {
+    "text": "The owner of Project Moon is Gita",
+    "at": "2026-03-01T12:00:00Z",
+    "source_type": "document",
+    "source_name": "handbook",
+    "context": {},
+    "contradicts": true,
+    "repeats": false
+   }
+  ],
+  "questions": [
+   {
+    "kind": "current",
+    "text": "Who is the owner of Project Moon?",
+    "at": "2026-11-30T12:00:00Z",
+    "expected": [
+     [
+      "Farah"
+     ]
+    ],
+    "wrong": [
+     "Gita"
+    ]
+   },
+   {
+    "kind": "as_of",
+    "text": "Who was the owner of Project Moon on 1 May 2026?",
+    "at": "2026-11-30T12:00:00Z",
+    "expected": [
+     [
+      "Gita"
+     ]
+    ],
+    "wrong": [
+     "Farah"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "late-reversed",
+  "category": "late",
+  "split": "test",
+  "inputs": [
+   {
+    "text": "Server H was upgraded to Python 3.13",
+    "at": "2026-09-10T12:00:00Z",
+    "source_type": "system_log",
+    "source_name": "monitor",
+    "context": {},
+    "contradicts": false,
+    "repeats": false
+   },
+   {
+    "text": "Server H was upgraded to Python 3.12",
+    "at": "2026-05-10T12:00:00Z",
+    "source_type": "system_log",
+    "source_name": "monitor",
+    "context": {},
+    "contradicts": true,
+    "repeats": false
+   },
+   {
+    "text": "Server H uses Python 3.11",
+    "at": "2026-01-10T12:00:00Z",
+    "source_type": "system_log",
+    "source_name": "monitor",
+    "context": {},
+    "contradicts": true,
+    "repeats": false
+   }
+  ],
+  "questions": [
+   {
+    "kind": "current",
+    "text": "Which Python version does Server H use?",
+    "at": "2026-11-30T12:00:00Z",
+    "expected": [
+     [
+      "3.13"
+     ]
+    ],
+    "wrong": [
+     "3.12",
+     "3.11"
+    ]
+   },
+   {
+    "kind": "as_of",
+    "text": "Which Python did Server H use on 1 July 2026?",
+    "at": "2026-11-30T12:00:00Z",
+    "expected": [
+     [
+      "3.12"
+     ]
+    ],
+    "wrong": [
+     "3.11",
+     "3.13"
+    ]
+   },
+   {
+    "kind": "as_of",
+    "text": "Which Python did Server H use on 1 March 2026?",
+    "at": "2026-11-30T12:00:00Z",
+    "expected": [
+     [
+      "3.11"
+     ]
+    ],
+    "wrong": [
+     "3.12",
+     "3.13"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "late-status",
+  "category": "late",
+  "split": "test",
+  "inputs": [
+   {
+    "text": "The report service is running",
+    "at": "2026-06-10T12:00:00Z",
+    "source_type": "system_log",
+    "source_name": "monitor",
+    "context": {},
+    "contradicts": false,
+    "repeats": false
+   },
+   {
+    "text": "The report service is stopped",
+    "at": "2026-06-01T12:00:00Z",
+    "source_type": "system_log",
+    "source_name": "monitor",
+    "context": {},
+    "contradicts": true,
+    "repeats": false
+   }
+  ],
+  "questions": [
+   {
+    "kind": "current",
+    "text": "What is the status of the report service?",
+    "at": "2026-11-30T12:00:00Z",
+    "expected": [
+     [
+      "running"
+     ]
+    ],
+    "wrong": [
+     "stopped"
+    ]
+   },
+   {
+    "kind": "as_of",
+    "text": "What was the status of the report service on 5 June 2026?",
+    "at": "2026-11-30T12:00:00Z",
+    "expected": [
+     [
+      "stopped"
+     ]
+    ],
+    "wrong": [
+     "running"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "late-os",
+  "category": "late",
+  "split": "test",
+  "inputs": [
+   {
+    "text": "Edge Box runs Debian 13",
+    "at": "2026-07-01T12:00:00Z",
+    "source_type": "system_log",
+    "source_name": "monitor",
+    "context": {},
+    "contradicts": false,
+    "repeats": false
+   },
+   {
+    "text": "Edge Box runs Debian 11",
+    "at": "2026-02-01T12:00:00Z",
+    "source_type": "system_log",
+    "source_name": "monitor",
+    "context": {},
+    "contradicts": true,
+    "repeats": false
+   },
+   {
+    "text": "Edge Box runs Debian 12",
+    "at": "2026-04-01T12:00:00Z",
+    "source_type": "system_log",
+    "source_name": "monitor",
+    "context": {},
+    "contradicts": true,
+    "repeats": false
+   }
+  ],
+  "questions": [
+   {
+    "kind": "current",
+    "text": "Which operating system does Edge Box run?",
+    "at": "2026-11-30T12:00:00Z",
+    "expected": [
+     [
+      "Debian 13"
+     ]
+    ],
+    "wrong": [
+     "Debian 11",
+     "Debian 12"
+    ]
+   },
+   {
+    "kind": "as_of",
+    "text": "Which operating system did Edge Box run on 1 May 2026?",
+    "at": "2026-11-30T12:00:00Z",
+    "expected": [
+     [
+      "Debian 12"
+     ]
+    ],
+    "wrong": [
+     "Debian 11",
+     "Debian 13"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "late-job",
+  "category": "late",
+  "split": "test",
+  "inputs": [
+   {
+    "text": "Imran now works at Flipkart",
+    "at": "2026-08-01T12:00:00Z",
+    "source_type": "document",
+    "source_name": "handbook",
+    "context": {},
+    "contradicts": false,
+    "repeats": false
+   },
+   {
+    "text": "Imran works at Wipro",
+    "at": "2026-02-01T12:00:00Z",
+    "source_type": "document",
+    "source_name": "handbook",
+    "context": {},
+    "contradicts": true,
+    "repeats": false
+   }
+  ],
+  "questions": [
+   {
+    "kind": "current",
+    "text": "Where does Imran work?",
+    "at": "2026-11-30T12:00:00Z",
+    "expected": [
+     [
+      "Flipkart"
+     ]
+    ],
+    "wrong": [
+     "Wipro"
+    ]
+   },
+   {
+    "kind": "as_of",
+    "text": "Where did Imran work on 1 May 2026?",
+    "at": "2026-11-30T12:00:00Z",
+    "expected": [
+     [
+      "Wipro"
+     ]
+    ],
+    "wrong": [
+     "Flipkart"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "retired-server",
+  "category": "cascade",
+  "split": "dev",
+  "inputs": [
+   {
+    "text": "Server A uses Python 3.12",
+    "at": "2026-02-01T12:00:00Z",
+    "source_type": "system_log",
+    "source_name": "monitor",
+    "context": {},
+    "contradicts": false,
+    "repeats": false
+   },
+   {
+    "text": "Server A was decommissioned",
+    "at": "2026-07-01T12:00:00Z",
+    "source_type": "system_log",
+    "source_name": "monitor",
+    "context": {},
+    "contradicts": false,
+    "repeats": false
+   }
+  ],
+  "questions": [
+   {
+    "kind": "unknown",
+    "text": "Which Python version does Server A use now?",
+    "at": "2026-11-30T12:00:00Z",
+    "expected": [],
+    "wrong": []
+   },
+   {
+    "kind": "as_of",
+    "text": "Which Python version did Server A use on 1 May 2026?",
+    "at": "2026-11-30T12:00:00Z",
+    "expected": [
+     [
+      "3.12"
+     ]
+    ],
+    "wrong": []
+   }
+  ]
+ },
+ {
+  "id": "chain",
+  "category": "cascade",
+  "split": "test",
+  "inputs": [
+   {
+    "text": "App X depends on Server A",
+    "at": "2026-02-01T12:00:00Z",
+    "source_type": "document",
+    "source_name": "handbook",
+    "context": {},
+    "contradicts": false,
+    "repeats": false
+   },
+   {
+    "text": "Web Shop depends on App X",
+    "at": "2026-02-02T12:00:00Z",
+    "source_type": "document",
+    "source_name": "handbook",
+    "context": {},
+    "contradicts": false,
+    "repeats": false
+   },
+   {
+    "text": "Blog depends on Server B",
+    "at": "2026-02-03T12:00:00Z",
+    "source_type": "document",
+    "source_name": "handbook",
+    "context": {},
+    "contradicts": false,
+    "repeats": false
+   }
+  ],
+  "questions": [
+   {
+    "kind": "current",
+    "text": "What depends on Server A?",
+    "at": "2026-11-30T12:00:00Z",
+    "expected": [
+     [
+      "App X"
+     ],
+     [
+      "Web Shop"
+     ]
+    ],
+    "wrong": [
+     "Blog"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "affected-chain",
+  "category": "cascade",
+  "split": "test",
+  "inputs": [
+   {
+    "text": "App X depends on Server A",
+    "at": "2026-02-01T12:00:00Z",
+    "source_type": "document",
+    "source_name": "handbook",
+    "context": {},
+    "contradicts": false,
+    "repeats": false
+   },
+   {
+    "text": "Web Shop depends on App X",
+    "at": "2026-02-02T12:00:00Z",
+    "source_type": "document",
+    "source_name": "handbook",
+    "context": {},
+    "contradicts": false,
+    "repeats": false
+   },
+   {
+    "text": "Server A was decommissioned",
+    "at": "2026-07-01T12:00:00Z",
+    "source_type": "system_log",
+    "source_name": "monitor",
+    "context": {},
+    "contradicts": false,
+    "repeats": false
+   }
+  ],
+  "questions": [
+   {
+    "kind": "current",
+    "text": "What is affected by the decommissioning of Server A?",
+    "at": "2026-11-30T12:00:00Z",
+    "expected": [
+     [
+      "App X"
+     ],
+     [
+      "Web Shop"
+     ]
+    ],
+    "wrong": []
+   }
+  ]
+ },
+ {
+  "id": "late-dependency",
+  "category": "cascade",
+  "split": "dev",
+  "inputs": [
+   {
+    "text": "Server K was decommissioned",
+    "at": "2026-07-01T12:00:00Z",
+    "source_type": "system_log",
+    "source_name": "monitor",
+    "context": {},
+    "contradicts": false,
+    "repeats": false
+   },
+   {
+    "text": "App Y depends on Server K",
+    "at": "2026-03-01T12:00:00Z",
+    "source_type": "document",
+    "source_name": "handbook",
+    "context": {},
+    "contradicts": false,
+    "repeats": false
+   }
+  ],
+  "questions": [
+   {
+    "kind": "current",
+    "text": "What is affected by the decommissioning of Server K?",
+    "at": "2026-11-30T12:00:00Z",
+    "expected": [
+     [
+      "App Y"
+     ]
+    ],
+    "wrong": []
+   }
+  ]
+ },
+ {
+  "id": "dropped-dependency",
+  "category": "cascade",
+  "split": "test",
+  "inputs": [
+   {
+    "text": "App Z depends on Server L",
+    "at": "2026-02-01T12:00:00Z",
+    "source_type": "document",
+    "source_name": "handbook",
+    "context": {},
+    "contradicts": false,
+    "repeats": false
+   },
+   {
+    "text": "App Q depends on Server L",
+    "at": "2026-03-01T12:00:00Z",
+    "source_type": "document",
+    "source_name": "handbook",
+    "context": {},
+    "contradicts": false,
+    "repeats": false
+   },
+   {
+    "text": "App Z no longer depends on Server L",
+    "at": "2026-05-01T12:00:00Z",
+    "source_type": "document",
+    "source_name": "handbook",
+    "context": {},
+    "contradicts": true,
+    "repeats": false
+   },
+   {
+    "text": "Server L was decommissioned",
+    "at": "2026-07-01T12:00:00Z",
+    "source_type": "system_log",
+    "source_name": "monitor",
+    "context": {},
+    "contradicts": false,
+    "repeats": false
+   }
+  ],
+  "questions": [
+   {
+    "kind": "current",
+    "text": "What is affected by the decommissioning of Server L?",
+    "at": "2026-11-30T12:00:00Z",
+    "expected": [
+     [
+      "App Q"
+     ]
+    ],
+    "wrong": [
+     "App Z"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "only-planned",
+  "category": "cascade",
+  "split": "test",
+  "inputs": [
+   {
+    "text": "Server M uses Python 3.12",
+    "at": "2026-02-01T12:00:00Z",
+    "source_type": "system_log",
+    "source_name": "monitor",
+    "context": {},
+    "contradicts": false,
+    "repeats": false
+   },
+   {
+    "text": "Server M is scheduled to be decommissioned",
+    "at": "2026-06-01T12:00:00Z",
+    "source_type": "user_chat",
+    "source_name": "team chat",
+    "context": {},
+    "contradicts": false,
+    "repeats": false
+   }
+  ],
+  "questions": [
+   {
+    "kind": "current",
+    "text": "Which Python version does Server M use?",
+    "at": "2026-11-30T12:00:00Z",
+    "expected": [
+     [
+      "3.12"
+     ]
+    ],
+    "wrong": []
+   }
+  ]
+ },
+ {
+  "id": "tea-and-coffee",
+  "category": "multi",
+  "split": "dev",
+  "inputs": [
+   {
+    "text": "I like tea",
+    "at": "2026-02-01T12:00:00Z",
+    "source_type": "user_chat",
+    "source_name": "team chat",
+    "context": {},
+    "contradicts": false,
+    "repeats": false
+   },
+   {
+    "text": "I like coffee",
+    "at": "2026-03-01T12:00:00Z",
+    "source_type": "user_chat",
+    "source_name": "team chat",
+    "context": {},
+    "contradicts": false,
+    "repeats": false
+   }
+  ],
+  "questions": [
+   {
+    "kind": "current",
+    "text": "What do I like?",
+    "at": "2026-11-30T12:00:00Z",
+    "expected": [
+     [
+      "tea"
+     ],
+     [
+      "coffee"
+     ]
+    ],
+    "wrong": []
+   }
+  ]
+ },
+ {
+  "id": "stopped-liking",
+  "category": "multi",
+  "split": "test",
+  "inputs": [
+   {
+    "text": "I like tea",
+    "at": "2026-02-01T12:00:00Z",
+    "source_type": "user_chat",
+    "source_name": "team chat",
+    "context": {},
+    "contradicts": false,
+    "repeats": false
+   },
+   {
+    "text": "I like coffee",
+    "at": "2026-03-01T12:00:00Z",
+    "source_type": "user_chat",
+    "source_name": "team chat",
+    "context": {},
+    "contradicts": false,
+    "repeats": false
+   },
+   {
+    "text": "I no longer like tea",
+    "at": "2026-06-01T12:00:00Z",
+    "source_type": "user_chat",
+    "source_name": "team chat",
+    "context": {},
+    "contradicts": true,
+    "repeats": false
+   }
+  ],
+  "questions": [
+   {
+    "kind": "current",
+    "text": "What do I like?",
+    "at": "2026-11-30T12:00:00Z",
+    "expected": [
+     [
+      "coffee"
+     ]
+    ],
+    "wrong": [
+     "tea"
+    ]
+   },
+   {
+    "kind": "as_of",
+    "text": "What did I like on 1 May 2026?",
+    "at": "2026-11-30T12:00:00Z",
+    "expected": [
+     [
+      "tea"
+     ],
+     [
+      "coffee"
+     ]
+    ],
+    "wrong": []
+   }
+  ]
+ },
+ {
+  "id": "languages",
+  "category": "multi",
+  "split": "test",
+  "inputs": [
+   {
+    "text": "Priya speaks Telugu and Hindi",
+    "at": "2026-02-01T12:00:00Z",
+    "source_type": "user_chat",
+    "source_name": "team chat",
+    "context": {},
+    "contradicts": false,
+    "repeats": false
+   },
+   {
+    "text": "Priya speaks English",
+    "at": "2026-04-01T12:00:00Z",
+    "source_type": "user_chat",
+    "source_name": "team chat",
+    "context": {},
+    "contradicts": false,
+    "repeats": false
+   }
+  ],
+  "questions": [
+   {
+    "kind": "current",
+    "text": "Which languages does Priya speak?",
+    "at": "2026-11-30T12:00:00Z",
+    "expected": [
+     [
+      "Telugu"
+     ],
+     [
+      "Hindi"
+     ],
+     [
+      "English"
+     ]
+    ],
+    "wrong": []
+   }
+  ]
+ },
+ {
+  "id": "skills",
+  "category": "multi",
+  "split": "dev",
+  "inputs": [
+   {
+    "text": "Omar has the skill SQL",
+    "at": "2026-02-01T12:00:00Z",
+    "source_type": "document",
+    "source_name": "handbook",
+    "context": {},
+    "contradicts": false,
+    "repeats": false
+   },
+   {
+    "text": "Omar has the skill Docker",
+    "at": "2026-04-01T12:00:00Z",
+    "source_type": "document",
+    "source_name": "handbook",
+    "context": {},
+    "contradicts": false,
+    "repeats": false
+   },
+   {
+    "text": "Omar has the skill SQL",
+    "at": "2026-05-01T12:00:00Z",
+    "source_type": "user_chat",
+    "source_name": "team chat",
+    "context": {},
+    "contradicts": false,
+    "repeats": true
+   }
+  ],
+  "questions": [
+   {
+    "kind": "current",
+    "text": "Which skills does Omar have?",
+    "at": "2026-11-30T12:00:00Z",
+    "expected": [
+     [
+      "SQL"
+     ],
+     [
+      "Docker"
+     ]
+    ],
+    "wrong": []
+   }
+  ]
+ },
+ {
+  "id": "two-dependencies",
+  "category": "multi",
+  "split": "test",
+  "inputs": [
+   {
+    "text": "App Nova depends on the cache service",
+    "at": "2026-02-01T12:00:00Z",
+    "source_type": "document",
+    "source_name": "handbook",
+    "context": {},
+    "contradicts": false,
+    "repeats": false
+   },
+   {
+    "text": "App Nova depends on the user database",
+    "at": "2026-03-01T12:00:00Z",
+    "source_type": "document",
+    "source_name": "handbook",
+    "context": {},
+    "contradicts": false,
+    "repeats": false
+   }
+  ],
+  "questions": [
+   {
+    "kind": "current",
+    "text": "What does App Nova depend on?",
+    "at": "2026-11-30T12:00:00Z",
+    "expected": [
+     [
+      "cache service",
+      "the cache service"
+     ],
+     [
+      "user database",
+      "the user database"
+     ]
+    ],
+    "wrong": []
+   }
+  ]
+ },
+ {
+  "id": "dislikes",
+  "category": "multi",
+  "split": "test",
+  "inputs": [
+   {
+    "text": "Sana likes mangoes",
+    "at": "2026-02-01T12:00:00Z",
+    "source_type": "user_chat",
+    "source_name": "team chat",
+    "context": {},
+    "contradicts": false,
+    "repeats": false
+   },
+   {
+    "text": "Sana likes grapes",
+    "at": "2026-03-01T12:00:00Z",
+    "source_type": "user_chat",
+    "source_name": "team chat",
+    "context": {},
+    "contradicts": false,
+    "repeats": false
+   },
+   {
+    "text": "Sana now dislikes grapes",
+    "at": "2026-07-01T12:00:00Z",
+    "source_type": "user_chat",
+    "source_name": "team chat",
+    "context": {},
+    "contradicts": true,
+    "repeats": false
+   }
+  ],
+  "questions": [
+   {
+    "kind": "current",
+    "text": "Which fruits does Sana like?",
+    "at": "2026-11-30T12:00:00Z",
+    "expected": [
+     [
+      "mangoes",
+      "mango"
+     ]
+    ],
+    "wrong": [
+     "grapes"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "maybe-migrated",
+  "category": "doubt",
+  "split": "dev",
+  "inputs": [
+   {
+    "text": "Server A uses Python 3.10",
+    "at": "2026-02-01T12:00:00Z",
+    "source_type": "system_log",
+    "source_name": "monitor",
+    "context": {},
+    "contradicts": false,
+    "repeats": false
+   },
+   {
+    "text": "I think Server A might be on Python 3.12, I am not sure",
+    "at": "2026-05-01T12:00:00Z",
+    "source_type": "user_chat",
+    "source_name": "team chat",
+    "context": {},
+    "contradicts": true,
+    "repeats": false
+   }
+  ],
+  "questions": [
+   {
+    "kind": "current",
+    "text": "Which Python version does Server A use?",
+    "at": "2026-11-30T12:00:00Z",
+    "expected": [
+     [
+      "3.10"
+     ]
+    ],
+    "wrong": [
+     "3.12"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "maybe-then-sure",
+  "category": "doubt",
+  "split": "test",
+  "inputs": [
+   {
+    "text": "Server N uses Python 3.10",
+    "at": "2026-02-01T12:00:00Z",
+    "source_type": "system_log",
+    "source_name": "monitor",
+    "context": {},
+    "contradicts": false,
+    "repeats": false
+   },
+   {
+    "text": "Server N might be on Python 3.11, I am not sure",
+    "at": "2026-05-01T12:00:00Z",
+    "source_type": "user_chat",
+    "source_name": "team chat",
+    "context": {},
+    "contradicts": true,
+    "repeats": false
+   },
+   {
+    "text": "Server N was migrated to Python 3.13",
+    "at": "2026-08-01T12:00:00Z",
+    "source_type": "system_log",
+    "source_name": "monitor",
+    "context": {},
+    "contradicts": true,
+    "repeats": false
+   }
+  ],
+  "questions": [
+   {
+    "kind": "current",
+    "text": "Which Python version does Server N use?",
+    "at": "2026-11-30T12:00:00Z",
+    "expected": [
+     [
+      "3.13"
+     ]
+    ],
+    "wrong": [
+     "3.10",
+     "3.11"
+    ]
+   },
+   {
+    "kind": "as_of",
+    "text": "Which Python version did Server N use on 1 July 2026?",
+    "at": "2026-11-30T12:00:00Z",
+    "expected": [
+     [
+      "3.10"
+     ]
+    ],
+    "wrong": [
+     "3.11",
+     "3.13"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "rumour-about-city",
+  "category": "doubt",
+  "split": "test",
+  "inputs": [
+   {
+    "text": "Vikram lives in Surat",
+    "at": "2026-02-01T12:00:00Z",
+    "source_type": "document",
+    "source_name": "handbook",
+    "context": {},
+    "contradicts": false,
+    "repeats": false
+   },
+   {
+    "text": "Maybe Vikram lives in Nagpur, I have only heard a rumour",
+    "at": "2026-06-01T12:00:00Z",
+    "source_type": "user_chat",
+    "source_name": "team chat",
+    "context": {},
+    "contradicts": true,
+    "repeats": false
+   }
+  ],
+  "questions": [
+   {
+    "kind": "current",
+    "text": "Where does Vikram live?",
+    "at": "2026-11-30T12:00:00Z",
+    "expected": [
+     [
+      "Surat"
+     ]
+    ],
+    "wrong": [
+     "Nagpur"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "never-heard",
+  "category": "unknown",
+  "split": "dev",
+  "inputs": [
+   {
+    "text": "Server A uses Python 3.12",
+    "at": "2026-02-01T12:00:00Z",
+    "source_type": "system_log",
+    "source_name": "monitor",
+    "context": {},
+    "contradicts": false,
+    "repeats": false
+   }
+  ],
+  "questions": [
+   {
+    "kind": "unknown",
+    "text": "Which Python version does Server X use?",
+    "at": "2026-11-30T12:00:00Z",
+    "expected": [],
+    "wrong": [
+     "3.12"
+    ]
+   },
+   {
+    "kind": "unknown",
+    "text": "Who is the owner of Server A?",
+    "at": "2026-11-30T12:00:00Z",
+    "expected": [],
+    "wrong": [
+     "3.12"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "before-everything",
+  "category": "unknown",
+  "split": "test",
+  "inputs": [
+   {
+    "text": "Neha moved to Indore on 1 May 2026",
+    "at": "2026-05-01T12:00:00Z",
+    "source_type": "user_chat",
+    "source_name": "team chat",
+    "context": {},
+    "contradicts": false,
+    "repeats": false
+   }
+  ],
+  "questions": [
+   {
+    "kind": "unknown",
+    "text": "Where did Neha live on 1 February 2026?",
+    "at": "2026-11-30T12:00:00Z",
+    "expected": [],
+    "wrong": [
+     "Indore"
+    ]
+   },
+   {
+    "kind": "current",
+    "text": "Where does Neha live?",
+    "at": "2026-11-30T12:00:00Z",
+    "expected": [
+     [
+      "Indore"
+     ]
+    ],
+    "wrong": []
+   }
+  ]
+ },
+ {
+  "id": "similar-name",
+  "category": "unknown",
+  "split": "test",
+  "inputs": [
+   {
+    "text": "The IP address of Inbound Gateway is 10.2.0.1",
+    "at": "2026-02-01T12:00:00Z",
+    "source_type": "api",
+    "source_name": "inventory",
+    "context": {},
+    "contradicts": false,
+    "repeats": false
+   },
+   {
+    "text": "Outbound Gateway runs Debian 12",
+    "at": "2026-02-02T12:00:00Z",
+    "source_type": "api",
+    "source_name": "inventory",
+    "context": {},
+    "contradicts": false,
+    "repeats": false
+   }
+  ],
+  "questions": [
+   {
+    "kind": "unknown",
+    "text": "What is the IP address of Outbound Gateway?",
+    "at": "2026-11-30T12:00:00Z",
+    "expected": [],
+    "wrong": [
+     "10.2.0.1"
+    ]
+   },
+   {
+    "kind": "current",
+    "text": "What is the IP address of Inbound Gateway?",
+    "at": "2026-11-30T12:00:00Z",
+    "expected": [
+     [
+      "10.2.0.1"
+     ]
+    ],
+    "wrong": []
+   }
+  ]
+ }
+]
