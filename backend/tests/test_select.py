@@ -9,7 +9,15 @@ import pytest
 from app.schemas.retrieval import Evidence, Moment, RetrievalLimits
 from app.schemas.temporal import FactState
 from app.services.dependencies.logic import end_facts, retirements
-from app.services.retrieval.select import Hit, Question, Selection, during, score, select
+from app.services.retrieval.select import (
+    Hit,
+    Question,
+    Selection,
+    during,
+    same_setting,
+    score,
+    select,
+)
 from tests.test_temporal_logic import at, state
 
 LIMITS = RetrievalLimits()
@@ -230,6 +238,23 @@ def test_multi_valued_general_facts_stay() -> None:
     found = choose(facts, predicates={"likes"}, context={"setting": "college"})
     assert {e.value for e in found.evidence} == {"Go", "Python"}
     assert not found.context_fallback
+
+
+@pytest.mark.parametrize(
+    ("known", "said", "same"),
+    [
+        ("freelance", "freelance work", True),
+        ("office", "the office", True),
+        ("The Office", "office", True),
+        ("work", "freelance work", False),
+        ("home", "home office", False),
+        ("college", "university", False),
+        ("production", "staging", False),
+        ("?", "work", False),
+    ],
+)
+def test_same_setting(known: str, said: str, same: bool) -> None:
+    assert same_setting(known, said) == same
 
 
 # --- History ---

@@ -712,3 +712,32 @@ async def test_late_old_fact_is_not_ended_by_a_dispute(api: Api) -> None:
         ("3.12", "disputed", None),
         ("3.10", "active", None),
     ]
+
+
+async def test_merged_target_is_shown_as_what_it_was_merged_into(api: Api) -> None:
+    await api.world.version("3.10", 5)
+    await dispute(api, "3.12", 10)
+    await api.world.version("3.10", 2)
+    [_, _, leader] = await api.world.memories()
+    assert [m["id"] for m in (await api.conflict())["existing"]] == [str(leader.id)]
+
+
+async def test_facts_that_do_not_conflict_are_left_alone(api: Api) -> None:
+    for value, day in (("coffee", 0), ("tea", 10)):
+        item = fact(predicate="likes", object=value, cardinality="multi")
+        await api.world.tell(item, day=day)
+    await make_disputed(api, "tea")
+    await api.resolve("correct")
+    assert await api.state() == [("coffee", "active", None), ("tea", "active", None)]
+
+
+async def test_the_second_answer_is_told_that_it_is_settled(api: Api) -> None:
+    await api.world.version("3.10", 0)
+    await dispute(api, "3.12", 10)
+    seen = await api.conflict()
+    await api.resolve("reject")
+    path = f"/conflicts/{seen['memory']['id']}/resolve"
+    body = {"answer": "replace", "reason": "x", "version": seen["version"]}
+    response = await api.client.post(path, json=body)
+    assert response.status_code == 409
+    assert response.json()["error"]["message"] == "This conflict is already resolved."

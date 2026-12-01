@@ -102,7 +102,13 @@ class QueryService:
             return base
         zone = request.local_timestamp.tzinfo
         assert zone is not None  # the timestamp always has a timezone
-        answer, method = await write_answer(self._provider, request.text, found.evidence, zone)
+        answer, method = await write_answer(
+            self._provider,
+            request.text,
+            found.evidence,
+            zone,
+            asked_relation=bool(lookup.parsed.predicates) or lookup.kind != "value",
+        )
         if answer is None:
             return base
         base.text, base.citations = join(answer, found.evidence)
@@ -260,7 +266,11 @@ class Lookup:
         alerts = await list_impacts(self.session, self.workspace_id, at=moment.start)
         if self.kind == "affected":
             wanted = {e.id for e in self.entities}
-            alerts = [a for a in alerts if not wanted or a.entity_id in wanted]
+            # "Is X affected" and "what is affected by X" are both about X, and a model cannot
+            # always tell them apart. So X may be at either end of the path.
+            alerts = [
+                a for a in alerts if not wanted or a.entity_id in wanted or a.path[0] in wanted
+            ]
             return self._numbered(await self._alerts(alerts))
         found: list[Evidence] = []
         for entity in self.entities:

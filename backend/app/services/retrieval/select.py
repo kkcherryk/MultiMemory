@@ -8,7 +8,7 @@ from uuid import UUID
 
 from app.schemas.retrieval import Evidence, Kind, Moment, RetrievalLimits, Role
 from app.schemas.temporal import FactState
-from app.services.resolution.compare import clean_context
+from app.services.extraction.names import normalize_name
 from app.services.temporal.logic import certainty, decayed
 
 
@@ -21,6 +21,7 @@ class Hit:
     keyword_rank: int | None = None
 
 
+EMPTY_WORDS = frozenset("the my our a an work job life setting environment context".split())
 NO_HIT = Hit(similarity=0.0)
 Build = Callable[[str, FactState, Role], Evidence]
 
@@ -65,7 +66,16 @@ def satisfies(fact: FactState, asked: dict[str, str]) -> bool:
     """
     if not asked:
         return True
-    return set(clean_context(fact.context).values()) <= set(clean_context(asked).values())
+    return all(
+        any(same_setting(known, said) for said in asked.values()) for known in fact.context.values()
+    )
+
+
+def same_setting(known: str, said: str) -> bool:
+    """ "freelance" is meant by "freelance work" and "office" by "the office". But "work" is not
+    meant by "freelance work": only words that say nothing may be too many."""
+    a, b = normalize_name(known).split(), normalize_name(said).split()
+    return a == b or (bool(a) and set(a) <= set(b) and set(b) - set(a) <= EMPTY_WORDS)
 
 
 def score(

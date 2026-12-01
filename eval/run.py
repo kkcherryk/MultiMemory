@@ -27,16 +27,21 @@ from harness.run import PROVIDERS, Results, run_all, save  # noqa: E402
 from harness.systems import MultiMemory, Rag, System  # noqa: E402
 
 EVAL = ROOT / "eval"
+QUOTA_PAUSE = 20 * 60
 
 
 async def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--split", choices=["dev", "test", "long"], required=True)
     parser.add_argument("--offline", action="store_true", help="only saved replies, no key")
+    parser.add_argument("--wait", action="store_true", help="wait for quota and go on")
     parser.add_argument("--only", help="one scenario, without a report")
+    parser.add_argument("--provider", choices=["gemini", "groq"], help="only for dev")
     args = parser.parse_args()
+    if args.provider and args.split != "dev":
+        parser.error("the reported runs always use the same model")
     settings = get_settings()
-    name = PROVIDERS[args.split]
+    name = args.provider or PROVIDERS[args.split]
     model = DEFAULT_MODELS[name]
     scenarios = [s for s in load(args.split) if args.only in (None, s.id)]
     engine = create_engine(settings)
@@ -63,10 +68,16 @@ async def main() -> int:
             systems.append(Rag("careful20", title, replies, embedder, careful=True, top_k=20))
         systems.append(MultiMemory(sessions, replies, embedder, settings))
         try:
-            found = await run_all(systems, scenarios, replies.meter)
-        except QuotaReachedError:
-            print("The quota is empty. Nothing is lost: run the same command again tomorrow.")
-            return 3
+            while True:
+                try:
+                    found = await run_all(systems, scenarios, replies.meter)
+                    break
+                except QuotaReachedError:
+                    print("The quota is empty. Nothing is lost: run the same command again.")
+                    if not args.wait:
+                        return 3
+                    # The limit per day is a rolling window, so a little comes back all the time.
+                    await asyncio.sleep(QUOTA_PAUSE)
         except MissingReplyError as error:
             print(error)
             return 4

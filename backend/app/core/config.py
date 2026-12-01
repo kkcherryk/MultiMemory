@@ -35,7 +35,9 @@ class Settings(BaseSettings):
     postgres_user: str
     postgres_password: SecretStr = Field(min_length=1)
     postgres_db: str
-    postgres_host: str = "localhost"
+    # Not "localhost": Windows tries IPv6 first, and Docker listens on IPv4 only. That cost two
+    # seconds for every connection.
+    postgres_host: str = "127.0.0.1"
     postgres_port: int = Field(default=5432, ge=1, le=65535)
 
     llm_provider: ProviderName = "groq"

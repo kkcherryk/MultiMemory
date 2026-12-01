@@ -368,6 +368,17 @@ async def test_what_we_know_is_told_even_if_the_model_gives_up() -> None:
 
 
 @pytest.mark.anyio
+async def test_the_model_decides_if_no_relation_was_named() -> None:
+    llm = FakeLLM(proposed(answerable=False))
+    answer, _ = await write_answer(llm, "Who owns it?", BOTH, UTC, asked_relation=False)
+    assert answer is None
+    # Without a model, what we know is still shown.
+    llm = FakeLLM(LLMUnavailableError("busy"))
+    answer, method = await write_answer(llm, "Server A?", BOTH, UTC, asked_relation=False)
+    assert answer is not None and method == "template"
+
+
+@pytest.mark.anyio
 async def test_llm_sees_statements_and_not_the_original_text() -> None:
     _, _, llm = await write(GOOD)
     payload = json.loads(llm.calls[0][1].content)

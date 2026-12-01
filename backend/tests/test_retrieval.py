@@ -411,6 +411,8 @@ async def test_affected(sessions: Sessions) -> None:
         "Web Shop may be affected, since 11 Nov 2026, because Server A is out of service "
         "(Server A → App X → Web Shop) [1]."
     )
+    by_server = await affected("What is affected by Server A?", "Server A")
+    assert [c.entity for c in by_server.citations] == ["App X", "Web Shop"]
     everything = await affected("What is affected?")
     assert [c.entity for c in everything.citations] == ["App X", "Web Shop"]
     blog = await affected("Is Blog affected?", "Blog")

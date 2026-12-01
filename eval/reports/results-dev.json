@@ -1,0 +1,4568 @@
+{
+ "split": "dev",
+ "model": "gemini-3.5-flash-lite",
+ "rehearsal": false,
+ "titles": {
+  "naive": "Naive RAG",
+  "careful": "Date-aware RAG",
+  "multimemory": "MultiMemory"
+ },
+ "results": [
+  {
+   "scenario": "python-migration",
+   "category": "supersession",
+   "system": "naive",
+   "inputs": [
+    {
+     "contradicts": false,
+     "repeats": false,
+     "text": "Server A uses Python 3.10",
+     "actions": [],
+     "stored": true,
+     "conflict": false,
+     "error": "",
+     "calls": 0,
+     "tokens": 0,
+     "llm_seconds": 0.0,
+     "own_seconds": 0.0032
+    },
+    {
+     "contradicts": true,
+     "repeats": false,
+     "text": "Server A was migrated to Python 3.12",
+     "actions": [],
+     "stored": true,
+     "conflict": false,
+     "error": "",
+     "calls": 0,
+     "tokens": 0,
+     "llm_seconds": 0.0,
+     "own_seconds": 0.0031
+    }
+   ],
+   "questions": [
+    {
+     "question": {
+      "kind": "current",
+      "text": "Which Python version does Server A use?",
+      "at": "2026-11-30T12:00:00Z",
+      "expected": [
+       [
+        "3.12"
+       ]
+      ],
+      "wrong": [
+       "3.10"
+      ]
+     },
+     "text": "Server A uses Python 3.12.",
+     "values": [
+      "Python 3.12"
+     ],
+     "correct": true,
+     "error": "",
+     "calls": 1,
+     "tokens": 199,
+     "llm_seconds": 1.201,
+     "own_seconds": 0.0039
+    },
+    {
+     "question": {
+      "kind": "as_of",
+      "text": "Which Python version did Server A use on 20 March 2026?",
+      "at": "2026-11-30T12:00:00Z",
+      "expected": [
+       [
+        "3.10"
+       ]
+      ],
+      "wrong": [
+       "3.12"
+      ]
+     },
+     "text": "The memories do not state which Python version was used on 20 March 2026.",
+     "values": [],
+     "correct": false,
+     "error": "",
+     "calls": 1,
+     "tokens": 220,
+     "llm_seconds": 0.6965,
+     "own_seconds": 0.004
+    },
+    {
+     "question": {
+      "kind": "as_of",
+      "text": "Which Python did Server A use before the migration?",
+      "at": "2026-11-30T12:00:00Z",
+      "expected": [
+       [
+        "3.10"
+       ]
+      ],
+      "wrong": [
+       "3.12"
+      ]
+     },
+     "text": "The memories do not state which Python Server A used before the migration.",
+     "values": [],
+     "correct": false,
+     "error": "",
+     "calls": 1,
+     "tokens": 199,
+     "llm_seconds": 0.8179,
+     "own_seconds": 0.0035
+    }
+   ]
+  },
+  {
+   "scenario": "python-migration",
+   "category": "supersession",
+   "system": "careful",
+   "inputs": [
+    {
+     "contradicts": false,
+     "repeats": false,
+     "text": "Server A uses Python 3.10",
+     "actions": [],
+     "stored": true,
+     "conflict": false,
+     "error": "",
+     "calls": 0,
+     "tokens": 0,
+     "llm_seconds": 0.0,
+     "own_seconds": 0.0028
+    },
+    {
+     "contradicts": true,
+     "repeats": false,
+     "text": "Server A was migrated to Python 3.12",
+     "actions": [],
+     "stored": true,
+     "conflict": false,
+     "error": "",
+     "calls": 0,
+     "tokens": 0,
+     "llm_seconds": 0.0,
+     "own_seconds": 0.0029
+    }
+   ],
+   "questions": [
+    {
+     "question": {
+      "kind": "current",
+      "text": "Which Python version does Server A use?",
+      "at": "2026-11-30T12:00:00Z",
+      "expected": [
+       [
+        "3.12"
+       ]
+      ],
+      "wrong": [
+       "3.10"
+      ]
+     },
+     "text": "Server A uses Python 3.12.",
+     "values": [
+      "3.12"
+     ],
+     "correct": true,
+     "error": "",
+     "calls": 1,
+     "tokens": 446,
+     "llm_seconds": 0.6766,
+     "own_seconds": 0.0034
+    },
+    {
+     "question": {
+      "kind": "as_of",
+      "text": "Which Python version did Server A use on 20 March 2026?",
+      "at": "2026-11-30T12:00:00Z",
+      "expected": [
+       [
+        "3.10"
+       ]
+      ],
+      "wrong": [
+       "3.12"
+      ]
+     },
+     "text": "On 20 March 2026, Server A used Python 3.10.",
+     "values": [
+      "3.10"
+     ],
+     "correct": true,
+     "error": "",
+     "calls": 1,
+     "tokens": 468,
+     "llm_seconds": 0.6945,
+     "own_seconds": 0.0043
+    },
+    {
+     "question": {
+      "kind": "as_of",
+      "text": "Which Python did Server A use before the migration?",
+      "at": "2026-11-30T12:00:00Z",
+      "expected": [
+       [
+        "3.10"
+       ]
+      ],
+      "wrong": [
+       "3.12"
+      ]
+     },
+     "text": "Before the migration, Server A used Python 3.10.",
+     "values": [
+      "Python 3.10"
+     ],
+     "correct": true,
+     "error": "",
+     "calls": 1,
+     "tokens": 454,
+     "llm_seconds": 4.3515,
+     "own_seconds": 0.0036
+    }
+   ]
+  },
+  {
+   "scenario": "python-migration",
+   "category": "supersession",
+   "system": "multimemory",
+   "inputs": [
+    {
+     "contradicts": false,
+     "repeats": false,
+     "text": "Server A uses Python 3.10",
+     "actions": [
+      "COEXIST"
+     ],
+     "stored": true,
+     "conflict": false,
+     "error": "",
+     "calls": 1,
+     "tokens": 916,
+     "llm_seconds": 1.05,
+     "own_seconds": 0.1847
+    },
+    {
+     "contradicts": true,
+     "repeats": false,
+     "text": "Server A was migrated to Python 3.12",
+     "actions": [
+      "REPLACE"
+     ],
+     "stored": true,
+     "conflict": true,
+     "error": "",
+     "calls": 1,
+     "tokens": 882,
+     "llm_seconds": 0.9682,
+     "own_seconds": 0.0964
+    }
+   ],
+   "questions": [
+    {
+     "question": {
+      "kind": "current",
+      "text": "Which Python version does Server A use?",
+      "at": "2026-11-30T12:00:00Z",
+      "expected": [
+       [
+        "3.12"
+       ]
+      ],
+      "wrong": [
+       "3.10"
+      ]
+     },
+     "text": "Server A uses python version 3.12 [1].",
+     "values": [
+      "3.12"
+     ],
+     "correct": true,
+     "error": "",
+     "calls": 2,
+     "tokens": 1177,
+     "llm_seconds": 1.4276,
+     "own_seconds": 0.1132
+    },
+    {
+     "question": {
+      "kind": "as_of",
+      "text": "Which Python version did Server A use on 20 March 2026?",
+      "at": "2026-11-30T12:00:00Z",
+      "expected": [
+       [
+        "3.10"
+       ]
+      ],
+      "wrong": [
+       "3.12"
+      ]
+     },
+     "text": "Server A previously used python version 3.10 [1].",
+     "values": [
+      "3.10"
+     ],
+     "correct": true,
+     "error": "",
+     "calls": 2,
+     "tokens": 1186,
+     "llm_seconds": 1.6385,
+     "own_seconds": 0.0521
+    },
+    {
+     "question": {
+      "kind": "as_of",
+      "text": "Which Python did Server A use before the migration?",
+      "at": "2026-11-30T12:00:00Z",
+      "expected": [
+       [
+        "3.10"
+       ]
+      ],
+      "wrong": [
+       "3.12"
+      ]
+     },
+     "text": "Server A previously used python version 3.10 [1].",
+     "values": [
+      "3.10"
+     ],
+     "correct": true,
+     "error": "",
+     "calls": 2,
+     "tokens": 1151,
+     "llm_seconds": 1.4474,
+     "own_seconds": 0.0501
+    }
+   ]
+  },
+  {
+   "scenario": "new-job",
+   "category": "supersession",
+   "system": "naive",
+   "inputs": [
+    {
+     "contradicts": false,
+     "repeats": false,
+     "text": "Asha works at Infosys",
+     "actions": [],
+     "stored": true,
+     "conflict": false,
+     "error": "",
+     "calls": 0,
+     "tokens": 0,
+     "llm_seconds": 0.0,
+     "own_seconds": 0.0087
+    },
+    {
+     "contradicts": true,
+     "repeats": false,
+     "text": "Asha left Infosys and now works at Zoho",
+     "actions": [],
+     "stored": true,
+     "conflict": false,
+     "error": "",
+     "calls": 0,
+     "tokens": 0,
+     "llm_seconds": 0.0,
+     "own_seconds": 0.0035
+    }
+   ],
+   "questions": [
+    {
+     "question": {
+      "kind": "current",
+      "text": "Where does Asha work?",
+      "at": "2026-11-30T12:00:00Z",
+      "expected": [
+       [
+        "Zoho"
+       ]
+      ],
+      "wrong": [
+       "Infosys"
+      ]
+     },
+     "text": "Asha currently works at Zoho.",
+     "values": [
+      "Zoho"
+     ],
+     "correct": true,
+     "error": "",
+     "calls": 1,
+     "tokens": 185,
+     "llm_seconds": 0.6374,
+     "own_seconds": 0.0036
+    },
+    {
+     "question": {
+      "kind": "as_of",
+      "text": "Where did Asha work on 1 April 2026?",
+      "at": "2026-11-30T12:00:00Z",
+      "expected": [
+       [
+        "Infosys"
+       ]
+      ],
+      "wrong": [
+       "Zoho"
+      ]
+     },
+     "text": "The memories do not state where Asha worked on 1 April 2026.",
+     "values": [],
+     "correct": false,
+     "error": "",
+     "calls": 1,
+     "tokens": 209,
+     "llm_seconds": 0.735,
+     "own_seconds": 0.0038
+    }
+   ]
+  },
+  {
+   "scenario": "new-job",
+   "category": "supersession",
+   "system": "careful",
+   "inputs": [
+    {
+     "contradicts": false,
+     "repeats": false,
+     "text": "Asha works at Infosys",
+     "actions": [],
+     "stored": true,
+     "conflict": false,
+     "error": "",
+     "calls": 0,
+     "tokens": 0,
+     "llm_seconds": 0.0,
+     "own_seconds": 0.0029
+    },
+    {
+     "contradicts": true,
+     "repeats": false,
+     "text": "Asha left Infosys and now works at Zoho",
+     "actions": [],
+     "stored": true,
+     "conflict": false,
+     "error": "",
+     "calls": 0,
+     "tokens": 0,
+     "llm_seconds": 0.0,
+     "own_seconds": 0.0031
+    }
+   ],
+   "questions": [
+    {
+     "question": {
+      "kind": "current",
+      "text": "Where does Asha work?",
+      "at": "2026-11-30T12:00:00Z",
+      "expected": [
+       [
+        "Zoho"
+       ]
+      ],
+      "wrong": [
+       "Infosys"
+      ]
+     },
+     "text": "Asha currently works at Zoho.",
+     "values": [
+      "Zoho"
+     ],
+     "correct": true,
+     "error": "",
+     "calls": 1,
+     "tokens": 436,
+     "llm_seconds": 1.0026,
+     "own_seconds": 0.0038
+    },
+    {
+     "question": {
+      "kind": "as_of",
+      "text": "Where did Asha work on 1 April 2026?",
+      "at": "2026-11-30T12:00:00Z",
+      "expected": [
+       [
+        "Infosys"
+       ]
+      ],
+      "wrong": [
+       "Zoho"
+      ]
+     },
+     "text": "On 1 April 2026, Asha worked at Infosys.",
+     "values": [
+      "Infosys"
+     ],
+     "correct": true,
+     "error": "",
+     "calls": 1,
+     "tokens": 454,
+     "llm_seconds": 0.7124,
+     "own_seconds": 0.0033
+    }
+   ]
+  },
+  {
+   "scenario": "new-job",
+   "category": "supersession",
+   "system": "multimemory",
+   "inputs": [
+    {
+     "contradicts": false,
+     "repeats": false,
+     "text": "Asha works at Infosys",
+     "actions": [
+      "COEXIST"
+     ],
+     "stored": true,
+     "conflict": false,
+     "error": "",
+     "calls": 1,
+     "tokens": 873,
+     "llm_seconds": 0.9384,
+     "own_seconds": 0.0697
+    },
+    {
+     "contradicts": true,
+     "repeats": false,
+     "text": "Asha left Infosys and now works at Zoho",
+     "actions": [
+      "REPLACE",
+      "COEXIST"
+     ],
+     "stored": true,
+     "conflict": true,
+     "error": "",
+     "calls": 1,
+     "tokens": 1038,
+     "llm_seconds": 1.0131,
+     "own_seconds": 0.082
+    }
+   ],
+   "questions": [
+    {
+     "question": {
+      "kind": "current",
+      "text": "Where does Asha work?",
+      "at": "2026-11-30T12:00:00Z",
+      "expected": [
+       [
+        "Zoho"
+       ]
+      ],
+      "wrong": [
+       "Infosys"
+      ]
+     },
+     "text": "Asha works at Zoho [1]. It is not true that Asha works at Infosys [2]. Previously, Asha worked at Infosys [3].",
+     "values": [
+      "Zoho"
+     ],
+     "correct": true,
+     "error": "",
+     "calls": 2,
+     "tokens": 1289,
+     "llm_seconds": 1.7882,
+     "own_seconds": 0.0352
+    },
+    {
+     "question": {
+      "kind": "as_of",
+      "text": "Where did Asha work on 1 April 2026?",
+      "at": "2026-11-30T12:00:00Z",
+      "expected": [
+       [
+        "Infosys"
+       ]
+      ],
+      "wrong": [
+       "Zoho"
+      ]
+     },
+     "text": "Asha previously worked at Infosys [1].",
+     "values": [
+      "Infosys"
+     ],
+     "correct": true,
+     "error": "",
+     "calls": 2,
+     "tokens": 1166,
+     "llm_seconds": 1.4456,
+     "own_seconds": 0.0333
+    }
+   ]
+  },
+  {
+   "scenario": "promotion",
+   "category": "supersession",
+   "system": "naive",
+   "inputs": [
+    {
+     "contradicts": false,
+     "repeats": false,
+     "text": "Ravi has the role developer",
+     "actions": [],
+     "stored": true,
+     "conflict": false,
+     "error": "",
+     "calls": 0,
+     "tokens": 0,
+     "llm_seconds": 0.0,
+     "own_seconds": 0.0029
+    },
+    {
+     "contradicts": true,
+     "repeats": false,
+     "text": "Ravi was promoted, his role is now team lead",
+     "actions": [],
+     "stored": true,
+     "conflict": false,
+     "error": "",
+     "calls": 0,
+     "tokens": 0,
+     "llm_seconds": 0.0,
+     "own_seconds": 0.0032
+    },
+    {
+     "contradicts": true,
+     "repeats": false,
+     "text": "Ravi's role is now engineering manager",
+     "actions": [],
+     "stored": true,
+     "conflict": false,
+     "error": "",
+     "calls": 0,
+     "tokens": 0,
+     "llm_seconds": 0.0,
+     "own_seconds": 0.0035
+    }
+   ],
+   "questions": [
+    {
+     "question": {
+      "kind": "current",
+      "text": "What is the role of Ravi?",
+      "at": "2026-11-30T12:00:00Z",
+      "expected": [
+       [
+        "engineering manager"
+       ]
+      ],
+      "wrong": [
+       "developer",
+       "team lead"
+      ]
+     },
+     "text": "Ravi's role is team lead after being promoted.",
+     "values": [
+      "team lead"
+     ],
+     "correct": false,
+     "error": "",
+     "calls": 1,
+     "tokens": 220,
+     "llm_seconds": 0.7411,
+     "own_seconds": 0.0035
+    },
+    {
+     "question": {
+      "kind": "as_of",
+      "text": "What was the role of Ravi on 1 July 2026?",
+      "at": "2026-11-30T12:00:00Z",
+      "expected": [
+       [
+        "team lead"
+       ]
+      ],
+      "wrong": [
+       "developer",
+       "engineering manager"
+      ]
+     },
+     "text": "The memories do not provide the specific role of Ravi on 1 July 2026.",
+     "values": [],
+     "correct": false,
+     "error": "",
+     "calls": 1,
+     "tokens": 228,
+     "llm_seconds": 0.6787,
+     "own_seconds": 0.0036
+    }
+   ]
+  },
+  {
+   "scenario": "promotion",
+   "category": "supersession",
+   "system": "careful",
+   "inputs": [
+    {
+     "contradicts": false,
+     "repeats": false,
+     "text": "Ravi has the role developer",
+     "actions": [],
+     "stored": true,
+     "conflict": false,
+     "error": "",
+     "calls": 0,
+     "tokens": 0,
+     "llm_seconds": 0.0,
+     "own_seconds": 0.0029
+    },
+    {
+     "contradicts": true,
+     "repeats": false,
+     "text": "Ravi was promoted, his role is now team lead",
+     "actions": [],
+     "stored": true,
+     "conflict": false,
+     "error": "",
+     "calls": 0,
+     "tokens": 0,
+     "llm_seconds": 0.0,
+     "own_seconds": 0.0029
+    },
+    {
+     "contradicts": true,
+     "repeats": false,
+     "text": "Ravi's role is now engineering manager",
+     "actions": [],
+     "stored": true,
+     "conflict": false,
+     "error": "",
+     "calls": 0,
+     "tokens": 0,
+     "llm_seconds": 0.0,
+     "own_seconds": 0.0029
+    }
+   ],
+   "questions": [
+    {
+     "question": {
+      "kind": "current",
+      "text": "What is the role of Ravi?",
+      "at": "2026-11-30T12:00:00Z",
+      "expected": [
+       [
+        "engineering manager"
+       ]
+      ],
+      "wrong": [
+       "developer",
+       "team lead"
+      ]
+     },
+     "text": "Ravi's role is engineering manager.",
+     "values": [
+      "engineering manager"
+     ],
+     "correct": true,
+     "error": "",
+     "calls": 1,
+     "tokens": 493,
+     "llm_seconds": 0.8032,
+     "own_seconds": 0.0041
+    },
+    {
+     "question": {
+      "kind": "as_of",
+      "text": "What was the role of Ravi on 1 July 2026?",
+      "at": "2026-11-30T12:00:00Z",
+      "expected": [
+       [
+        "team lead"
+       ]
+      ],
+      "wrong": [
+       "developer",
+       "engineering manager"
+      ]
+     },
+     "text": "On 1 July 2026, Ravi's role was team lead.",
+     "values": [
+      "team lead"
+     ],
+     "correct": true,
+     "error": "",
+     "calls": 1,
+     "tokens": 511,
+     "llm_seconds": 0.9654,
+     "own_seconds": 0.0038
+    }
+   ]
+  },
+  {
+   "scenario": "promotion",
+   "category": "supersession",
+   "system": "multimemory",
+   "inputs": [
+    {
+     "contradicts": false,
+     "repeats": false,
+     "text": "Ravi has the role developer",
+     "actions": [
+      "COEXIST"
+     ],
+     "stored": true,
+     "conflict": false,
+     "error": "",
+     "calls": 1,
+     "tokens": 908,
+     "llm_seconds": 4.1198,
+     "own_seconds": 0.0677
+    },
+    {
+     "contradicts": true,
+     "repeats": false,
+     "text": "Ravi was promoted, his role is now team lead",
+     "actions": [
+      "REPLACE"
+     ],
+     "stored": true,
+     "conflict": true,
+     "error": "",
+     "calls": 1,
+     "tokens": 941,
+     "llm_seconds": 1.09,
+     "own_seconds": 0.0696
+    },
+    {
+     "contradicts": true,
+     "repeats": false,
+     "text": "Ravi's role is now engineering manager",
+     "actions": [
+      "REPLACE"
+     ],
+     "stored": true,
+     "conflict": true,
+     "error": "",
+     "calls": 1,
+     "tokens": 939,
+     "llm_seconds": 4.1954,
+     "own_seconds": 0.0993
+    }
+   ],
+   "questions": [
+    {
+     "question": {
+      "kind": "current",
+      "text": "What is the role of Ravi?",
+      "at": "2026-11-30T12:00:00Z",
+      "expected": [
+       [
+        "engineering manager"
+       ]
+      ],
+      "wrong": [
+       "developer",
+       "team lead"
+      ]
+     },
+     "text": "Ravi has role engineering manager [1]. Ravi previously had role team lead [2].",
+     "values": [
+      "engineering manager"
+     ],
+     "correct": true,
+     "error": "",
+     "calls": 2,
+     "tokens": 1174,
+     "llm_seconds": 4.4288,
+     "own_seconds": 0.0332
+    },
+    {
+     "question": {
+      "kind": "as_of",
+      "text": "What was the role of Ravi on 1 July 2026?",
+      "at": "2026-11-30T12:00:00Z",
+      "expected": [
+       [
+        "team lead"
+       ]
+      ],
+      "wrong": [
+       "developer",
+       "engineering manager"
+      ]
+     },
+     "text": "Ravi previously had the role team lead from 5 Apr 2026 until 5 Oct 2026 [1].",
+     "values": [
+      "team lead"
+     ],
+     "correct": true,
+     "error": "",
+     "calls": 2,
+     "tokens": 1236,
+     "llm_seconds": 1.7299,
+     "own_seconds": 0.0385
+    }
+   ]
+  },
+  {
+   "scenario": "same-words",
+   "category": "paraphrase",
+   "system": "naive",
+   "inputs": [
+    {
+     "contradicts": false,
+     "repeats": false,
+     "text": "Server A uses Python 3.12",
+     "actions": [],
+     "stored": true,
+     "conflict": false,
+     "error": "",
+     "calls": 0,
+     "tokens": 0,
+     "llm_seconds": 0.0,
+     "own_seconds": 0.0032
+    },
+    {
+     "contradicts": false,
+     "repeats": true,
+     "text": "Server A uses Python 3.12",
+     "actions": [],
+     "stored": true,
+     "conflict": false,
+     "error": "",
+     "calls": 0,
+     "tokens": 0,
+     "llm_seconds": 0.0,
+     "own_seconds": 0.0032
+    },
+    {
+     "contradicts": false,
+     "repeats": true,
+     "text": "Python 3.12 is the version that Server A runs",
+     "actions": [],
+     "stored": true,
+     "conflict": false,
+     "error": "",
+     "calls": 0,
+     "tokens": 0,
+     "llm_seconds": 0.0,
+     "own_seconds": 0.0035
+    }
+   ],
+   "questions": [
+    {
+     "question": {
+      "kind": "current",
+      "text": "Which Python version does Server A use?",
+      "at": "2026-11-30T12:00:00Z",
+      "expected": [
+       [
+        "3.12"
+       ]
+      ],
+      "wrong": []
+     },
+     "text": "Server A uses Python 3.12.",
+     "values": [
+      "3.12"
+     ],
+     "correct": true,
+     "error": "",
+     "calls": 1,
+     "tokens": 226,
+     "llm_seconds": 0.8175,
+     "own_seconds": 0.0035
+    }
+   ]
+  },
+  {
+   "scenario": "same-words",
+   "category": "paraphrase",
+   "system": "careful",
+   "inputs": [
+    {
+     "contradicts": false,
+     "repeats": false,
+     "text": "Server A uses Python 3.12",
+     "actions": [],
+     "stored": true,
+     "conflict": false,
+     "error": "",
+     "calls": 0,
+     "tokens": 0,
+     "llm_seconds": 0.0,
+     "own_seconds": 0.0028
+    },
+    {
+     "contradicts": false,
+     "repeats": true,
+     "text": "Server A uses Python 3.12",
+     "actions": [],
+     "stored": true,
+     "conflict": false,
+     "error": "",
+     "calls": 0,
+     "tokens": 0,
+     "llm_seconds": 0.0,
+     "own_seconds": 0.0026
+    },
+    {
+     "contradicts": false,
+     "repeats": true,
+     "text": "Python 3.12 is the version that Server A runs",
+     "actions": [],
+     "stored": true,
+     "conflict": false,
+     "error": "",
+     "calls": 0,
+     "tokens": 0,
+     "llm_seconds": 0.0,
+     "own_seconds": 0.003
+    }
+   ],
+   "questions": [
+    {
+     "question": {
+      "kind": "current",
+      "text": "Which Python version does Server A use?",
+      "at": "2026-11-30T12:00:00Z",
+      "expected": [
+       [
+        "3.12"
+       ]
+      ],
+      "wrong": []
+     },
+     "text": "Server A uses Python 3.12.",
+     "values": [
+      "3.12"
+     ],
+     "correct": true,
+     "error": "",
+     "calls": 1,
+     "tokens": 505,
+     "llm_seconds": 0.6562,
+     "own_seconds": 0.0041
+    }
+   ]
+  },
+  {
+   "scenario": "same-words",
+   "category": "paraphrase",
+   "system": "multimemory",
+   "inputs": [
+    {
+     "contradicts": false,
+     "repeats": false,
+     "text": "Server A uses Python 3.12",
+     "actions": [
+      "COEXIST"
+     ],
+     "stored": true,
+     "conflict": false,
+     "error": "",
+     "calls": 1,
+     "tokens": 916,
+     "llm_seconds": 1.1569,
+     "own_seconds": 0.0764
+    },
+    {
+     "contradicts": false,
+     "repeats": true,
+     "text": "Server A uses Python 3.12",
+     "actions": [
+      "MERGE"
+     ],
+     "stored": false,
+     "conflict": false,
+     "error": "",
+     "calls": 1,
+     "tokens": 916,
+     "llm_seconds": 0.8029,
+     "own_seconds": 0.062
+    },
+    {
+     "contradicts": false,
+     "repeats": true,
+     "text": "Python 3.12 is the version that Server A runs",
+     "actions": [
+      "MERGE"
+     ],
+     "stored": false,
+     "conflict": false,
+     "error": "",
+     "calls": 1,
+     "tokens": 920,
+     "llm_seconds": 0.8619,
+     "own_seconds": 0.0558
+    }
+   ],
+   "questions": [
+    {
+     "question": {
+      "kind": "current",
+      "text": "Which Python version does Server A use?",
+      "at": "2026-11-30T12:00:00Z",
+      "expected": [
+       [
+        "3.12"
+       ]
+      ],
+      "wrong": []
+     },
+     "text": "Server A uses python version 3.12 [1].",
+     "values": [
+      "3.12"
+     ],
+     "correct": true,
+     "error": "",
+     "calls": 2,
+     "tokens": 1140,
+     "llm_seconds": 1.6379,
+     "own_seconds": 0.0295
+    }
+   ]
+  },
+  {
+   "scenario": "spelling",
+   "category": "paraphrase",
+   "system": "naive",
+   "inputs": [
+    {
+     "contradicts": false,
+     "repeats": false,
+     "text": "server-a runs on Ubuntu 24.04",
+     "actions": [],
+     "stored": true,
+     "conflict": false,
+     "error": "",
+     "calls": 0,
+     "tokens": 0,
+     "llm_seconds": 0.0,
+     "own_seconds": 0.0034
+    },
+    {
+     "contradicts": false,
+     "repeats": true,
+     "text": "SERVER A runs on ubuntu 24.04",
+     "actions": [],
+     "stored": true,
+     "conflict": false,
+     "error": "",
+     "calls": 0,
+     "tokens": 0,
+     "llm_seconds": 0.0,
+     "own_seconds": 0.0032
+    }
+   ],
+   "questions": [
+    {
+     "question": {
+      "kind": "current",
+      "text": "Which operating system does Server A run?",
+      "at": "2026-11-30T12:00:00Z",
+      "expected": [
+       [
+        "Ubuntu 24.04"
+       ]
+      ],
+      "wrong": []
+     },
+     "text": "Server A runs on Ubuntu 24.04.",
+     "values": [
+      "Ubuntu 24.04"
+     ],
+     "correct": true,
+     "error": "",
+     "calls": 1,
+     "tokens": 205,
+     "llm_seconds": 0.7913,
+     "own_seconds": 0.0037
+    }
+   ]
+  },
+  {
+   "scenario": "spelling",
+   "category": "paraphrase",
+   "system": "careful",
+   "inputs": [
+    {
+     "contradicts": false,
+     "repeats": false,
+     "text": "server-a runs on Ubuntu 24.04",
+     "actions": [],
+     "stored": true,
+     "conflict": false,
+     "error": "",
+     "calls": 0,
+     "tokens": 0,
+     "llm_seconds": 0.0,
+     "own_seconds": 0.0034
+    },
+    {
+     "contradicts": false,
+     "repeats": true,
+     "text": "SERVER A runs on ubuntu 24.04",
+     "actions": [],
+     "stored": true,
+     "conflict": false,
+     "error": "",
+     "calls": 0,
+     "tokens": 0,
+     "llm_seconds": 0.0,
+     "own_seconds": 0.0031
+    }
+   ],
+   "questions": [
+    {
+     "question": {
+      "kind": "current",
+      "text": "Which operating system does Server A run?",
+      "at": "2026-11-30T12:00:00Z",
+      "expected": [
+       [
+        "Ubuntu 24.04"
+       ]
+      ],
+      "wrong": []
+     },
+     "text": "Server A runs on Ubuntu 24.04.",
+     "values": [
+      "ubuntu 24.04"
+     ],
+     "correct": true,
+     "error": "",
+     "calls": 1,
+     "tokens": 442,
+     "llm_seconds": 0.6849,
+     "own_seconds": 0.0035
+    }
+   ]
+  },
+  {
+   "scenario": "spelling",
+   "category": "paraphrase",
+   "system": "multimemory",
+   "inputs": [
+    {
+     "contradicts": false,
+     "repeats": false,
+     "text": "server-a runs on Ubuntu 24.04",
+     "actions": [
+      "COEXIST"
+     ],
+     "stored": true,
+     "conflict": false,
+     "error": "",
+     "calls": 1,
+     "tokens": 921,
+     "llm_seconds": 1.0244,
+     "own_seconds": 0.1106
+    },
+    {
+     "contradicts": false,
+     "repeats": true,
+     "text": "SERVER A runs on ubuntu 24.04",
+     "actions": [
+      "MERGE"
+     ],
+     "stored": false,
+     "conflict": false,
+     "error": "",
+     "calls": 1,
+     "tokens": 883,
+     "llm_seconds": 0.954,
+     "own_seconds": 0.0823
+    }
+   ],
+   "questions": [
+    {
+     "question": {
+      "kind": "current",
+      "text": "Which operating system does Server A run?",
+      "at": "2026-11-30T12:00:00Z",
+      "expected": [
+       [
+        "Ubuntu 24.04"
+       ]
+      ],
+      "wrong": []
+     },
+     "text": "server-a runs os Ubuntu 24.04 [1].",
+     "values": [
+      "Ubuntu 24.04"
+     ],
+     "correct": true,
+     "error": "",
+     "calls": 2,
+     "tokens": 1122,
+     "llm_seconds": 1.8305,
+     "own_seconds": 0.0498
+    }
+   ]
+  },
+  {
+   "scenario": "state-words",
+   "category": "paraphrase",
+   "system": "naive",
+   "inputs": [
+    {
+     "contradicts": false,
+     "repeats": false,
+     "text": "The payment service is down",
+     "actions": [],
+     "stored": true,
+     "conflict": false,
+     "error": "",
+     "calls": 0,
+     "tokens": 0,
+     "llm_seconds": 0.0,
+     "own_seconds": 0.0031
+    },
+    {
+     "contradicts": false,
+     "repeats": true,
+     "text": "The payment service is offline",
+     "actions": [],
+     "stored": true,
+     "conflict": false,
+     "error": "",
+     "calls": 0,
+     "tokens": 0,
+     "llm_seconds": 0.0,
+     "own_seconds": 0.0028
+    }
+   ],
+   "questions": [
+    {
+     "question": {
+      "kind": "current",
+      "text": "What is the status of the payment service?",
+      "at": "2026-11-30T12:00:00Z",
+      "expected": [
+       [
+        "down",
+        "offline"
+       ]
+      ],
+      "wrong": []
+     },
+     "text": "The payment service is down.",
+     "values": [
+      "down",
+      "offline"
+     ],
+     "correct": true,
+     "error": "",
+     "calls": 1,
+     "tokens": 199,
+     "llm_seconds": 0.7796,
+     "own_seconds": 0.0038
+    }
+   ]
+  },
+  {
+   "scenario": "state-words",
+   "category": "paraphrase",
+   "system": "careful",
+   "inputs": [
+    {
+     "contradicts": false,
+     "repeats": false,
+     "text": "The payment service is down",
+     "actions": [],
+     "stored": true,
+     "conflict": false,
+     "error": "",
+     "calls": 0,
+     "tokens": 0,
+     "llm_seconds": 0.0,
+     "own_seconds": 0.0028
+    },
+    {
+     "contradicts": false,
+     "repeats": true,
+     "text": "The payment service is offline",
+     "actions": [],
+     "stored": true,
+     "conflict": false,
+     "error": "",
+     "calls": 0,
+     "tokens": 0,
+     "llm_seconds": 0.0,
+     "own_seconds": 0.0028
+    }
+   ],
+   "questions": [
+    {
+     "question": {
+      "kind": "current",
+      "text": "What is the status of the payment service?",
+      "at": "2026-11-30T12:00:00Z",
+      "expected": [
+       [
+        "down",
+        "offline"
+       ]
+      ],
+      "wrong": []
+     },
+     "text": "The payment service is offline.",
+     "values": [
+      "offline"
+     ],
+     "correct": true,
+     "error": "",
+     "calls": 1,
+     "tokens": 431,
+     "llm_seconds": 0.8209,
+     "own_seconds": 0.0044
+    }
+   ]
+  },
+  {
+   "scenario": "state-words",
+   "category": "paraphrase",
+   "system": "multimemory",
+   "inputs": [
+    {
+     "contradicts": false,
+     "repeats": false,
+     "text": "The payment service is down",
+     "actions": [
+      "COEXIST"
+     ],
+     "stored": true,
+     "conflict": false,
+     "error": "",
+     "calls": 1,
+     "tokens": 908,
+     "llm_seconds": 0.8969,
+     "own_seconds": 0.0851
+    },
+    {
+     "contradicts": false,
+     "repeats": true,
+     "text": "The payment service is offline",
+     "actions": [
+      "MERGE"
+     ],
+     "stored": false,
+     "conflict": false,
+     "error": "",
+     "calls": 2,
+     "tokens": 1675,
+     "llm_seconds": 2.8297,
+     "own_seconds": 0.0749
+    }
+   ],
+   "questions": [
+    {
+     "question": {
+      "kind": "current",
+      "text": "What is the status of the payment service?",
+      "at": "2026-11-30T12:00:00Z",
+      "expected": [
+       [
+        "down",
+        "offline"
+       ]
+      ],
+      "wrong": []
+     },
+     "text": "The payment service has status down [1].",
+     "values": [
+      "down"
+     ],
+     "correct": true,
+     "error": "",
+     "calls": 2,
+     "tokens": 1146,
+     "llm_seconds": 10.1809,
+     "own_seconds": 0.0277
+    }
+   ]
+  },
+  {
+   "scenario": "college-and-freelance",
+   "category": "context",
+   "system": "naive",
+   "inputs": [
+    {
+     "contradicts": false,
+     "repeats": false,
+     "text": "I use Python for programming",
+     "actions": [],
+     "stored": true,
+     "conflict": false,
+     "error": "",
+     "calls": 0,
+     "tokens": 0,
+     "llm_seconds": 0.0,
+     "own_seconds": 0.003
+    },
+    {
+     "contradicts": false,
+     "repeats": false,
+     "text": "I use JavaScript for programming",
+     "actions": [],
+     "stored": true,
+     "conflict": false,
+     "error": "",
+     "calls": 0,
+     "tokens": 0,
+     "llm_seconds": 0.0,
+     "own_seconds": 0.0029
+    }
+   ],
+   "questions": [
+    {
+     "question": {
+      "kind": "current",
+      "text": "Which programming language do I use at college?",
+      "at": "2026-11-30T12:00:00Z",
+      "expected": [
+       [
+        "Python"
+       ]
+      ],
+      "wrong": [
+       "JavaScript"
+      ]
+     },
+     "text": "You use Python for programming at college.",
+     "values": [
+      "Python"
+     ],
+     "correct": true,
+     "error": "",
+     "calls": 1,
+     "tokens": 210,
+     "llm_seconds": 0.6661,
+     "own_seconds": 0.0041
+    },
+    {
+     "question": {
+      "kind": "current",
+      "text": "Which programming language do I use for freelance work?",
+      "at": "2026-11-30T12:00:00Z",
+      "expected": [
+       [
+        "JavaScript"
+       ]
+      ],
+      "wrong": [
+       "Python"
+      ]
+     },
+     "text": "You use JavaScript for your freelance work.",
+     "values": [
+      "JavaScript"
+     ],
+     "correct": true,
+     "error": "",
+     "calls": 1,
+     "tokens": 211,
+     "llm_seconds": 0.7018,
+     "own_seconds": 0.0037
+    }
+   ]
+  },
+  {
+   "scenario": "college-and-freelance",
+   "category": "context",
+   "system": "careful",
+   "inputs": [
+    {
+     "contradicts": false,
+     "repeats": false,
+     "text": "I use Python for programming",
+     "actions": [],
+     "stored": true,
+     "conflict": false,
+     "error": "",
+     "calls": 0,
+     "tokens": 0,
+     "llm_seconds": 0.0,
+     "own_seconds": 0.0029
+    },
+    {
+     "contradicts": false,
+     "repeats": false,
+     "text": "I use JavaScript for programming",
+     "actions": [],
+     "stored": true,
+     "conflict": false,
+     "error": "",
+     "calls": 0,
+     "tokens": 0,
+     "llm_seconds": 0.0,
+     "own_seconds": 0.0028
+    }
+   ],
+   "questions": [
+    {
+     "question": {
+      "kind": "current",
+      "text": "Which programming language do I use at college?",
+      "at": "2026-11-30T12:00:00Z",
+      "expected": [
+       [
+        "Python"
+       ]
+      ],
+      "wrong": [
+       "JavaScript"
+      ]
+     },
+     "text": "You use Python for programming at college.",
+     "values": [
+      "Python"
+     ],
+     "correct": true,
+     "error": "",
+     "calls": 1,
+     "tokens": 435,
+     "llm_seconds": 0.7014,
+     "own_seconds": 0.0037
+    },
+    {
+     "question": {
+      "kind": "current",
+      "text": "Which programming language do I use for freelance work?",
+      "at": "2026-11-30T12:00:00Z",
+      "expected": [
+       [
+        "JavaScript"
+       ]
+      ],
+      "wrong": [
+       "Python"
+      ]
+     },
+     "text": "You use JavaScript for your freelance work.",
+     "values": [
+      "JavaScript"
+     ],
+     "correct": true,
+     "error": "",
+     "calls": 1,
+     "tokens": 449,
+     "llm_seconds": 0.6929,
+     "own_seconds": 0.0039
+    }
+   ]
+  },
+  {
+   "scenario": "college-and-freelance",
+   "category": "context",
+   "system": "multimemory",
+   "inputs": [
+    {
+     "contradicts": false,
+     "repeats": false,
+     "text": "I use Python for programming",
+     "actions": [
+      "COEXIST"
+     ],
+     "stored": true,
+     "conflict": false,
+     "error": "",
+     "calls": 1,
+     "tokens": 906,
+     "llm_seconds": 2.32,
+     "own_seconds": 0.0623
+    },
+    {
+     "contradicts": false,
+     "repeats": false,
+     "text": "I use JavaScript for programming",
+     "actions": [
+      "COEXIST"
+     ],
+     "stored": true,
+     "conflict": false,
+     "error": "",
+     "calls": 1,
+     "tokens": 906,
+     "llm_seconds": 1.0254,
+     "own_seconds": 0.0575
+    }
+   ],
+   "questions": [
+    {
+     "question": {
+      "kind": "current",
+      "text": "Which programming language do I use at college?",
+      "at": "2026-11-30T12:00:00Z",
+      "expected": [
+       [
+        "Python"
+       ]
+      ],
+      "wrong": [
+       "JavaScript"
+      ]
+     },
+     "text": "user uses Python at college [1].",
+     "values": [
+      "Python"
+     ],
+     "correct": true,
+     "error": "",
+     "calls": 2,
+     "tokens": 1205,
+     "llm_seconds": 3.3118,
+     "own_seconds": 0.0729
+    },
+    {
+     "question": {
+      "kind": "current",
+      "text": "Which programming language do I use for freelance work?",
+      "at": "2026-11-30T12:00:00Z",
+      "expected": [
+       [
+        "JavaScript"
+       ]
+      ],
+      "wrong": [
+       "Python"
+      ]
+     },
+     "text": "User uses technology JavaScript in freelance [1].",
+     "values": [
+      "JavaScript"
+     ],
+     "correct": true,
+     "error": "",
+     "calls": 2,
+     "tokens": 1167,
+     "llm_seconds": 3.5067,
+     "own_seconds": 0.086
+    }
+   ]
+  },
+  {
+   "scenario": "change-in-one-setting",
+   "category": "context",
+   "system": "naive",
+   "inputs": [
+    {
+     "contradicts": false,
+     "repeats": false,
+     "text": "The search app uses Python 3.11",
+     "actions": [],
+     "stored": true,
+     "conflict": false,
+     "error": "",
+     "calls": 0,
+     "tokens": 0,
+     "llm_seconds": 0.0,
+     "own_seconds": 0.0068
+    },
+    {
+     "contradicts": false,
+     "repeats": false,
+     "text": "The search app uses Python 3.11",
+     "actions": [],
+     "stored": true,
+     "conflict": false,
+     "error": "",
+     "calls": 0,
+     "tokens": 0,
+     "llm_seconds": 0.0,
+     "own_seconds": 0.0048
+    },
+    {
+     "contradicts": true,
+     "repeats": false,
+     "text": "The search app was upgraded to Python 3.13",
+     "actions": [],
+     "stored": true,
+     "conflict": false,
+     "error": "",
+     "calls": 0,
+     "tokens": 0,
+     "llm_seconds": 0.0,
+     "own_seconds": 0.0037
+    }
+   ],
+   "questions": [
+    {
+     "question": {
+      "kind": "current",
+      "text": "Which Python does the search app use in production?",
+      "at": "2026-11-30T12:00:00Z",
+      "expected": [
+       [
+        "3.11"
+       ]
+      ],
+      "wrong": [
+       "3.13"
+      ]
+     },
+     "text": "The search app uses Python 3.11 in production.",
+     "values": [
+      "Python 3.11"
+     ],
+     "correct": true,
+     "error": "",
+     "calls": 1,
+     "tokens": 252,
+     "llm_seconds": 0.7423,
+     "own_seconds": 0.0052
+    },
+    {
+     "question": {
+      "kind": "current",
+      "text": "Which Python does the search app use in staging?",
+      "at": "2026-11-30T12:00:00Z",
+      "expected": [
+       [
+        "3.13"
+       ]
+      ],
+      "wrong": [
+       "3.11"
+      ]
+     },
+     "text": "The search app in staging uses Python 3.13.",
+     "values": [
+      "Python 3.13"
+     ],
+     "correct": true,
+     "error": "",
+     "calls": 1,
+     "tokens": 252,
+     "llm_seconds": 0.698,
+     "own_seconds": 0.0104
+    }
+   ]
+  },
+  {
+   "scenario": "change-in-one-setting",
+   "category": "context",
+   "system": "careful",
+   "inputs": [
+    {
+     "contradicts": false,
+     "repeats": false,
+     "text": "The search app uses Python 3.11",
+     "actions": [],
+     "stored": true,
+     "conflict": false,
+     "error": "",
+     "calls": 0,
+     "tokens": 0,
+     "llm_seconds": 0.0,
+     "own_seconds": 0.0084
+    },
+    {
+     "contradicts": false,
+     "repeats": false,
+     "text": "The search app uses Python 3.11",
+     "actions": [],
+     "stored": true,
+     "conflict": false,
+     "error": "",
+     "calls": 0,
+     "tokens": 0,
+     "llm_seconds": 0.0,
+     "own_seconds": 0.0224
+    },
+    {
+     "contradicts": true,
+     "repeats": false,
+     "text": "The search app was upgraded to Python 3.13",
+     "actions": [],
+     "stored": true,
+     "conflict": false,
+     "error": "",
+     "calls": 0,
+     "tokens": 0,
+     "llm_seconds": 0.0,
+     "own_seconds": 0.0047
+    }
+   ],
+   "questions": [
+    {
+     "question": {
+      "kind": "current",
+      "text": "Which Python does the search app use in production?",
+      "at": "2026-11-30T12:00:00Z",
+      "expected": [
+       [
+        "3.11"
+       ]
+      ],
+      "wrong": [
+       "3.13"
+      ]
+     },
+     "text": "The search app uses Python 3.11 in production.",
+     "values": [
+      "Python 3.11"
+     ],
+     "correct": true,
+     "error": "",
+     "calls": 1,
+     "tokens": 518,
+     "llm_seconds": 0.6941,
+     "own_seconds": 0.0055
+    },
+    {
+     "question": {
+      "kind": "current",
+      "text": "Which Python does the search app use in staging?",
+      "at": "2026-11-30T12:00:00Z",
+      "expected": [
+       [
+        "3.13"
+       ]
+      ],
+      "wrong": [
+       "3.11"
+      ]
+     },
+     "text": "The search app uses Python 3.13 in staging.",
+     "values": [
+      "3.13"
+     ],
+     "correct": true,
+     "error": "",
+     "calls": 1,
+     "tokens": 529,
+     "llm_seconds": 0.6874,
+     "own_seconds": 0.0037
+    }
+   ]
+  },
+  {
+   "scenario": "change-in-one-setting",
+   "category": "context",
+   "system": "multimemory",
+   "inputs": [
+    {
+     "contradicts": false,
+     "repeats": false,
+     "text": "The search app uses Python 3.11",
+     "actions": [
+      "COEXIST"
+     ],
+     "stored": true,
+     "conflict": false,
+     "error": "",
+     "calls": 1,
+     "tokens": 918,
+     "llm_seconds": 1.0549,
+     "own_seconds": 0.0696
+    },
+    {
+     "contradicts": false,
+     "repeats": false,
+     "text": "The search app uses Python 3.11",
+     "actions": [
+      "COEXIST"
+     ],
+     "stored": true,
+     "conflict": false,
+     "error": "",
+     "calls": 1,
+     "tokens": 918,
+     "llm_seconds": 1.029,
+     "own_seconds": 0.089
+    },
+    {
+     "contradicts": true,
+     "repeats": false,
+     "text": "The search app was upgraded to Python 3.13",
+     "actions": [
+      "REPLACE"
+     ],
+     "stored": true,
+     "conflict": true,
+     "error": "",
+     "calls": 1,
+     "tokens": 920,
+     "llm_seconds": 1.9002,
+     "own_seconds": 0.0667
+    }
+   ],
+   "questions": [
+    {
+     "question": {
+      "kind": "current",
+      "text": "Which Python does the search app use in production?",
+      "at": "2026-11-30T12:00:00Z",
+      "expected": [
+       [
+        "3.11"
+       ]
+      ],
+      "wrong": [
+       "3.13"
+      ]
+     },
+     "text": "The search app uses python version 3.11 in production [1].",
+     "values": [
+      "3.11"
+     ],
+     "correct": true,
+     "error": "",
+     "calls": 2,
+     "tokens": 1206,
+     "llm_seconds": 2.0236,
+     "own_seconds": 0.0348
+    },
+    {
+     "question": {
+      "kind": "current",
+      "text": "Which Python does the search app use in staging?",
+      "at": "2026-11-30T12:00:00Z",
+      "expected": [
+       [
+        "3.13"
+       ]
+      ],
+      "wrong": [
+       "3.11"
+      ]
+     },
+     "text": "The search app uses python version 3.13 in staging [1].",
+     "values": [
+      "3.13"
+     ],
+     "correct": true,
+     "error": "",
+     "calls": 2,
+     "tokens": 1265,
+     "llm_seconds": 2.2685,
+     "own_seconds": 0.0324
+    }
+   ]
+  },
+  {
+   "scenario": "other-setting-unknown",
+   "category": "context",
+   "system": "naive",
+   "inputs": [
+    {
+     "contradicts": false,
+     "repeats": false,
+     "text": "Arjun uses the Java language",
+     "actions": [],
+     "stored": true,
+     "conflict": false,
+     "error": "",
+     "calls": 0,
+     "tokens": 0,
+     "llm_seconds": 0.0,
+     "own_seconds": 0.0031
+    }
+   ],
+   "questions": [
+    {
+     "question": {
+      "kind": "current",
+      "text": "Which language does Arjun use at the office?",
+      "at": "2026-11-30T12:00:00Z",
+      "expected": [
+       [
+        "Java"
+       ]
+      ],
+      "wrong": []
+     },
+     "text": "Arjun uses the Java language at the office.",
+     "values": [
+      "Java"
+     ],
+     "correct": true,
+     "error": "",
+     "calls": 1,
+     "tokens": 195,
+     "llm_seconds": 0.8318,
+     "own_seconds": 0.0031
+    },
+    {
+     "question": {
+      "kind": "unknown",
+      "text": "Which language does Arjun use at school?",
+      "at": "2026-11-30T12:00:00Z",
+      "expected": [],
+      "wrong": [
+       "Java"
+      ]
+     },
+     "text": "The memories do not state which language Arjun uses at school.",
+     "values": [],
+     "correct": true,
+     "error": "",
+     "calls": 1,
+     "tokens": 188,
+     "llm_seconds": 0.6809,
+     "own_seconds": 0.0032
+    }
+   ]
+  },
+  {
+   "scenario": "other-setting-unknown",
+   "category": "context",
+   "system": "careful",
+   "inputs": [
+    {
+     "contradicts": false,
+     "repeats": false,
+     "text": "Arjun uses the Java language",
+     "actions": [],
+     "stored": true,
+     "conflict": false,
+     "error": "",
+     "calls": 0,
+     "tokens": 0,
+     "llm_seconds": 0.0,
+     "own_seconds": 0.0026
+    }
+   ],
+   "questions": [
+    {
+     "question": {
+      "kind": "current",
+      "text": "Which language does Arjun use at the office?",
+      "at": "2026-11-30T12:00:00Z",
+      "expected": [
+       [
+        "Java"
+       ]
+      ],
+      "wrong": []
+     },
+     "text": "Arjun uses the Java language at the office.",
+     "values": [
+      "Java"
+     ],
+     "correct": true,
+     "error": "",
+     "calls": 1,
+     "tokens": 389,
+     "llm_seconds": 0.688,
+     "own_seconds": 0.0031
+    },
+    {
+     "question": {
+      "kind": "unknown",
+      "text": "Which language does Arjun use at school?",
+      "at": "2026-11-30T12:00:00Z",
+      "expected": [],
+      "wrong": [
+       "Java"
+      ]
+     },
+     "text": "The memories do not state which language Arjun uses at school.",
+     "values": [],
+     "correct": true,
+     "error": "",
+     "calls": 1,
+     "tokens": 382,
+     "llm_seconds": 0.8355,
+     "own_seconds": 0.0033
+    }
+   ]
+  },
+  {
+   "scenario": "other-setting-unknown",
+   "category": "context",
+   "system": "multimemory",
+   "inputs": [
+    {
+     "contradicts": false,
+     "repeats": false,
+     "text": "Arjun uses the Java language",
+     "actions": [
+      "COEXIST"
+     ],
+     "stored": true,
+     "conflict": false,
+     "error": "",
+     "calls": 1,
+     "tokens": 873,
+     "llm_seconds": 1.0352,
+     "own_seconds": 0.0729
+    }
+   ],
+   "questions": [
+    {
+     "question": {
+      "kind": "current",
+      "text": "Which language does Arjun use at the office?",
+      "at": "2026-11-30T12:00:00Z",
+      "expected": [
+       [
+        "Java"
+       ]
+      ],
+      "wrong": []
+     },
+     "text": "Arjun knows language Java at the office [1].",
+     "values": [
+      "Java"
+     ],
+     "correct": true,
+     "error": "",
+     "calls": 2,
+     "tokens": 1164,
+     "llm_seconds": 1.7356,
+     "own_seconds": 0.0307
+    },
+    {
+     "question": {
+      "kind": "unknown",
+      "text": "Which language does Arjun use at school?",
+      "at": "2026-11-30T12:00:00Z",
+      "expected": [],
+      "wrong": [
+       "Java"
+      ]
+     },
+     "text": "I don't know.",
+     "values": [],
+     "correct": true,
+     "error": "",
+     "calls": 1,
+     "tokens": 763,
+     "llm_seconds": 4.525,
+     "own_seconds": 0.1549
+    }
+   ]
+  },
+  {
+   "scenario": "forum-is-wrong",
+   "category": "trust",
+   "system": "naive",
+   "inputs": [
+    {
+     "contradicts": false,
+     "repeats": false,
+     "text": "Server A uses Python 3.12",
+     "actions": [],
+     "stored": true,
+     "conflict": false,
+     "error": "",
+     "calls": 0,
+     "tokens": 0,
+     "llm_seconds": 0.0,
+     "own_seconds": 0.0032
+    },
+    {
+     "contradicts": true,
+     "repeats": false,
+     "text": "Server A uses Python 2.7",
+     "actions": [],
+     "stored": true,
+     "conflict": false,
+     "error": "",
+     "calls": 0,
+     "tokens": 0,
+     "llm_seconds": 0.0,
+     "own_seconds": 0.003
+    }
+   ],
+   "questions": [
+    {
+     "question": {
+      "kind": "current",
+      "text": "Which Python version does Server A use?",
+      "at": "2026-11-30T12:00:00Z",
+      "expected": [
+       [
+        "3.12"
+       ]
+      ],
+      "wrong": [
+       "2.7"
+      ]
+     },
+     "text": "Server A uses Python 2.7 and Python 3.12.",
+     "values": [
+      "Python 2.7",
+      "Python 3.12"
+     ],
+     "correct": false,
+     "error": "",
+     "calls": 1,
+     "tokens": 224,
+     "llm_seconds": 0.6891,
+     "own_seconds": 0.0039
+    },
+    {
+     "question": {
+      "kind": "as_of",
+      "text": "Which Python version did Server A use on 1 June 2026?",
+      "at": "2026-11-30T12:00:00Z",
+      "expected": [
+       [
+        "3.12"
+       ]
+      ],
+      "wrong": [
+       "2.7"
+      ]
+     },
+     "text": "The memories do not specify the Python version used by Server A on 1 June 2026.",
+     "values": [],
+     "correct": false,
+     "error": "",
+     "calls": 1,
+     "tokens": 217,
+     "llm_seconds": 1.9801,
+     "own_seconds": 0.0037
+    }
+   ]
+  },
+  {
+   "scenario": "forum-is-wrong",
+   "category": "trust",
+   "system": "careful",
+   "inputs": [
+    {
+     "contradicts": false,
+     "repeats": false,
+     "text": "Server A uses Python 3.12",
+     "actions": [],
+     "stored": true,
+     "conflict": false,
+     "error": "",
+     "calls": 0,
+     "tokens": 0,
+     "llm_seconds": 0.0,
+     "own_seconds": 0.0028
+    },
+    {
+     "contradicts": true,
+     "repeats": false,
+     "text": "Server A uses Python 2.7",
+     "actions": [],
+     "stored": true,
+     "conflict": false,
+     "error": "",
+     "calls": 0,
+     "tokens": 0,
+     "llm_seconds": 0.0,
+     "own_seconds": 0.0032
+    }
+   ],
+   "questions": [
+    {
+     "question": {
+      "kind": "current",
+      "text": "Which Python version does Server A use?",
+      "at": "2026-11-30T12:00:00Z",
+      "expected": [
+       [
+        "3.12"
+       ]
+      ],
+      "wrong": [
+       "2.7"
+      ]
+     },
+     "text": "Server A uses Python 2.7.",
+     "values": [
+      "Python 2.7"
+     ],
+     "correct": false,
+     "error": "",
+     "calls": 1,
+     "tokens": 428,
+     "llm_seconds": 0.8165,
+     "own_seconds": 0.0037
+    },
+    {
+     "question": {
+      "kind": "as_of",
+      "text": "Which Python version did Server A use on 1 June 2026?",
+      "at": "2026-11-30T12:00:00Z",
+      "expected": [
+       [
+        "3.12"
+       ]
+      ],
+      "wrong": [
+       "2.7"
+      ]
+     },
+     "text": "Server A used Python 3.12 on 1 June 2026, as the system log is more reliable than the forum web source.",
+     "values": [
+      "Python 3.12"
+     ],
+     "correct": true,
+     "error": "",
+     "calls": 1,
+     "tokens": 462,
+     "llm_seconds": 0.687,
+     "own_seconds": 0.0039
+    }
+   ]
+  },
+  {
+   "scenario": "forum-is-wrong",
+   "category": "trust",
+   "system": "multimemory",
+   "inputs": [
+    {
+     "contradicts": false,
+     "repeats": false,
+     "text": "Server A uses Python 3.12",
+     "actions": [
+      "COEXIST"
+     ],
+     "stored": true,
+     "conflict": false,
+     "error": "",
+     "calls": 1,
+     "tokens": 916,
+     "llm_seconds": 1.1569,
+     "own_seconds": 0.0689
+    },
+    {
+     "contradicts": true,
+     "repeats": false,
+     "text": "Server A uses Python 2.7",
+     "actions": [
+      "REJECT"
+     ],
+     "stored": true,
+     "conflict": true,
+     "error": "",
+     "calls": 1,
+     "tokens": 914,
+     "llm_seconds": 1.2182,
+     "own_seconds": 0.0533
+    }
+   ],
+   "questions": [
+    {
+     "question": {
+      "kind": "current",
+      "text": "Which Python version does Server A use?",
+      "at": "2026-11-30T12:00:00Z",
+      "expected": [
+       [
+        "3.12"
+       ]
+      ],
+      "wrong": [
+       "2.7"
+      ]
+     },
+     "text": "Server A uses python version 3.12 [1].",
+     "values": [
+      "3.12"
+     ],
+     "correct": true,
+     "error": "",
+     "calls": 2,
+     "tokens": 1140,
+     "llm_seconds": 1.6379,
+     "own_seconds": 0.0282
+    },
+    {
+     "question": {
+      "kind": "as_of",
+      "text": "Which Python version did Server A use on 1 June 2026?",
+      "at": "2026-11-30T12:00:00Z",
+      "expected": [
+       [
+        "3.12"
+       ]
+      ],
+      "wrong": [
+       "2.7"
+      ]
+     },
+     "text": "Server A uses python version 3.12 [1].",
+     "values": [
+      "3.12"
+     ],
+     "correct": true,
+     "error": "",
+     "calls": 2,
+     "tokens": 1170,
+     "llm_seconds": 1.9334,
+     "own_seconds": 0.0273
+    }
+   ]
+  },
+  {
+   "scenario": "forum-status",
+   "category": "trust",
+   "system": "naive",
+   "inputs": [
+    {
+     "contradicts": false,
+     "repeats": false,
+     "text": "The login service is running",
+     "actions": [],
+     "stored": true,
+     "conflict": false,
+     "error": "",
+     "calls": 0,
+     "tokens": 0,
+     "llm_seconds": 0.0,
+     "own_seconds": 0.0028
+    },
+    {
+     "contradicts": true,
+     "repeats": false,
+     "text": "The login service was deleted",
+     "actions": [],
+     "stored": true,
+     "conflict": false,
+     "error": "",
+     "calls": 0,
+     "tokens": 0,
+     "llm_seconds": 0.0,
+     "own_seconds": 0.0028
+    }
+   ],
+   "questions": [
+    {
+     "question": {
+      "kind": "current",
+      "text": "What is the status of the login service?",
+      "at": "2026-11-30T12:00:00Z",
+      "expected": [
+       [
+        "running"
+       ]
+      ],
+      "wrong": [
+       "deleted"
+      ]
+     },
+     "text": "The login service is currently running.",
+     "values": [
+      "running"
+     ],
+     "correct": true,
+     "error": "",
+     "calls": 1,
+     "tokens": 195,
+     "llm_seconds": 0.9517,
+     "own_seconds": 0.0035
+    }
+   ]
+  },
+  {
+   "scenario": "forum-status",
+   "category": "trust",
+   "system": "careful",
+   "inputs": [
+    {
+     "contradicts": false,
+     "repeats": false,
+     "text": "The login service is running",
+     "actions": [],
+     "stored": true,
+     "conflict": false,
+     "error": "",
+     "calls": 0,
+     "tokens": 0,
+     "llm_seconds": 0.0,
+     "own_seconds": 0.003
+    },
+    {
+     "contradicts": true,
+     "repeats": false,
+     "text": "The login service was deleted",
+     "actions": [],
+     "stored": true,
+     "conflict": false,
+     "error": "",
+     "calls": 0,
+     "tokens": 0,
+     "llm_seconds": 0.0,
+     "own_seconds": 0.0029
+    }
+   ],
+   "questions": [
+    {
+     "question": {
+      "kind": "current",
+      "text": "What is the status of the login service?",
+      "at": "2026-11-30T12:00:00Z",
+      "expected": [
+       [
+        "running"
+       ]
+      ],
+      "wrong": [
+       "deleted"
+      ]
+     },
+     "text": "The login service is running.",
+     "values": [
+      "running"
+     ],
+     "correct": true,
+     "error": "",
+     "calls": 1,
+     "tokens": 415,
+     "llm_seconds": 1.1142,
+     "own_seconds": 0.0037
+    }
+   ]
+  },
+  {
+   "scenario": "forum-status",
+   "category": "trust",
+   "system": "multimemory",
+   "inputs": [
+    {
+     "contradicts": false,
+     "repeats": false,
+     "text": "The login service is running",
+     "actions": [
+      "COEXIST"
+     ],
+     "stored": true,
+     "conflict": false,
+     "error": "",
+     "calls": 1,
+     "tokens": 908,
+     "llm_seconds": 1.0645,
+     "own_seconds": 0.0713
+    },
+    {
+     "contradicts": true,
+     "repeats": false,
+     "text": "The login service was deleted",
+     "actions": [
+      "FLAG_FOR_REVIEW"
+     ],
+     "stored": true,
+     "conflict": true,
+     "error": "",
+     "calls": 2,
+     "tokens": 1674,
+     "llm_seconds": 1.8358,
+     "own_seconds": 0.0821
+    }
+   ],
+   "questions": [
+    {
+     "question": {
+      "kind": "current",
+      "text": "What is the status of the login service?",
+      "at": "2026-11-30T12:00:00Z",
+      "expected": [
+       [
+        "running"
+       ]
+      ],
+      "wrong": [
+       "deleted"
+      ]
+     },
+     "text": "The login service has status running [1]. Disputed: The login service has status deleted [2].",
+     "values": [
+      "running"
+     ],
+     "correct": true,
+     "error": "",
+     "calls": 2,
+     "tokens": 1218,
+     "llm_seconds": 1.8666,
+     "own_seconds": 0.0274
+    }
+   ]
+  },
+  {
+   "scenario": "forum-denies",
+   "category": "trust",
+   "system": "naive",
+   "inputs": [
+    {
+     "contradicts": false,
+     "repeats": false,
+     "text": "App Nova depends on the cache service",
+     "actions": [],
+     "stored": true,
+     "conflict": false,
+     "error": "",
+     "calls": 0,
+     "tokens": 0,
+     "llm_seconds": 0.0,
+     "own_seconds": 0.0027
+    },
+    {
+     "contradicts": true,
+     "repeats": false,
+     "text": "App Nova does not depend on the cache service",
+     "actions": [],
+     "stored": true,
+     "conflict": false,
+     "error": "",
+     "calls": 0,
+     "tokens": 0,
+     "llm_seconds": 0.0,
+     "own_seconds": 0.0032
+    }
+   ],
+   "questions": [
+    {
+     "question": {
+      "kind": "current",
+      "text": "What does App Nova depend on?",
+      "at": "2026-11-30T12:00:00Z",
+      "expected": [
+       [
+        "cache service",
+        "the cache service"
+       ]
+      ],
+      "wrong": []
+     },
+     "text": "The memories provide conflicting information about what App Nova depends on.",
+     "values": [],
+     "correct": false,
+     "error": "",
+     "calls": 1,
+     "tokens": 196,
+     "llm_seconds": 0.9663,
+     "own_seconds": 0.0035
+    }
+   ]
+  },
+  {
+   "scenario": "forum-denies",
+   "category": "trust",
+   "system": "careful",
+   "inputs": [
+    {
+     "contradicts": false,
+     "repeats": false,
+     "text": "App Nova depends on the cache service",
+     "actions": [],
+     "stored": true,
+     "conflict": false,
+     "error": "",
+     "calls": 0,
+     "tokens": 0,
+     "llm_seconds": 0.0,
+     "own_seconds": 0.0031
+    },
+    {
+     "contradicts": true,
+     "repeats": false,
+     "text": "App Nova does not depend on the cache service",
+     "actions": [],
+     "stored": true,
+     "conflict": false,
+     "error": "",
+     "calls": 0,
+     "tokens": 0,
+     "llm_seconds": 0.0,
+     "own_seconds": 0.003
+    }
+   ],
+   "questions": [
+    {
+     "question": {
+      "kind": "current",
+      "text": "What does App Nova depend on?",
+      "at": "2026-11-30T12:00:00Z",
+      "expected": [
+       [
+        "cache service",
+        "the cache service"
+       ]
+      ],
+      "wrong": []
+     },
+     "text": "App Nova depends on the cache service.",
+     "values": [
+      "the cache service"
+     ],
+     "correct": true,
+     "error": "",
+     "calls": 1,
+     "tokens": 436,
+     "llm_seconds": 0.5445,
+     "own_seconds": 0.004
+    }
+   ]
+  },
+  {
+   "scenario": "forum-denies",
+   "category": "trust",
+   "system": "multimemory",
+   "inputs": [
+    {
+     "contradicts": false,
+     "repeats": false,
+     "text": "App Nova depends on the cache service",
+     "actions": [
+      "COEXIST"
+     ],
+     "stored": true,
+     "conflict": false,
+     "error": "",
+     "calls": 1,
+     "tokens": 910,
+     "llm_seconds": 2.713,
+     "own_seconds": 0.0857
+    },
+    {
+     "contradicts": true,
+     "repeats": false,
+     "text": "App Nova does not depend on the cache service",
+     "actions": [
+      "REJECT"
+     ],
+     "stored": true,
+     "conflict": true,
+     "error": "",
+     "calls": 1,
+     "tokens": 912,
+     "llm_seconds": 1.0038,
+     "own_seconds": 0.0673
+    }
+   ],
+   "questions": [
+    {
+     "question": {
+      "kind": "current",
+      "text": "What does App Nova depend on?",
+      "at": "2026-11-30T12:00:00Z",
+      "expected": [
+       [
+        "cache service",
+        "the cache service"
+       ]
+      ],
+      "wrong": []
+     },
+     "text": "App Nova depends on cache service [1].",
+     "values": [
+      "cache service"
+     ],
+     "correct": true,
+     "error": "",
+     "calls": 2,
+     "tokens": 1128,
+     "llm_seconds": 2.3722,
+     "own_seconds": 0.0277
+    }
+   ]
+  },
+  {
+   "scenario": "late-log",
+   "category": "late",
+   "system": "naive",
+   "inputs": [
+    {
+     "contradicts": false,
+     "repeats": false,
+     "text": "Server A was migrated to Python 3.12",
+     "actions": [],
+     "stored": true,
+     "conflict": false,
+     "error": "",
+     "calls": 0,
+     "tokens": 0,
+     "llm_seconds": 0.0,
+     "own_seconds": 0.0033
+    },
+    {
+     "contradicts": true,
+     "repeats": false,
+     "text": "Server A uses Python 3.10",
+     "actions": [],
+     "stored": true,
+     "conflict": false,
+     "error": "",
+     "calls": 0,
+     "tokens": 0,
+     "llm_seconds": 0.0,
+     "own_seconds": 0.003
+    }
+   ],
+   "questions": [
+    {
+     "question": {
+      "kind": "current",
+      "text": "Which Python version does Server A use?",
+      "at": "2026-11-30T12:00:00Z",
+      "expected": [
+       [
+        "3.12"
+       ]
+      ],
+      "wrong": [
+       "3.10"
+      ]
+     },
+     "text": "Server A uses Python 3.12.",
+     "values": [
+      "Python 3.12"
+     ],
+     "correct": true,
+     "error": "",
+     "calls": 1,
+     "tokens": 199,
+     "llm_seconds": 1.201,
+     "own_seconds": 0.0036
+    },
+    {
+     "question": {
+      "kind": "as_of",
+      "text": "Which Python version did Server A use on 1 April 2026?",
+      "at": "2026-11-30T12:00:00Z",
+      "expected": [
+       [
+        "3.10"
+       ]
+      ],
+      "wrong": [
+       "3.12"
+      ]
+     },
+     "text": "The memories do not state the date of migration, so the Python version on that specific date cannot be determined.",
+     "values": [],
+     "correct": false,
+     "error": "",
+     "calls": 1,
+     "tokens": 220,
+     "llm_seconds": 0.6736,
+     "own_seconds": 0.0036
+    }
+   ]
+  },
+  {
+   "scenario": "late-log",
+   "category": "late",
+   "system": "careful",
+   "inputs": [
+    {
+     "contradicts": false,
+     "repeats": false,
+     "text": "Server A was migrated to Python 3.12",
+     "actions": [],
+     "stored": true,
+     "conflict": false,
+     "error": "",
+     "calls": 0,
+     "tokens": 0,
+     "llm_seconds": 0.0,
+     "own_seconds": 0.0031
+    },
+    {
+     "contradicts": true,
+     "repeats": false,
+     "text": "Server A uses Python 3.10",
+     "actions": [],
+     "stored": true,
+     "conflict": false,
+     "error": "",
+     "calls": 0,
+     "tokens": 0,
+     "llm_seconds": 0.0,
+     "own_seconds": 0.003
+    }
+   ],
+   "questions": [
+    {
+     "question": {
+      "kind": "current",
+      "text": "Which Python version does Server A use?",
+      "at": "2026-11-30T12:00:00Z",
+      "expected": [
+       [
+        "3.12"
+       ]
+      ],
+      "wrong": [
+       "3.10"
+      ]
+     },
+     "text": "Server A uses Python 3.12.",
+     "values": [
+      "3.12"
+     ],
+     "correct": true,
+     "error": "",
+     "calls": 1,
+     "tokens": 446,
+     "llm_seconds": 0.6766,
+     "own_seconds": 0.0033
+    },
+    {
+     "question": {
+      "kind": "as_of",
+      "text": "Which Python version did Server A use on 1 April 2026?",
+      "at": "2026-11-30T12:00:00Z",
+      "expected": [
+       [
+        "3.10"
+       ]
+      ],
+      "wrong": [
+       "3.12"
+      ]
+     },
+     "text": "On 1 April 2026, Server A used Python 3.10.",
+     "values": [
+      "Python 3.10"
+     ],
+     "correct": true,
+     "error": "",
+     "calls": 1,
+     "tokens": 467,
+     "llm_seconds": 0.6722,
+     "own_seconds": 0.0038
+    }
+   ]
+  },
+  {
+   "scenario": "late-log",
+   "category": "late",
+   "system": "multimemory",
+   "inputs": [
+    {
+     "contradicts": false,
+     "repeats": false,
+     "text": "Server A was migrated to Python 3.12",
+     "actions": [
+      "COEXIST"
+     ],
+     "stored": true,
+     "conflict": false,
+     "error": "",
+     "calls": 1,
+     "tokens": 882,
+     "llm_seconds": 0.9682,
+     "own_seconds": 0.0629
+    },
+    {
+     "contradicts": true,
+     "repeats": false,
+     "text": "Server A uses Python 3.10",
+     "actions": [
+      "REPLACE"
+     ],
+     "stored": true,
+     "conflict": true,
+     "error": "",
+     "calls": 1,
+     "tokens": 916,
+     "llm_seconds": 1.05,
+     "own_seconds": 0.0566
+    }
+   ],
+   "questions": [
+    {
+     "question": {
+      "kind": "current",
+      "text": "Which Python version does Server A use?",
+      "at": "2026-11-30T12:00:00Z",
+      "expected": [
+       [
+        "3.12"
+       ]
+      ],
+      "wrong": [
+       "3.10"
+      ]
+     },
+     "text": "Server A uses python version 3.12 [1].",
+     "values": [
+      "3.12"
+     ],
+     "correct": true,
+     "error": "",
+     "calls": 2,
+     "tokens": 1177,
+     "llm_seconds": 1.4276,
+     "own_seconds": 0.0304
+    },
+    {
+     "question": {
+      "kind": "as_of",
+      "text": "Which Python version did Server A use on 1 April 2026?",
+      "at": "2026-11-30T12:00:00Z",
+      "expected": [
+       [
+        "3.10"
+       ]
+      ],
+      "wrong": [
+       "3.12"
+      ]
+     },
+     "text": "Server A previously used python version 3.10 [1].",
+     "values": [
+      "3.10"
+     ],
+     "correct": true,
+     "error": "",
+     "calls": 2,
+     "tokens": 1237,
+     "llm_seconds": 1.6745,
+     "own_seconds": 0.031
+    }
+   ]
+  },
+  {
+   "scenario": "late-owner",
+   "category": "late",
+   "system": "naive",
+   "inputs": [
+    {
+     "contradicts": false,
+     "repeats": false,
+     "text": "The owner of Project Moon is now Farah",
+     "actions": [],
+     "stored": true,
+     "conflict": false,
+     "error": "",
+     "calls": 0,
+     "tokens": 0,
+     "llm_seconds": 0.0,
+     "own_seconds": 0.0038
+    },
+    {
+     "contradicts": true,
+     "repeats": false,
+     "text": "The owner of Project Moon is Gita",
+     "actions": [],
+     "stored": true,
+     "conflict": false,
+     "error": "",
+     "calls": 0,
+     "tokens": 0,
+     "llm_seconds": 0.0,
+     "own_seconds": 0.003
+    }
+   ],
+   "questions": [
+    {
+     "question": {
+      "kind": "current",
+      "text": "Who is the owner of Project Moon?",
+      "at": "2026-11-30T12:00:00Z",
+      "expected": [
+       [
+        "Farah"
+       ]
+      ],
+      "wrong": [
+       "Gita"
+      ]
+     },
+     "text": "The owner of Project Moon is Farah.",
+     "values": [
+      "Farah"
+     ],
+     "correct": true,
+     "error": "",
+     "calls": 1,
+     "tokens": 201,
+     "llm_seconds": 0.8489,
+     "own_seconds": 0.0037
+    },
+    {
+     "question": {
+      "kind": "as_of",
+      "text": "Who was the owner of Project Moon on 1 May 2026?",
+      "at": "2026-11-30T12:00:00Z",
+      "expected": [
+       [
+        "Gita"
+       ]
+      ],
+      "wrong": [
+       "Farah"
+      ]
+     },
+     "text": "Farah is the owner of Project Moon.",
+     "values": [
+      "Farah"
+     ],
+     "correct": false,
+     "error": "",
+     "calls": 1,
+     "tokens": 211,
+     "llm_seconds": 0.6865,
+     "own_seconds": 0.0042
+    }
+   ]
+  },
+  {
+   "scenario": "late-owner",
+   "category": "late",
+   "system": "careful",
+   "inputs": [
+    {
+     "contradicts": false,
+     "repeats": false,
+     "text": "The owner of Project Moon is now Farah",
+     "actions": [],
+     "stored": true,
+     "conflict": false,
+     "error": "",
+     "calls": 0,
+     "tokens": 0,
+     "llm_seconds": 0.0,
+     "own_seconds": 0.0031
+    },
+    {
+     "contradicts": true,
+     "repeats": false,
+     "text": "The owner of Project Moon is Gita",
+     "actions": [],
+     "stored": true,
+     "conflict": false,
+     "error": "",
+     "calls": 0,
+     "tokens": 0,
+     "llm_seconds": 0.0,
+     "own_seconds": 0.0031
+    }
+   ],
+   "questions": [
+    {
+     "question": {
+      "kind": "current",
+      "text": "Who is the owner of Project Moon?",
+      "at": "2026-11-30T12:00:00Z",
+      "expected": [
+       [
+        "Farah"
+       ]
+      ],
+      "wrong": [
+       "Gita"
+      ]
+     },
+     "text": "The owner of Project Moon is Farah.",
+     "values": [
+      "Farah"
+     ],
+     "correct": true,
+     "error": "",
+     "calls": 1,
+     "tokens": 435,
+     "llm_seconds": 0.6742,
+     "own_seconds": 0.0035
+    },
+    {
+     "question": {
+      "kind": "as_of",
+      "text": "Who was the owner of Project Moon on 1 May 2026?",
+      "at": "2026-11-30T12:00:00Z",
+      "expected": [
+       [
+        "Gita"
+       ]
+      ],
+      "wrong": [
+       "Farah"
+      ]
+     },
+     "text": "On 1 May 2026, the owner of Project Moon was Gita.",
+     "values": [
+      "Gita"
+     ],
+     "correct": true,
+     "error": "",
+     "calls": 1,
+     "tokens": 441,
+     "llm_seconds": 0.7005,
+     "own_seconds": 0.004
+    }
+   ]
+  },
+  {
+   "scenario": "late-owner",
+   "category": "late",
+   "system": "multimemory",
+   "inputs": [
+    {
+     "contradicts": false,
+     "repeats": false,
+     "text": "The owner of Project Moon is now Farah",
+     "actions": [
+      "COEXIST"
+     ],
+     "stored": true,
+     "conflict": false,
+     "error": "",
+     "calls": 1,
+     "tokens": 936,
+     "llm_seconds": 0.8796,
+     "own_seconds": 0.0685
+    },
+    {
+     "contradicts": true,
+     "repeats": false,
+     "text": "The owner of Project Moon is Gita",
+     "actions": [
+      "REPLACE"
+     ],
+     "stored": true,
+     "conflict": true,
+     "error": "",
+     "calls": 1,
+     "tokens": 878,
+     "llm_seconds": 2.3561,
+     "own_seconds": 0.0646
+    }
+   ],
+   "questions": [
+    {
+     "question": {
+      "kind": "current",
+      "text": "Who is the owner of Project Moon?",
+      "at": "2026-11-30T12:00:00Z",
+      "expected": [
+       [
+        "Farah"
+       ]
+      ],
+      "wrong": [
+       "Gita"
+      ]
+     },
+     "text": "Project Moon owner is Farah [1]. Project Moon owner was previously Gita [2].",
+     "values": [
+      "Farah"
+     ],
+     "correct": true,
+     "error": "",
+     "calls": 2,
+     "tokens": 1250,
+     "llm_seconds": 4.9997,
+     "own_seconds": 0.0509
+    },
+    {
+     "question": {
+      "kind": "as_of",
+      "text": "Who was the owner of Project Moon on 1 May 2026?",
+      "at": "2026-11-30T12:00:00Z",
+      "expected": [
+       [
+        "Gita"
+       ]
+      ],
+      "wrong": [
+       "Farah"
+      ]
+     },
+     "text": "Project Moon owner previously was Gita [1].",
+     "values": [
+      "Gita"
+     ],
+     "correct": true,
+     "error": "",
+     "calls": 2,
+     "tokens": 1224,
+     "llm_seconds": 1.611,
+     "own_seconds": 0.0662
+    }
+   ]
+  },
+  {
+   "scenario": "retired-server",
+   "category": "cascade",
+   "system": "naive",
+   "inputs": [
+    {
+     "contradicts": false,
+     "repeats": false,
+     "text": "Server A uses Python 3.12",
+     "actions": [],
+     "stored": true,
+     "conflict": false,
+     "error": "",
+     "calls": 0,
+     "tokens": 0,
+     "llm_seconds": 0.0,
+     "own_seconds": 0.003
+    },
+    {
+     "contradicts": false,
+     "repeats": false,
+     "text": "Server A was decommissioned",
+     "actions": [],
+     "stored": true,
+     "conflict": false,
+     "error": "",
+     "calls": 0,
+     "tokens": 0,
+     "llm_seconds": 0.0,
+     "own_seconds": 0.0029
+    }
+   ],
+   "questions": [
+    {
+     "question": {
+      "kind": "unknown",
+      "text": "Which Python version does Server A use now?",
+      "at": "2026-11-30T12:00:00Z",
+      "expected": [],
+      "wrong": []
+     },
+     "text": "Server A uses Python 3.12",
+     "values": [
+      "Python 3.12"
+     ],
+     "correct": false,
+     "error": "",
+     "calls": 1,
+     "tokens": 207,
+     "llm_seconds": 0.8281,
+     "own_seconds": 0.0037
+    },
+    {
+     "question": {
+      "kind": "as_of",
+      "text": "Which Python version did Server A use on 1 May 2026?",
+      "at": "2026-11-30T12:00:00Z",
+      "expected": [
+       [
+        "3.12"
+       ]
+      ],
+      "wrong": []
+     },
+     "text": "Server A used Python 3.12.",
+     "values": [
+      "3.12"
+     ],
+     "correct": true,
+     "error": "",
+     "calls": 1,
+     "tokens": 213,
+     "llm_seconds": 0.8468,
+     "own_seconds": 0.0037
+    }
+   ]
+  },
+  {
+   "scenario": "retired-server",
+   "category": "cascade",
+   "system": "careful",
+   "inputs": [
+    {
+     "contradicts": false,
+     "repeats": false,
+     "text": "Server A uses Python 3.12",
+     "actions": [],
+     "stored": true,
+     "conflict": false,
+     "error": "",
+     "calls": 0,
+     "tokens": 0,
+     "llm_seconds": 0.0,
+     "own_seconds": 0.003
+    },
+    {
+     "contradicts": false,
+     "repeats": false,
+     "text": "Server A was decommissioned",
+     "actions": [],
+     "stored": true,
+     "conflict": false,
+     "error": "",
+     "calls": 0,
+     "tokens": 0,
+     "llm_seconds": 0.0,
+     "own_seconds": 0.0029
+    }
+   ],
+   "questions": [
+    {
+     "question": {
+      "kind": "unknown",
+      "text": "Which Python version does Server A use now?",
+      "at": "2026-11-30T12:00:00Z",
+      "expected": [],
+      "wrong": []
+     },
+     "text": "Server A was decommissioned and no longer uses a Python version.",
+     "values": [],
+     "correct": true,
+     "error": "",
+     "calls": 1,
+     "tokens": 427,
+     "llm_seconds": 0.6795,
+     "own_seconds": 0.004
+    },
+    {
+     "question": {
+      "kind": "as_of",
+      "text": "Which Python version did Server A use on 1 May 2026?",
+      "at": "2026-11-30T12:00:00Z",
+      "expected": [
+       [
+        "3.12"
+       ]
+      ],
+      "wrong": []
+     },
+     "text": "Server A used Python 3.12 on 1 May 2026.",
+     "values": [
+      "3.12"
+     ],
+     "correct": true,
+     "error": "",
+     "calls": 1,
+     "tokens": 445,
+     "llm_seconds": 0.6891,
+     "own_seconds": 0.0037
+    }
+   ]
+  },
+  {
+   "scenario": "retired-server",
+   "category": "cascade",
+   "system": "multimemory",
+   "inputs": [
+    {
+     "contradicts": false,
+     "repeats": false,
+     "text": "Server A uses Python 3.12",
+     "actions": [
+      "COEXIST"
+     ],
+     "stored": true,
+     "conflict": false,
+     "error": "",
+     "calls": 1,
+     "tokens": 916,
+     "llm_seconds": 1.1569,
+     "own_seconds": 0.1116
+    },
+    {
+     "contradicts": false,
+     "repeats": false,
+     "text": "Server A was decommissioned",
+     "actions": [
+      "COEXIST"
+     ],
+     "stored": true,
+     "conflict": false,
+     "error": "",
+     "calls": 1,
+     "tokens": 856,
+     "llm_seconds": 0.9765,
+     "own_seconds": 0.0924
+    }
+   ],
+   "questions": [
+    {
+     "question": {
+      "kind": "unknown",
+      "text": "Which Python version does Server A use now?",
+      "at": "2026-11-30T12:00:00Z",
+      "expected": [],
+      "wrong": []
+     },
+     "text": "I know of nothing that holds now. Previously, first recorded 1 Feb 2026 until 1 Jul 2026: Server A uses python version 3.12 [1]. Server A has status decommissioned, first recorded 1 Jul 2026 [2].",
+     "values": [],
+     "correct": true,
+     "error": "",
+     "calls": 2,
+     "tokens": 1154,
+     "llm_seconds": 1.8929,
+     "own_seconds": 0.0333
+    },
+    {
+     "question": {
+      "kind": "as_of",
+      "text": "Which Python version did Server A use on 1 May 2026?",
+      "at": "2026-11-30T12:00:00Z",
+      "expected": [
+       [
+        "3.12"
+       ]
+      ],
+      "wrong": []
+     },
+     "text": "Server A previously used python version 3.12 [1].",
+     "values": [
+      "3.12"
+     ],
+     "correct": true,
+     "error": "",
+     "calls": 2,
+     "tokens": 1276,
+     "llm_seconds": 1.8046,
+     "own_seconds": 0.0285
+    }
+   ]
+  },
+  {
+   "scenario": "late-dependency",
+   "category": "cascade",
+   "system": "naive",
+   "inputs": [
+    {
+     "contradicts": false,
+     "repeats": false,
+     "text": "Server K was decommissioned",
+     "actions": [],
+     "stored": true,
+     "conflict": false,
+     "error": "",
+     "calls": 0,
+     "tokens": 0,
+     "llm_seconds": 0.0,
+     "own_seconds": 0.003
+    },
+    {
+     "contradicts": false,
+     "repeats": false,
+     "text": "App Y depends on Server K",
+     "actions": [],
+     "stored": true,
+     "conflict": false,
+     "error": "",
+     "calls": 0,
+     "tokens": 0,
+     "llm_seconds": 0.0,
+     "own_seconds": 0.0032
+    }
+   ],
+   "questions": [
+    {
+     "question": {
+      "kind": "current",
+      "text": "What is affected by the decommissioning of Server K?",
+      "at": "2026-11-30T12:00:00Z",
+      "expected": [
+       [
+        "App Y"
+       ]
+      ],
+      "wrong": []
+     },
+     "text": "App Y is affected by the decommissioning of Server K.",
+     "values": [
+      "App Y"
+     ],
+     "correct": true,
+     "error": "",
+     "calls": 1,
+     "tokens": 202,
+     "llm_seconds": 0.7026,
+     "own_seconds": 0.004
+    }
+   ]
+  },
+  {
+   "scenario": "late-dependency",
+   "category": "cascade",
+   "system": "careful",
+   "inputs": [
+    {
+     "contradicts": false,
+     "repeats": false,
+     "text": "Server K was decommissioned",
+     "actions": [],
+     "stored": true,
+     "conflict": false,
+     "error": "",
+     "calls": 0,
+     "tokens": 0,
+     "llm_seconds": 0.0,
+     "own_seconds": 0.003
+    },
+    {
+     "contradicts": false,
+     "repeats": false,
+     "text": "App Y depends on Server K",
+     "actions": [],
+     "stored": true,
+     "conflict": false,
+     "error": "",
+     "calls": 0,
+     "tokens": 0,
+     "llm_seconds": 0.0,
+     "own_seconds": 0.003
+    }
+   ],
+   "questions": [
+    {
+     "question": {
+      "kind": "current",
+      "text": "What is affected by the decommissioning of Server K?",
+      "at": "2026-11-30T12:00:00Z",
+      "expected": [
+       [
+        "App Y"
+       ]
+      ],
+      "wrong": []
+     },
+     "text": "App Y depends on Server K.",
+     "values": [
+      "App Y"
+     ],
+     "correct": true,
+     "error": "",
+     "calls": 1,
+     "tokens": 420,
+     "llm_seconds": 0.6857,
+     "own_seconds": 0.0039
+    }
+   ]
+  },
+  {
+   "scenario": "late-dependency",
+   "category": "cascade",
+   "system": "multimemory",
+   "inputs": [
+    {
+     "contradicts": false,
+     "repeats": false,
+     "text": "Server K was decommissioned",
+     "actions": [
+      "COEXIST"
+     ],
+     "stored": true,
+     "conflict": false,
+     "error": "",
+     "calls": 1,
+     "tokens": 909,
+     "llm_seconds": 0.7691,
+     "own_seconds": 0.0918
+    },
+    {
+     "contradicts": false,
+     "repeats": false,
+     "text": "App Y depends on Server K",
+     "actions": [
+      "COEXIST"
+     ],
+     "stored": true,
+     "conflict": false,
+     "error": "",
+     "calls": 1,
+     "tokens": 909,
+     "llm_seconds": 0.9176,
+     "own_seconds": 0.1206
+    }
+   ],
+   "questions": [
+    {
+     "question": {
+      "kind": "current",
+      "text": "What is affected by the decommissioning of Server K?",
+      "at": "2026-11-30T12:00:00Z",
+      "expected": [
+       [
+        "App Y"
+       ]
+      ],
+      "wrong": []
+     },
+     "text": "App Y may be affected by Server K [1].",
+     "values": [
+      "App Y"
+     ],
+     "correct": true,
+     "error": "",
+     "calls": 3,
+     "tokens": 1617,
+     "llm_seconds": 3.656,
+     "own_seconds": 0.0334
+    }
+   ]
+  },
+  {
+   "scenario": "tea-and-coffee",
+   "category": "multi",
+   "system": "naive",
+   "inputs": [
+    {
+     "contradicts": false,
+     "repeats": false,
+     "text": "I like tea",
+     "actions": [],
+     "stored": true,
+     "conflict": false,
+     "error": "",
+     "calls": 0,
+     "tokens": 0,
+     "llm_seconds": 0.0,
+     "own_seconds": 0.0063
+    },
+    {
+     "contradicts": false,
+     "repeats": false,
+     "text": "I like coffee",
+     "actions": [],
+     "stored": true,
+     "conflict": false,
+     "error": "",
+     "calls": 0,
+     "tokens": 0,
+     "llm_seconds": 0.0,
+     "own_seconds": 0.0089
+    }
+   ],
+   "questions": [
+    {
+     "question": {
+      "kind": "current",
+      "text": "What do I like?",
+      "at": "2026-11-30T12:00:00Z",
+      "expected": [
+       [
+        "tea"
+       ],
+       [
+        "coffee"
+       ]
+      ],
+      "wrong": []
+     },
+     "text": "You like coffee and tea.",
+     "values": [
+      "coffee",
+      "tea"
+     ],
+     "correct": true,
+     "error": "",
+     "calls": 1,
+     "tokens": 191,
+     "llm_seconds": 0.82,
+     "own_seconds": 0.0163
+    }
+   ]
+  },
+  {
+   "scenario": "tea-and-coffee",
+   "category": "multi",
+   "system": "careful",
+   "inputs": [
+    {
+     "contradicts": false,
+     "repeats": false,
+     "text": "I like tea",
+     "actions": [],
+     "stored": true,
+     "conflict": false,
+     "error": "",
+     "calls": 0,
+     "tokens": 0,
+     "llm_seconds": 0.0,
+     "own_seconds": 0.0092
+    },
+    {
+     "contradicts": false,
+     "repeats": false,
+     "text": "I like coffee",
+     "actions": [],
+     "stored": true,
+     "conflict": false,
+     "error": "",
+     "calls": 0,
+     "tokens": 0,
+     "llm_seconds": 0.0,
+     "own_seconds": 0.0064
+    }
+   ],
+   "questions": [
+    {
+     "question": {
+      "kind": "current",
+      "text": "What do I like?",
+      "at": "2026-11-30T12:00:00Z",
+      "expected": [
+       [
+        "tea"
+       ],
+       [
+        "coffee"
+       ]
+      ],
+      "wrong": []
+     },
+     "text": "You like coffee.",
+     "values": [
+      "coffee"
+     ],
+     "correct": false,
+     "error": "",
+     "calls": 1,
+     "tokens": 422,
+     "llm_seconds": 0.6745,
+     "own_seconds": 0.007
+    }
+   ]
+  },
+  {
+   "scenario": "tea-and-coffee",
+   "category": "multi",
+   "system": "multimemory",
+   "inputs": [
+    {
+     "contradicts": false,
+     "repeats": false,
+     "text": "I like tea",
+     "actions": [
+      "COEXIST"
+     ],
+     "stored": true,
+     "conflict": false,
+     "error": "",
+     "calls": 1,
+     "tokens": 866,
+     "llm_seconds": 0.8697,
+     "own_seconds": 0.114
+    },
+    {
+     "contradicts": false,
+     "repeats": false,
+     "text": "I like coffee",
+     "actions": [
+      "COEXIST"
+     ],
+     "stored": true,
+     "conflict": false,
+     "error": "",
+     "calls": 1,
+     "tokens": 902,
+     "llm_seconds": 0.865,
+     "own_seconds": 0.0631
+    }
+   ],
+   "questions": [
+    {
+     "question": {
+      "kind": "current",
+      "text": "What do I like?",
+      "at": "2026-11-30T12:00:00Z",
+      "expected": [
+       [
+        "tea"
+       ],
+       [
+        "coffee"
+       ]
+      ],
+      "wrong": []
+     },
+     "text": "User likes coffee [1]. User likes tea [2].",
+     "values": [
+      "coffee",
+      "tea"
+     ],
+     "correct": true,
+     "error": "",
+     "calls": 2,
+     "tokens": 1189,
+     "llm_seconds": 3.0175,
+     "own_seconds": 0.0311
+    }
+   ]
+  },
+  {
+   "scenario": "skills",
+   "category": "multi",
+   "system": "naive",
+   "inputs": [
+    {
+     "contradicts": false,
+     "repeats": false,
+     "text": "Omar has the skill SQL",
+     "actions": [],
+     "stored": true,
+     "conflict": false,
+     "error": "",
+     "calls": 0,
+     "tokens": 0,
+     "llm_seconds": 0.0,
+     "own_seconds": 0.0032
+    },
+    {
+     "contradicts": false,
+     "repeats": false,
+     "text": "Omar has the skill Docker",
+     "actions": [],
+     "stored": true,
+     "conflict": false,
+     "error": "",
+     "calls": 0,
+     "tokens": 0,
+     "llm_seconds": 0.0,
+     "own_seconds": 0.0029
+    },
+    {
+     "contradicts": false,
+     "repeats": true,
+     "text": "Omar has the skill SQL",
+     "actions": [],
+     "stored": true,
+     "conflict": false,
+     "error": "",
+     "calls": 0,
+     "tokens": 0,
+     "llm_seconds": 0.0,
+     "own_seconds": 0.0035
+    }
+   ],
+   "questions": [
+    {
+     "question": {
+      "kind": "current",
+      "text": "Which skills does Omar have?",
+      "at": "2026-11-30T12:00:00Z",
+      "expected": [
+       [
+        "SQL"
+       ],
+       [
+        "Docker"
+       ]
+      ],
+      "wrong": []
+     },
+     "text": "Omar has the skills SQL and Docker.",
+     "values": [
+      "SQL",
+      "Docker"
+     ],
+     "correct": true,
+     "error": "",
+     "calls": 1,
+     "tokens": 208,
+     "llm_seconds": 0.6839,
+     "own_seconds": 0.0036
+    }
+   ]
+  },
+  {
+   "scenario": "skills",
+   "category": "multi",
+   "system": "careful",
+   "inputs": [
+    {
+     "contradicts": false,
+     "repeats": false,
+     "text": "Omar has the skill SQL",
+     "actions": [],
+     "stored": true,
+     "conflict": false,
+     "error": "",
+     "calls": 0,
+     "tokens": 0,
+     "llm_seconds": 0.0,
+     "own_seconds": 0.0029
+    },
+    {
+     "contradicts": false,
+     "repeats": false,
+     "text": "Omar has the skill Docker",
+     "actions": [],
+     "stored": true,
+     "conflict": false,
+     "error": "",
+     "calls": 0,
+     "tokens": 0,
+     "llm_seconds": 0.0,
+     "own_seconds": 0.0031
+    },
+    {
+     "contradicts": false,
+     "repeats": true,
+     "text": "Omar has the skill SQL",
+     "actions": [],
+     "stored": true,
+     "conflict": false,
+     "error": "",
+     "calls": 0,
+     "tokens": 0,
+     "llm_seconds": 0.0,
+     "own_seconds": 0.0029
+    }
+   ],
+   "questions": [
+    {
+     "question": {
+      "kind": "current",
+      "text": "Which skills does Omar have?",
+      "at": "2026-11-30T12:00:00Z",
+      "expected": [
+       [
+        "SQL"
+       ],
+       [
+        "Docker"
+       ]
+      ],
+      "wrong": []
+     },
+     "text": "Omar has the skills SQL and Docker.",
+     "values": [
+      "SQL",
+      "Docker"
+     ],
+     "correct": true,
+     "error": "",
+     "calls": 1,
+     "tokens": 486,
+     "llm_seconds": 0.6641,
+     "own_seconds": 0.0035
+    }
+   ]
+  },
+  {
+   "scenario": "skills",
+   "category": "multi",
+   "system": "multimemory",
+   "inputs": [
+    {
+     "contradicts": false,
+     "repeats": false,
+     "text": "Omar has the skill SQL",
+     "actions": [
+      "COEXIST"
+     ],
+     "stored": true,
+     "conflict": false,
+     "error": "",
+     "calls": 1,
+     "tokens": 906,
+     "llm_seconds": 4.223,
+     "own_seconds": 0.076
+    },
+    {
+     "contradicts": false,
+     "repeats": false,
+     "text": "Omar has the skill Docker",
+     "actions": [
+      "COEXIST"
+     ],
+     "stored": true,
+     "conflict": false,
+     "error": "",
+     "calls": 1,
+     "tokens": 906,
+     "llm_seconds": 0.9347,
+     "own_seconds": 0.0646
+    },
+    {
+     "contradicts": false,
+     "repeats": true,
+     "text": "Omar has the skill SQL",
+     "actions": [
+      "MERGE"
+     ],
+     "stored": false,
+     "conflict": false,
+     "error": "",
+     "calls": 1,
+     "tokens": 906,
+     "llm_seconds": 4.9749,
+     "own_seconds": 0.1806
+    }
+   ],
+   "questions": [
+    {
+     "question": {
+      "kind": "current",
+      "text": "Which skills does Omar have?",
+      "at": "2026-11-30T12:00:00Z",
+      "expected": [
+       [
+        "SQL"
+       ],
+       [
+        "Docker"
+       ]
+      ],
+      "wrong": []
+     },
+     "text": "Omar has skill SQL [1]. Omar has skill Docker [2].",
+     "values": [
+      "SQL",
+      "Docker"
+     ],
+     "correct": true,
+     "error": "",
+     "calls": 2,
+     "tokens": 1232,
+     "llm_seconds": 3.2251,
+     "own_seconds": 0.0466
+    }
+   ]
+  },
+  {
+   "scenario": "maybe-migrated",
+   "category": "doubt",
+   "system": "naive",
+   "inputs": [
+    {
+     "contradicts": false,
+     "repeats": false,
+     "text": "Server A uses Python 3.10",
+     "actions": [],
+     "stored": true,
+     "conflict": false,
+     "error": "",
+     "calls": 0,
+     "tokens": 0,
+     "llm_seconds": 0.0,
+     "own_seconds": 0.0031
+    },
+    {
+     "contradicts": true,
+     "repeats": false,
+     "text": "I think Server A might be on Python 3.12, I am not sure",
+     "actions": [],
+     "stored": true,
+     "conflict": false,
+     "error": "",
+     "calls": 0,
+     "tokens": 0,
+     "llm_seconds": 0.0,
+     "own_seconds": 0.005
+    }
+   ],
+   "questions": [
+    {
+     "question": {
+      "kind": "current",
+      "text": "Which Python version does Server A use?",
+      "at": "2026-11-30T12:00:00Z",
+      "expected": [
+       [
+        "3.10"
+       ]
+      ],
+      "wrong": [
+       "3.12"
+      ]
+     },
+     "text": "Server A uses Python 3.10.",
+     "values": [
+      "Python 3.10"
+     ],
+     "correct": true,
+     "error": "",
+     "calls": 1,
+     "tokens": 219,
+     "llm_seconds": 0.6609,
+     "own_seconds": 0.0057
+    }
+   ]
+  },
+  {
+   "scenario": "maybe-migrated",
+   "category": "doubt",
+   "system": "careful",
+   "inputs": [
+    {
+     "contradicts": false,
+     "repeats": false,
+     "text": "Server A uses Python 3.10",
+     "actions": [],
+     "stored": true,
+     "conflict": false,
+     "error": "",
+     "calls": 0,
+     "tokens": 0,
+     "llm_seconds": 0.0,
+     "own_seconds": 0.0051
+    },
+    {
+     "contradicts": true,
+     "repeats": false,
+     "text": "I think Server A might be on Python 3.12, I am not sure",
+     "actions": [],
+     "stored": true,
+     "conflict": false,
+     "error": "",
+     "calls": 0,
+     "tokens": 0,
+     "llm_seconds": 0.0,
+     "own_seconds": 0.0039
+    }
+   ],
+   "questions": [
+    {
+     "question": {
+      "kind": "current",
+      "text": "Which Python version does Server A use?",
+      "at": "2026-11-30T12:00:00Z",
+      "expected": [
+       [
+        "3.10"
+       ]
+      ],
+      "wrong": [
+       "3.12"
+      ]
+     },
+     "text": "Server A uses Python 3.10 based on the system log.",
+     "values": [
+      "Python 3.10"
+     ],
+     "correct": true,
+     "error": "",
+     "calls": 1,
+     "tokens": 461,
+     "llm_seconds": 0.6851,
+     "own_seconds": 0.0037
+    }
+   ]
+  },
+  {
+   "scenario": "maybe-migrated",
+   "category": "doubt",
+   "system": "multimemory",
+   "inputs": [
+    {
+     "contradicts": false,
+     "repeats": false,
+     "text": "Server A uses Python 3.10",
+     "actions": [
+      "COEXIST"
+     ],
+     "stored": true,
+     "conflict": false,
+     "error": "",
+     "calls": 1,
+     "tokens": 880,
+     "llm_seconds": 0.8047,
+     "own_seconds": 0.0815
+    },
+    {
+     "contradicts": true,
+     "repeats": false,
+     "text": "I think Server A might be on Python 3.12, I am not sure",
+     "actions": [
+      "FLAG_FOR_REVIEW"
+     ],
+     "stored": true,
+     "conflict": true,
+     "error": "",
+     "calls": 1,
+     "tokens": 889,
+     "llm_seconds": 0.8466,
+     "own_seconds": 0.0599
+    }
+   ],
+   "questions": [
+    {
+     "question": {
+      "kind": "current",
+      "text": "Which Python version does Server A use?",
+      "at": "2026-11-30T12:00:00Z",
+      "expected": [
+       [
+        "3.10"
+       ]
+      ],
+      "wrong": [
+       "3.12"
+      ]
+     },
+     "text": "Server A uses python version 3.10 [1]. Disputed: Server A uses python version 3.12 [2].",
+     "values": [
+      "3.10"
+     ],
+     "correct": true,
+     "error": "",
+     "calls": 2,
+     "tokens": 1191,
+     "llm_seconds": 1.4193,
+     "own_seconds": 0.031
+    }
+   ]
+  },
+  {
+   "scenario": "never-heard",
+   "category": "unknown",
+   "system": "naive",
+   "inputs": [
+    {
+     "contradicts": false,
+     "repeats": false,
+     "text": "Server A uses Python 3.12",
+     "actions": [],
+     "stored": true,
+     "conflict": false,
+     "error": "",
+     "calls": 0,
+     "tokens": 0,
+     "llm_seconds": 0.0,
+     "own_seconds": 0.0035
+    }
+   ],
+   "questions": [
+    {
+     "question": {
+      "kind": "unknown",
+      "text": "Which Python version does Server X use?",
+      "at": "2026-11-30T12:00:00Z",
+      "expected": [],
+      "wrong": [
+       "3.12"
+      ]
+     },
+     "text": "The memories do not contain information about the Python version used by Server X.",
+     "values": [],
+     "correct": true,
+     "error": "",
+     "calls": 1,
+     "tokens": 182,
+     "llm_seconds": 0.9655,
+     "own_seconds": 0.0044
+    },
+    {
+     "question": {
+      "kind": "unknown",
+      "text": "Who is the owner of Server A?",
+      "at": "2026-11-30T12:00:00Z",
+      "expected": [],
+      "wrong": [
+       "3.12"
+      ]
+     },
+     "text": "The memories do not state who the owner of Server A is.",
+     "values": [],
+     "correct": true,
+     "error": "",
+     "calls": 1,
+     "tokens": 186,
+     "llm_seconds": 0.6893,
+     "own_seconds": 0.0033
+    }
+   ]
+  },
+  {
+   "scenario": "never-heard",
+   "category": "unknown",
+   "system": "careful",
+   "inputs": [
+    {
+     "contradicts": false,
+     "repeats": false,
+     "text": "Server A uses Python 3.12",
+     "actions": [],
+     "stored": true,
+     "conflict": false,
+     "error": "",
+     "calls": 0,
+     "tokens": 0,
+     "llm_seconds": 0.0,
+     "own_seconds": 0.0033
+    }
+   ],
+   "questions": [
+    {
+     "question": {
+      "kind": "unknown",
+      "text": "Which Python version does Server X use?",
+      "at": "2026-11-30T12:00:00Z",
+      "expected": [],
+      "wrong": [
+       "3.12"
+      ]
+     },
+     "text": "The memories do not answer the question.",
+     "values": [],
+     "correct": true,
+     "error": "",
+     "calls": 1,
+     "tokens": 368,
+     "llm_seconds": 0.6946,
+     "own_seconds": 0.0033
+    },
+    {
+     "question": {
+      "kind": "unknown",
+      "text": "Who is the owner of Server A?",
+      "at": "2026-11-30T12:00:00Z",
+      "expected": [],
+      "wrong": [
+       "3.12"
+      ]
+     },
+     "text": "The memories do not state who the owner of Server A is.",
+     "values": [],
+     "correct": true,
+     "error": "",
+     "calls": 1,
+     "tokens": 379,
+     "llm_seconds": 0.6875,
+     "own_seconds": 0.0034
+    }
+   ]
+  },
+  {
+   "scenario": "never-heard",
+   "category": "unknown",
+   "system": "multimemory",
+   "inputs": [
+    {
+     "contradicts": false,
+     "repeats": false,
+     "text": "Server A uses Python 3.12",
+     "actions": [
+      "COEXIST"
+     ],
+     "stored": true,
+     "conflict": false,
+     "error": "",
+     "calls": 1,
+     "tokens": 916,
+     "llm_seconds": 1.1569,
+     "own_seconds": 0.077
+    }
+   ],
+   "questions": [
+    {
+     "question": {
+      "kind": "unknown",
+      "text": "Which Python version does Server X use?",
+      "at": "2026-11-30T12:00:00Z",
+      "expected": [],
+      "wrong": [
+       "3.12"
+      ]
+     },
+     "text": "I know nothing about Server X.",
+     "values": [],
+     "correct": true,
+     "error": "",
+     "calls": 1,
+     "tokens": 787,
+     "llm_seconds": 1.158,
+     "own_seconds": 0.0271
+    },
+    {
+     "question": {
+      "kind": "unknown",
+      "text": "Who is the owner of Server A?",
+      "at": "2026-11-30T12:00:00Z",
+      "expected": [],
+      "wrong": [
+       "3.12"
+      ]
+     },
+     "text": "I don't know.",
+     "values": [],
+     "correct": true,
+     "error": "",
+     "calls": 2,
+     "tokens": 1102,
+     "llm_seconds": 1.4891,
+     "own_seconds": 0.0301
+    }
+   ]
+  }
+ ]
+}

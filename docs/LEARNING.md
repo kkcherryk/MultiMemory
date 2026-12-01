@@ -677,7 +677,8 @@ data through the proxy from the real database.
 
 ## Module 9: Evaluation
 
-> The harness is finished. The real run has **not** been done yet, so there is no result to quote.
+> The harness is finished and the development run is done. The reported runs (test and long) have
+> **not** been done yet, so there is no result to quote.
 
 ### What it does
 
@@ -738,6 +739,21 @@ the answers with the expected ones.
 - One small model, English only.
 - Contradictions are judged per text. A text with two facts counts once.
 - The duplicate rate of the baselines is 100% by construction, because they merge nothing.
+
+### What the development run found
+
+On Gemini, MultiMemory first got 28 of 32 (88%), less than date-aware RAG with 30. The four mistakes:
+
+| Mistake | Fix |
+|---|---|
+| "freelance work" was not the setting "freelance" | words that say nothing may be too many |
+| "the office" was not the setting "office" | the same |
+| "affected by Server K" looked only for alerts about K | K may be the cause too |
+| "who is the owner" was answered with the Python version | without a known relation, the model's "cannot answer" is believed |
+
+After that it got 32 of 32. **This number proves nothing,** because the code was changed while looking
+at these stories. It also found that `localhost` cost two seconds per database connection on Windows,
+because IPv6 is tried first and Docker listens on IPv4.
 
 ### Interview questions
 
