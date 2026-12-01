@@ -741,3 +741,50 @@ async def test_the_second_answer_is_told_that_it_is_settled(api: Api) -> None:
     response = await api.client.post(path, json=body)
     assert response.status_code == 409
     assert response.json()["error"]["message"] == "This conflict is already resolved."
+
+
+# --- Found by breaking the code on purpose ---
+
+
+async def test_older_needs_something_that_came_later(api: Api) -> None:
+    await api.world.version("3.10", 0)
+    await make_disputed(api, "3.10")
+    assert (await api.resolve("older", 422))["error"]["code"] == "cannot_resolve"
+
+
+async def test_history_that_ended_earlier_keeps_its_end(api: Api) -> None:
+    await api.world.version("3.8", 0)
+    await api.world.version("3.10", 3)
+    await dispute(api, "3.12", 10)
+    await api.resolve("replace")
+    assert await api.state() == [
+        ("3.8", "historical", 3),
+        ("3.10", "historical", 10),
+        ("3.12", "active", None),
+    ]
+
+
+async def test_same_as_one_of_two_must_say_which(api: Api) -> None:
+    await api.world.version("3.10", 0)
+    await dispute(api, "3.11", 5)
+    await api.resolve("keep_both")
+    await dispute(api, "3.12", 10)
+    existing = (await api.conflict())["existing"]
+    assert [m["value"] for m in existing] == ["3.10", "3.11"]
+    assert (await api.resolve("same", 422))["error"]["code"] == "cannot_resolve"
+    await api.resolve("same", same_as=existing[1]["id"])
+    assert ("3.12", "duplicate_of", "3.11") in await links(api)
+
+
+async def test_it_ends_at_the_first_later_fact(api: Api) -> None:
+    await waiting_dispute(api)
+    await api.world.version("3.14", 30)
+    await api.resolve("replace")
+    assert (await api.state())[1] == ("3.12", "historical", 20)
+
+
+async def test_merged_state(api: Api) -> None:
+    await api.world.version("3.12", 0)
+    await api.world.version("3.12", 5)
+    states = [m["state"] for m in (await api.get("/memories"))["items"]]
+    assert states == ["merged", "current"]
