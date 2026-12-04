@@ -125,7 +125,8 @@ async def test_before_everything(sessions: Sessions) -> None:
         time_precision="year",
     )
     # Nothing to say, so the model is not asked to write anything.
-    assert (answer.status, answer.text, len(asker.llm.calls)) == ("unknown", "I don't know.", 1)
+    assert (answer.status, len(asker.llm.calls)) == ("unknown", 1)
+    assert answer.text == "I don't know. About Server A, I know: uses python version."
 
 
 async def test_history(sessions: Sessions) -> None:
