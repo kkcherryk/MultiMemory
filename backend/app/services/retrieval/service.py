@@ -97,6 +97,7 @@ class QueryService:
         if lookup.unknown and not lookup.entities:
             base.text = f"I know nothing about {' or '.join(lookup.unknown)}."
             return base
+        base.text = lookup.dont_know()
         # Without evidence the LLM is not asked at all, so it cannot invent anything.
         if not found.evidence:
             return base
@@ -152,6 +153,17 @@ class Lookup:
         self.unknown: list[str] = []
         self.notes: list[str] = []
         self.moment: Moment | None = None
+        self.known: dict[str, list[str]] = {}  # the relations known about each named thing
+
+    def dont_know(self) -> str:
+        """Says what is known instead, so that the next question can be a better one. Written by
+        code from stored names, so nothing can be invented here."""
+        parts = [
+            f"About {name}, I know: {', '.join(p.replace('_', ' ') for p in relations[:8])}."
+            for name, relations in self.known.items()
+            if relations
+        ]
+        return " ".join(["I don't know.", *parts])
 
     async def run(self, embedding: list[float]) -> Selection:
         await self._find_entities()
@@ -159,6 +171,10 @@ class Lookup:
             return Selection([])
         predicates, single = await self._find_predicates()
         facts = {e.id: await self._facts(e.id) for e in self.entities}
+        self.known = {
+            e.name: sorted({f.predicate for f in facts[e.id] if f.status != "disputed"})
+            for e in self.entities
+        }
         self.moment = await self._find_moment([f for fs in facts.values() for f in fs], predicates)
 
         if self.kind in ("dependents", "affected"):

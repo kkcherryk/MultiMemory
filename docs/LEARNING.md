@@ -795,3 +795,32 @@ code checks and calculates. A denial has no end, and an end must come after the 
 - A stored end does not make the fact historical by status. "True now" is decided by dates, as before.
 
 **Limit:** if a human answers a conflict about a fact with a stated end, the answer can remove that end.
+
+### 2. "This is wrong"
+
+Seen in: ChatGPT memory (correct or delete a memory from its sources), Mem0 (feedback), MemOS
+(correction in plain words).
+
+Every fact has a **This is wrong** button with a short reason. The fact leaves service and waits in
+the Conflicts inbox, where a human says **It is wrong** (rejected) or **It was right after all**
+(restored, with the same status and end as before).
+
+- **Ours is different:** nothing is deleted or rewritten. The flag and the answer are both decisions
+  in the log, and what the fact was before is saved in the flag, so it can be put back exactly.
+- A flagged retirement stops its alerts at once, and a restore brings them back.
+- A test found that the automatic "Undone" note of a cascade hid the flag. Notes of the system are now
+  skipped when the flag is looked up.
+
+### 3. What it knows
+
+Seen in: Supermemory and Mem0 (user profiles), Memobase (profile plus timeline), ChatGPT (memory
+summary).
+
+- **"I don't know" says what is known:** "I don't know. About Server A, I know: has status, uses python
+  version." The next question can then be a better one.
+- **True now:** the Timeline page starts with a card of everything that is true now
+  (`GET /entities/{id}/now`).
+- **Times for one day:** "1 Dec 2026, from 09:05 until 09:40" instead of "1 Dec until 1 Dec".
+
+**Ours is different:** others ask an LLM to write the profile. Here it is worked out by code from the
+dates, so it cannot invent anything, costs no LLM call, and is never out of date.

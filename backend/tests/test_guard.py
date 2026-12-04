@@ -249,6 +249,7 @@ async def test_documentation_lists_every_endpoint(client: httpx.AsyncClient) -> 
         "GET /entities",
         "GET /entities/{entity_id}",
         "GET /entities/{entity_id}/timeline",
+        "GET /entities/{entity_id}/now",
         "GET /predicates",
         "GET /decisions",
         "GET /impacts",

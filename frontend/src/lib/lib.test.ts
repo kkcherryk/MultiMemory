@@ -83,6 +83,9 @@ test("an assumed beginning is never called since", () => {
   const assumed = { ...item, assumed_start: true };
   assert.equal(span(assumed, "UTC"), "first recorded 14 Nov 2026");
   assert.equal(span({ ...assumed, end }, "UTC"), "first recorded 14 Nov 2026, until 20 Nov 2026");
+  const sameDay = { start: "2026-12-01T09:05:00Z", assumed_start: true, end: "2026-12-01T09:40:00Z" };
+  assert.equal(span(sameDay, "UTC"), "1 Dec 2026, first recorded 09:05 until 09:40");
+  assert.equal(span({ ...sameDay, assumed_start: false }, "UTC"), "1 Dec 2026, from 09:05 until 09:40");
 });
 
 test("only marks of real citations become marks", () => {

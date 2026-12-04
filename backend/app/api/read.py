@@ -21,12 +21,13 @@ from app.schemas.api import (
 )
 from app.schemas.ingestion import no_nul
 from app.schemas.store import DecisionAction, MemoryFilter, MemoryStatus
+from app.schemas.temporal import FactAt
 from app.services import views
 from app.services.dependencies.service import list_impacts
 from app.services.extraction.predicates import list_predicates
 from app.services.store.graph import list_decisions, list_memory_edges
 from app.services.store.memories import get_memory, list_memories
-from app.services.temporal.queries import timeline
+from app.services.temporal.queries import as_of, timeline
 
 router = APIRouter(tags=["read"])
 Limit = Annotated[int, Query(ge=1, le=100)]
@@ -89,6 +90,13 @@ async def entities(
 @router.get("/entities/{entity_id}")
 async def entity(entity_id: UUID, session: Reader, workspace: Workspace) -> EntityOut:
     return EntityOut.model_validate(await views.get_entity(session, workspace, entity_id))
+
+
+@router.get("/entities/{entity_id}/now")
+async def entity_now(entity_id: UUID, session: Reader, workspace: Workspace) -> list[FactAt]:
+    """What is true about it now, worked out from the dates. A profile, built without an LLM."""
+    await views.get_entity(session, workspace, entity_id)
+    return await as_of(session, workspace, entity_id)
 
 
 @router.get("/entities/{entity_id}/timeline")

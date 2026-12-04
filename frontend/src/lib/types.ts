@@ -55,6 +55,20 @@ export type MemoryDetail = {
   decisions: Decision[];
 };
 
+export type FactNow = {
+  memory_id: string;
+  predicate: string;
+  value: string;
+  negated: boolean;
+  context: Record<string, string>;
+  certainty: "definite" | "possible";
+  disputed: boolean;
+  start: string;
+  end: string | null;
+  assumed_start: boolean;
+  source: string;
+};
+
 export type Period = {
   memory_id: string;
   value: string;

@@ -555,3 +555,15 @@ async def test_names_in_a_text(sessions: Sessions) -> None:
         assert await names("Is Server A a problem?") == ["Server A"]
         assert await names("Is Server AB a problem?") == []
         assert await entities_in_text(session, uuid4(), "Server A") == []
+
+
+async def test_i_dont_know_says_what_is_known(sessions: Sessions) -> None:
+    world, asker = await migrated_server(sessions)
+    await status(world, "Server A", "running", 5)
+    no = json.dumps({"answerable": False, "claims": []})
+    replies: list[str | Exception] = [json.dumps(parsed(predicates=["located_in"])), no]
+    answer = await asker.ask("Where is Server A?", replies=replies)
+    assert answer.status == "unknown"
+    assert answer.text == "I don't know. About Server A, I know: has status, uses python version."
+    stranger = await asker.ask("Where is Mainframe Z?", entities=["Mainframe Z"])
+    assert stranger.text == "I know nothing about Mainframe Z."

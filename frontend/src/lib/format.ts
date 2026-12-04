@@ -36,7 +36,19 @@ export function span(item: Span, timeZone?: string): string {
   const since = item.assumed_start ? `first recorded ${start}` : `since ${start}`;
   if (item.end === null) return since;
   const end = day(item.end, null, timeZone);
+  if (end === day(item.start, null, timeZone) && item.precision !== "day") {
+    // Began and ended on one day: only the times tell them apart.
+    const time = (moment: string) => clock(moment, timeZone);
+    const from = item.assumed_start ? "first recorded" : "from";
+    return `${end}, ${from} ${time(item.start)} until ${time(item.end)}`;
+  }
   return item.assumed_start ? `${since}, until ${end}` : `${start} to ${end}`;
+}
+
+export function clock(moment: string, timeZone?: string): string {
+  return new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit", timeZone }).format(
+    new Date(moment),
+  );
 }
 
 export function percent(value: number): string {

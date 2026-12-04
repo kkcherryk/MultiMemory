@@ -852,3 +852,12 @@ async def test_a_flagged_retirement_stops_its_alerts(api: Api) -> None:
     assert await api.get("/impacts") == []
     await api.resolve("restore")
     assert len(await api.get("/impacts")) == 1
+
+
+async def test_what_is_true_now(api: Api) -> None:
+    await migrated(api)
+    await status(api.world, "Server A", "running", 5)
+    server = (await api.world.memories())[0].subject_entity_id
+    now = await api.get(f"/entities/{server}/now")
+    assert sorted(f["value"] for f in now) == ["3.12", "running"]
+    assert await api.code("GET", f"/entities/{uuid4()}/now") == (404, "not_found")

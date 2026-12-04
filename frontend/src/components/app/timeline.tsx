@@ -3,13 +3,22 @@
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState, type CSSProperties } from "react";
 
-import { Empty, ErrorBox, Field, Input, Loading, PageHeader, Select } from "@/components/app/bits";
+import {
+  Empty,
+  ErrorBox,
+  Field,
+  Input,
+  Loading,
+  PageHeader,
+  Select,
+  StateBadge,
+} from "@/components/app/bits";
 import { MemoryInfo } from "@/components/app/memory-dialog";
 import { Button } from "@/components/ui/button";
 import { query, useApi } from "@/lib/api";
 import { makeAxis, makeBars, position } from "@/lib/bars";
 import { day, setting, span, toMoment, words } from "@/lib/format";
-import type { Entity, EntityTimeline, Page, Period } from "@/lib/types";
+import type { Entity, EntityTimeline, FactNow, Page, Period } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
 const COLORS: Record<Period["state"], string> = {
@@ -96,10 +105,45 @@ export function TimelineView() {
       {entities.data && !entity && (
         <Empty>{search ? "Nothing has that name." : "Nothing is known yet. Teach it in the chat."}</Empty>
       )}
+      {entity && <TrueNow entity={entity} />}
       {found.data && !found.error && (
         <Chart data={found.data} at={toMoment(at)} picked={picked} pick={setPicked} />
       )}
     </>
+  );
+}
+
+/** A profile: what is true now, worked out from the dates. Built by code, not by the LLM. */
+function TrueNow({ entity }: { entity: string }) {
+  const { data } = useApi<FactNow[]>(`/entities/${encodeURIComponent(entity)}/now`);
+  if (!data) return null;
+  return (
+    <section aria-label="True now" className="mb-8 rounded-xl border p-4">
+      <h2 className="mb-3 text-sm font-medium">True now</h2>
+      {data.length === 0 ? (
+        <p className="text-sm text-muted-foreground">Nothing is known to be true now.</p>
+      ) : (
+        <ul className="grid gap-x-8 gap-y-2 text-sm sm:grid-cols-2">
+          {data.map((fact) => (
+            <li key={fact.memory_id} className="flex min-w-0 items-baseline gap-2">
+              <span className="shrink-0 text-muted-foreground">{words(fact.predicate)}</span>
+              <span className="truncate font-mono">
+                {fact.negated && "not "}
+                {fact.value}
+              </span>
+              {Object.keys(fact.context).length > 0 && (
+                <span className="truncate text-xs text-muted-foreground">
+                  ({setting(fact.context)})
+                </span>
+              )}
+              {(fact.disputed || fact.certainty === "possible") && (
+                <StateBadge state={fact.disputed ? "disputed" : "possible"} />
+              )}
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
   );
 }
 
