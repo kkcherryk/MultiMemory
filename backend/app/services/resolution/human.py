@@ -225,7 +225,12 @@ async def last_flag(
     """What the fact was before a human flagged it, if the latest decision about it was that."""
     latest = await session.scalar(
         select(Decision)
-        .where(Decision.workspace_id == workspace_id, Decision.new_memory_id == memory_id)
+        .where(
+            Decision.workspace_id == workspace_id,
+            Decision.new_memory_id == memory_id,
+            # A flag can make the system log a cascade or an impact. Those are not answers.
+            Decision.action.not_in(("CASCADE", "IMPACT")),
+        )
         .order_by(Decision.created_at.desc(), Decision.id.desc())
         .limit(1)
     )
