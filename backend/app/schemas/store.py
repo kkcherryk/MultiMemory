@@ -42,7 +42,15 @@ MemoryEdgeType = Literal[
 
 
 DecisionAction = Literal[
-    "REPLACE", "UPDATE", "COEXIST", "REJECT", "MERGE", "FLAG_FOR_REVIEW", "CASCADE", "IMPACT"
+    "REPLACE",
+    "UPDATE",
+    "COEXIST",
+    "REJECT",
+    "MERGE",
+    "FLAG_FOR_REVIEW",
+    "CASCADE",
+    "IMPACT",
+    "RESTORE",
 ]
 
 

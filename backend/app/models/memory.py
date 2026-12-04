@@ -250,7 +250,7 @@ class Decision(Base):
         ),
         CheckConstraint(
             "action IN ('REPLACE', 'UPDATE', 'COEXIST', 'REJECT', 'MERGE', 'FLAG_FOR_REVIEW',"
-            " 'CASCADE', 'IMPACT')",
+            " 'CASCADE', 'IMPACT', 'RESTORE')",
             name="ck_decisions_action",
         ),
         # "human" is for answers given in the conflicts inbox (M8).

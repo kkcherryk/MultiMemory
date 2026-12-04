@@ -15,7 +15,7 @@ const METHODS: Record<string, Set<string>> = {
     "sources",
     "health",
   ]),
-  POST: new Set(["ingest", "query", "conflicts"]),
+  POST: new Set(["ingest", "query", "conflicts", "memories"]),
   PATCH: new Set(["sources"]),
 };
 

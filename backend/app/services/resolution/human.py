@@ -3,6 +3,7 @@
 import hashlib
 from dataclasses import dataclass, field
 from datetime import datetime
+from typing import Any
 from uuid import UUID
 
 from sqlalchemy import func, select
@@ -10,21 +11,22 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models import Decision, Memory, MemoryEdge
 from app.schemas.api import Answer
-from app.schemas.resolution import Action, Claim, ResolutionLimits
-from app.schemas.store import NewDecision
+from app.schemas.resolution import Claim, ResolutionLimits
+from app.schemas.store import DecisionAction, NewDecision
 from app.services.dependencies.service import RELEVANT, refresh_impacts
 from app.services.resolution.compare import classify, root, same_context
 from app.services.resolution.engine import load_related, lock_entities
 from app.services.store.graph import link_memories, record_decision
 from app.services.store.memories import get_memory, set_status
 
-ACTIONS: dict[Answer, Action] = {
+ACTIONS: dict[Answer, DecisionAction] = {
     "replace": "REPLACE",
     "correct": "REPLACE",
     "older": "REPLACE",
     "reject": "REJECT",
     "keep_both": "COEXIST",
     "same": "MERGE",
+    "restore": "RESTORE",
 }
 MEANING: dict[Answer, str] = {
     "replace": "it changed, so the old value is history",
@@ -33,7 +35,9 @@ MEANING: dict[Answer, str] = {
     "reject": "the new text is wrong",
     "keep_both": "both are true",
     "same": "both say the same thing",
+    "restore": "it was right after all",
 }
+FLAG = "A human flagged this as possibly wrong."
 
 
 class ResolveError(Exception):
@@ -151,7 +155,12 @@ async def resolve(
         raise ChangedError("The facts have changed since you looked. Please look again.")
 
     work = Work(session, workspace_id, case)
-    if answer == "reject":
+    if answer == "restore":
+        before = await last_flag(session, workspace_id, memory_id)
+        if before is None:
+            raise ResolveError("Only a fact that a human flagged can be restored.")
+        await restore(session, workspace_id, memory, before)
+    elif answer == "reject":
         await set_status(session, workspace_id, memory_id, "rejected")
     elif answer == "keep_both":
         await work.set_new(case.others)  # both, until a later fact ends them
@@ -179,6 +188,64 @@ async def resolve(
     if case.new.predicate in RELEVANT:
         await refresh_impacts(session, workspace_id, {memory.subject_entity_id})
     return decision
+
+
+async def flag(session: AsyncSession, workspace_id: UUID, memory_id: UUID, reason: str) -> Decision:
+    """ "This is wrong": the fact leaves service and waits in the inbox. Nothing is deleted, and
+    what it was before is kept, so that it can be restored."""
+    memory = await get_memory(session, workspace_id, memory_id)
+    await lock_entities(session, workspace_id, {memory.subject_entity_id})
+    await session.refresh(memory)
+    if memory.status not in ("active", "historical"):
+        raise ResolveError(f"A {memory.status} fact cannot be flagged.")
+    before = {
+        "status": memory.status,
+        "valid_to": memory.valid_to.isoformat() if memory.valid_to else None,
+    }
+    await set_status(session, workspace_id, memory_id, "disputed")
+    decision = await record_decision(
+        session,
+        workspace_id,
+        NewDecision(
+            new_memory_id=memory_id,
+            action="FLAG_FOR_REVIEW",
+            method="human",
+            explanation=f"{FLAG} Reason: {reason}",
+            signals={"flagged": True, "reason": reason, "before": before},
+        ),
+    )
+    if memory.predicate in RELEVANT:
+        await refresh_impacts(session, workspace_id, {memory.subject_entity_id})
+    return decision
+
+
+async def last_flag(
+    session: AsyncSession, workspace_id: UUID, memory_id: UUID
+) -> dict[str, Any] | None:
+    """What the fact was before a human flagged it, if the latest decision about it was that."""
+    latest = await session.scalar(
+        select(Decision)
+        .where(Decision.workspace_id == workspace_id, Decision.new_memory_id == memory_id)
+        .order_by(Decision.created_at.desc(), Decision.id.desc())
+        .limit(1)
+    )
+    if latest is None or not latest.signals.get("flagged"):
+        return None
+    before: dict[str, Any] = latest.signals["before"]
+    return before
+
+
+async def restore(
+    session: AsyncSession, workspace_id: UUID, memory: Memory, before: dict[str, Any]
+) -> None:
+    ended = before.get("valid_to")
+    valid_to = datetime.fromisoformat(ended) if ended else None
+    if before["status"] == "historical" and valid_to is not None:
+        await set_status(session, workspace_id, memory.id, "historical", valid_to=valid_to)
+        return
+    await set_status(session, workspace_id, memory.id, "active")
+    memory.valid_to = valid_to  # a stated end ("until Friday") comes back too
+    await session.flush()
 
 
 @dataclass

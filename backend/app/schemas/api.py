@@ -13,7 +13,7 @@ from app.schemas.temporal import Timeline
 T = TypeVar("T")
 # What is true now. The stored status does not say that: facts of a retired server stay "active".
 State = Literal["current", "possible", "past", "planned", "disputed", "rejected", "merged"]
-Answer = Literal["replace", "correct", "older", "reject", "keep_both", "same"]
+Answer = Literal["replace", "correct", "older", "reject", "keep_both", "same", "restore"]
 
 
 class ErrorBody(BaseModel):
@@ -153,6 +153,13 @@ class ConflictOut(BaseModel):
     existing: list[MemoryOut]  # what it may contradict
     explanation: str
     version: str  # send it back when resolving, so nothing unseen is overwritten
+    flagged: bool = False  # a human said that it may be wrong, so "restore" is possible
+
+
+class FlagRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    reason: Text
 
 
 class ResolveRequest(BaseModel):

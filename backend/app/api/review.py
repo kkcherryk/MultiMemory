@@ -11,13 +11,14 @@ from app.core.config import get_settings
 from app.schemas.api import (
     ConflictOut,
     DecisionOut,
+    FlagRequest,
     Page,
     ResolveRequest,
     SourceOut,
     TrustRequest,
 )
 from app.services import views
-from app.services.resolution.human import list_conflicts, load_case, resolve
+from app.services.resolution.human import flag, last_flag, list_conflicts, load_case, resolve
 from app.services.store.graph import list_decisions
 from app.services.store.memories import get_memory
 from app.services.store.sources import list_sources, set_trust
@@ -42,7 +43,13 @@ async def conflicts(
         decisions, _ = await list_decisions(session, workspace, memory_id=row.id, limit=100)
         why = next((d.explanation for d in decisions if d.new_memory_id == row.id), "")
         items.append(
-            ConflictOut(memory=memory, existing=others, explanation=why, version=case.version)
+            ConflictOut(
+                memory=memory,
+                existing=others,
+                explanation=why,
+                version=case.version,
+                flagged=await last_flag(session, workspace, row.id) is not None,
+            )
         )
     return Page(items=items, total=total, limit=limit, offset=offset)
 
@@ -64,6 +71,18 @@ async def resolve_conflict(
             get_settings().resolution,
             same_as=body.same_as,
         )
+        [view] = await views.decision_views(session, workspace, [decision])
+    return view
+
+
+@router.post("/memories/{memory_id}/flag")
+async def flag_memory(
+    memory_id: UUID, body: FlagRequest, services: Shared, workspace: Workspace
+) -> DecisionOut:
+    """ "This is wrong": the fact goes to the conflicts inbox, where it can be rejected or
+    restored. Nothing is deleted."""
+    async with services.sessions.begin() as session:
+        decision = await flag(session, workspace, memory_id, body.reason)
         [view] = await views.decision_views(session, workspace, [decision])
     return view
 

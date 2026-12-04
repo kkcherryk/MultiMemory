@@ -1,13 +1,23 @@
 "use client";
 
 import { Dialog } from "@base-ui/react/dialog";
-import { X } from "lucide-react";
+import { Flag, X } from "lucide-react";
 import Link from "next/link";
 import { useState, type ReactNode } from "react";
 
-import { ErrorBox, FactLine, Loading, Provenance, StateBadge } from "@/components/app/bits";
+import { mutate as refresh } from "swr";
+
+import {
+  ErrorBox,
+  FactLine,
+  Field,
+  Input,
+  Loading,
+  Provenance,
+  StateBadge,
+} from "@/components/app/bits";
 import { Button } from "@/components/ui/button";
-import { useApi } from "@/lib/api";
+import { send, useApi } from "@/lib/api";
 import { dayAndTime } from "@/lib/format";
 import type { MemoryDetail } from "@/lib/types";
 
@@ -69,6 +79,57 @@ export function MemoryInfo({ id }: { id: string }) {
       >
         Timeline of {memory.entity}
       </Link>
+      {(memory.status === "active" || memory.status === "historical") && (
+        <FlagForm id={memory.id} />
+      )}
     </div>
+  );
+}
+
+/** "This is wrong": sends the fact to the conflicts inbox. Nothing is deleted. */
+function FlagForm({ id }: { id: string }) {
+  const [open, setOpen] = useState(false);
+  const [reason, setReason] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<unknown>();
+  if (!open) {
+    return (
+      <Button variant="outline" className="self-start" onClick={() => setOpen(true)}>
+        <Flag aria-hidden /> This is wrong
+      </Button>
+    );
+  }
+  async function submit() {
+    setBusy(true);
+    setError(undefined);
+    try {
+      await send("POST", `/memories/${id}/flag`, { reason: reason.trim() });
+      await refresh(() => true);
+    } catch (problem) {
+      setError(problem);
+    }
+    setBusy(false);
+  }
+  return (
+    <form
+      className="flex flex-col gap-2 border-t pt-4"
+      onSubmit={(event) => {
+        event.preventDefault();
+        void submit();
+      }}
+    >
+      <Field label="Why is it wrong? It goes to Conflicts, where you can reject or restore it.">
+        <Input value={reason} maxLength={500} onChange={(e) => setReason(e.target.value)} />
+      </Field>
+      <div className="flex gap-2">
+        <Button type="submit" disabled={busy || !reason.trim()}>
+          {busy ? "Sending..." : "Send to Conflicts"}
+        </Button>
+        <Button type="button" variant="ghost" onClick={() => setOpen(false)}>
+          Cancel
+        </Button>
+      </div>
+      {error !== undefined && <ErrorBox error={error} />}
+    </form>
   );
 }

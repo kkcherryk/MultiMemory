@@ -19,6 +19,7 @@ test("the dashboard's own requests pass", () => {
   assert.equal(problem("POST", "ingest/batch", { "content-type": "text/csv; charset=utf-8" }), null);
   assert.equal(problem("POST", "query", { origin: "http://localhost:3000" }), null);
   assert.equal(problem("PATCH", "sources/1", { host: "127.0.0.1:3000" }), null);
+  assert.equal(problem("POST", "memories/1/flag"), null);
   assert.equal(problem("GET", "graph", { "content-type": "" }), null);
 });
 
@@ -45,7 +46,7 @@ test("only known paths and methods pass", () => {
     ["GET", ""],
     ["GET", "memories/../openapi.json"],
     ["GET", "memories/./x"],
-    ["POST", "memories"],
+    ["POST", "predicates"],
     ["POST", "sources"],
     ["PATCH", "conflicts"],
     ["DELETE", "memories"],

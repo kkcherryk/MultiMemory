@@ -255,6 +255,7 @@ async def test_documentation_lists_every_endpoint(client: httpx.AsyncClient) -> 
         "GET /graph",
         "GET /conflicts",
         "POST /conflicts/{memory_id}/resolve",
+        "POST /memories/{memory_id}/flag",
         "GET /sources",
         "PATCH /sources/{source_id}",
     }

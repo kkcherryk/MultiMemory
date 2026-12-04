@@ -30,7 +30,12 @@ const ANSWERS = [
   ["keep_both", "Both are true", "Both stay."],
   ["same", "They say the same", "The new fact is merged into the old one."],
 ] as const;
-type Answer = (typeof ANSWERS)[number][0];
+// For a fact that a human flagged with "This is wrong".
+const FLAG_ANSWERS = [
+  ["reject", "It is wrong", "The fact is rejected and kept only for the record."],
+  ["restore", "It was right after all", "The fact is as it was before the flag."],
+] as const;
+type Answer = (typeof ANSWERS)[number][0] | (typeof FLAG_ANSWERS)[number][0];
 
 export function Conflicts() {
   const [offset, setOffset] = useState(0);
@@ -108,7 +113,9 @@ function Case(props: {
       <p className="text-sm text-muted-foreground">{conflict.explanation}</p>
       <div className="mt-5 grid gap-6 md:grid-cols-2">
         <section className="min-w-0">
-          <h2 className="mb-2 text-sm font-medium text-disputed-state">New, disputed</h2>
+          <h2 className="mb-2 text-sm font-medium text-disputed-state">
+            {conflict.flagged ? "Flagged as wrong" : "New, disputed"}
+          </h2>
           <p className="mb-3 text-lg break-words">
             <FactLine memory={memory} />
           </p>
@@ -144,7 +151,7 @@ function Case(props: {
         <fieldset disabled={busy}>
           <legend className="mb-3 text-sm font-medium">What is right?</legend>
           <div className="grid gap-2 sm:grid-cols-2">
-            {ANSWERS.map(([value, label, effect]) => (
+            {(conflict.flagged ? FLAG_ANSWERS : ANSWERS).map(([value, label, effect]) => (
               <label
                 key={value}
                 className={cn(

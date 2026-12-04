@@ -788,3 +788,67 @@ async def test_merged_state(api: Api) -> None:
     await api.world.version("3.12", 5)
     states = [m["state"] for m in (await api.get("/memories"))["items"]]
     assert states == ["merged", "current"]
+
+
+# --- "This is wrong" ---
+
+
+async def flag(api: Api, memory: Memory, expect: int = 200) -> Any:  # noqa: ANN401
+    return await api.post(f"/memories/{memory.id}/flag", {"reason": "I checked"}, expect)
+
+
+@pytest.mark.parametrize(
+    ("answer", "expected"),
+    [
+        ("reject", [("3.10", "historical", 10), ("3.12", "rejected", None)]),
+        ("restore", [("3.10", "historical", 10), ("3.12", "active", None)]),
+    ],
+)
+async def test_flag_then_answer(api: Api, answer: str, expected: list[Any]) -> None:
+    await migrated(api)
+    [_, new] = await api.world.memories()
+    made = await flag(api, new)
+    assert (made["action"], made["method"]) == ("FLAG_FOR_REVIEW", "human")
+    found = await api.conflict()
+    assert found["flagged"] and found["explanation"].startswith("A human flagged")
+    assert (await api.state())[1][1] == "disputed"
+    await api.resolve(answer)
+    assert await api.state() == expected
+    assert (await api.get("/conflicts"))["total"] == 0
+
+
+async def test_restore_brings_back_the_end(api: Api) -> None:
+    await migrated(api)
+    [old, _] = await api.world.memories()
+    await flag(api, old)
+    await api.resolve("restore")
+    assert (await api.state())[0] == ("3.10", "historical", 10)
+
+
+async def test_only_a_flagged_fact_can_be_restored(api: Api) -> None:
+    await api.world.version("3.10", 0)
+    await dispute(api, "3.12", 10)
+    assert (await api.resolve("restore", 422))["error"]["code"] == "cannot_resolve"
+    assert not (await api.conflict())["flagged"]
+
+
+async def test_what_cannot_be_flagged(api: Api) -> None:
+    await api.world.version("3.10", 0)
+    await dispute(api, "3.12", 10)
+    [_, doubtful] = await api.world.memories()
+    assert (await flag(api, doubtful, 422))["error"]["code"] == "cannot_resolve"
+    missing = Memory(id=uuid4())
+    assert (await flag(api, missing, 404))["error"]["code"] == "not_found"
+    path = f"/memories/{doubtful.id}/flag"
+    assert await api.code("POST", path, json={"reason": ""}) == (422, "invalid_request")
+
+
+async def test_a_flagged_retirement_stops_its_alerts(api: Api) -> None:
+    await depends(api.world, "App X", "Server A", 0)
+    await status(api.world, "Server A", "decommissioned", 10)
+    assert len(await api.get("/impacts")) == 1
+    retired = (await api.world.memories())[1]
+    await flag(api, retired)
+    assert await api.get("/impacts") == []
+    await api.resolve("restore")
+    assert len(await api.get("/impacts")) == 1

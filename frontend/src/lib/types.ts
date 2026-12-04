@@ -94,6 +94,7 @@ export type Conflict = {
   existing: Memory[];
   explanation: string;
   version: string;
+  flagged: boolean;
 };
 
 export type Fact = {
