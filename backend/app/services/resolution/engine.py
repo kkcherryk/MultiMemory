@@ -14,7 +14,7 @@ from app.services.extraction.embeddings import Embedder
 from app.services.resolution.compare import OPPOSITES, root
 from app.services.resolution.planner import Planner
 from app.services.store.graph import link_memories, record_decision
-from app.services.store.memories import get_memory, save_memory, set_status, valid_range
+from app.services.store.memories import get_memory, save_memory, set_status, stated_end, valid_range
 
 Key = tuple[object, ...]
 
@@ -85,6 +85,7 @@ def new_claim(fact: ExtractedFact, source: Source) -> Claim:
         start=start,
         latest=latest,
         assumed=fact.event_time is None,
+        valid_to=stated_end(fact),
         trust=source.trust_score,
         confidence=fact.confidence,
         source_id=source.id,

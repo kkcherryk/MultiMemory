@@ -51,6 +51,9 @@ Rules:
 - time_precision: "exact" only for a clock time, otherwise "day", "week", "month" or "year",
   as the text says. "last month" is "month". null when event_time is null.
 - time_expression: the exact words from the text that gave event_time, or null.
+- end_time, end_precision and end_expression: the same, for when the fact stops being true, but only
+  if the text says it will, such as "until Friday", "only today" or "for this week". Otherwise null.
+  A change such as "moved to Pune" has no end. Always null if negated.
 - confidence: 0 to 1, how clearly the text states the fact. "might" or "I think" is below 0.6.
 """
 
@@ -119,6 +122,11 @@ def check_facts(facts: ProposedFacts, request: IngestRequest) -> None:
                     "use likes with negated set to true"
                 )
         try:
-            resolve_time(fact, request.local_timestamp, request.text)
+            start = resolve_time(fact, request.local_timestamp, request.text)
+            end = resolve_time(fact.end, request.local_timestamp, request.text)
         except TimeProblem as error:
             raise LLMOutputError(f"facts.{index}: {error}") from error
+        if end is not None and fact.negated:
+            raise LLMOutputError(f"facts.{index}: a denied fact has no end_time")
+        if end is not None and start is not None and end.end <= start.start:
+            raise LLMOutputError(f"facts.{index}: end_time must be after event_time")

@@ -375,3 +375,18 @@ async def test_dependency_and_retirement_at_the_same_moment(sessions: Sessions) 
             depends(world, "Phone", "Server A", 3),
         )
         assert set(await alerts(world)) == {"App X", "Web Shop", "Mail", "Phone"}
+
+
+async def test_a_fact_ends_by_itself(sessions: Sessions) -> None:
+    world = World(sessions)
+    await status(world, "Server A", "running", 0)
+    until = {"end_time": "2026-11-06", "end_precision": "day", "end_expression": "until 6 November"}
+    item = fact(predicate="has_status", object="maintenance", **until)
+    await world.tell(item, day=2, text="Server A is in maintenance until 6 November")
+    assert await facts_of(world, "Server A", 4) == ["maintenance"]
+    # Nobody said that it is running again, so after the end nothing is known to be true.
+    assert await facts_of(world, "Server A", 10) == []
+    [_, maintenance] = await world.memories()
+    assert maintenance.status == "active" and maintenance.valid_to is not None
+    await status(world, "Server A", "running", 12)
+    assert [s for _, s in await world.state()][1:] == ["active", "active"]

@@ -247,8 +247,10 @@ class Planner:
         successors: list[Claim] = []  # these come after the new fact
         unclear: list[Claim] = []
         for old in self._of("conflict"):
-            if not live(old) and (old.valid_to is None or new.start >= old.valid_to):
+            if old.valid_to is not None and new.start >= old.valid_to:
                 continue  # it ended before the new fact began, so there is no conflict
+            if not live(old) and old.valid_to is None:
+                continue
             match order(new, old):
                 case "newer":
                     ended.append(old)
@@ -278,7 +280,9 @@ class Planner:
             if (c := self._proof_of_return(old))
         ]
         successors += [c for c in self.evidence if c.id in {r.memory_id for r in revived}]
-        valid_to = min((c.start for c in successors), default=None)
+        # A stated end ("until Friday") counts too, if nothing else ends it earlier.
+        ends = [c.start for c in successors] + ([new.valid_to] if new.valid_to else [])
+        valid_to = min(ends, default=None)
         if valid_to is not None and valid_to < new.start:
             return self._flag(successors, "their dates do not fit together")
         refined = [c for c in self._of("adds_detail") if live(c)]
@@ -290,7 +294,7 @@ class Planner:
         ]
         links += [Link(start=new.id, end=c.id, type="refines") for c in refined]
         endings = [Ending(memory_id=c.id, valid_to=max(new.start, c.start)) for c in ended]
-        if successors:
+        if successors and valid_to != new.valid_to:
             first = next(c for c in successors if c.start == valid_to)
             why = (
                 f"Stored as history: {phrase(new)} from {day(new.start)} was later replaced by "

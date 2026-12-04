@@ -679,3 +679,21 @@ def test_change_words_do_not_make_it_older() -> None:
     old = claim("3.12", 10, assumed=True)
     result = plan(new, old, judge=verdict("conflict", "new_is_older"))
     assert result.action == "FLAG_FOR_REVIEW"
+
+
+# --- Facts that end by themselves ---
+
+
+def test_a_fact_that_has_ended_is_no_conflict() -> None:
+    old = claim("maintenance", 0, valid_to=at(3))
+    result = plan(claim("running", 5), old)
+    assert (result.action, result.endings) == ("COEXIST", [])
+
+
+def test_a_stated_end_counts_unless_something_ends_it_earlier() -> None:
+    later = claim("3.13", 20)
+    soon = claim("3.12", 10, valid_to=at(15))
+    assert plan(soon, later).valid_to is None  # the stored end stays
+    long = claim("3.12", 10, valid_to=at(30))
+    result = plan(long, later)
+    assert (result.status, result.valid_to) == ("historical", at(20))

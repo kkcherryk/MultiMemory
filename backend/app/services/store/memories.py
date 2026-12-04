@@ -26,12 +26,22 @@ def memory_text(fact: ExtractedFact) -> str:
 def valid_range(fact: ExtractedFact) -> tuple[datetime, datetime]:
     """The earliest and latest moment at which the fact may have begun."""
     if fact.event_time is None:
+        ends = stated_end(fact)
+        if ends is not None and ends <= fact.observed_at and fact.end_time is not None:
+            # "Until April she lived in Jaipur", written in September: true in April at least.
+            # When it began is unknown, so nothing earlier is claimed.
+            return fact.end_time.start, fact.end_time.start
         return fact.observed_at, fact.observed_at
     start, latest = fact.event_time.start, fact.event_time.end
     # "This month" ends later, but what is already written down has already happened.
     if start <= fact.observed_at:
         latest = min(latest, fact.observed_at)
     return start, latest
+
+
+def stated_end(fact: ExtractedFact) -> datetime | None:
+    """ "Until Friday" means until Friday is over, so the end is the end of that period."""
+    return fact.end_time.end if fact.end_time else None
 
 
 async def save_memory(
@@ -58,6 +68,7 @@ async def save_memory(
         valid_from_precision=fact.event_time.precision if fact.event_time else None,
         valid_from_basis="stated" if fact.event_time else "assumed",
         observed_at=fact.observed_at,
+        valid_to=stated_end(fact),
         source_id=source_id,
         confidence=fact.confidence,
         embedding=list(embedding),

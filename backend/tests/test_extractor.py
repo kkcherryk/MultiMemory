@@ -160,3 +160,39 @@ def test_schema_follows_strict_mode_rules() -> None:
 def test_bad_requests_are_rejected(bad: dict[str, object]) -> None:
     with pytest.raises(ValidationError):
         IngestRequest.model_validate(bad)
+
+
+# --- Facts that end by themselves ---
+
+
+def ends(**changes: object) -> str:
+    base = {
+        "end_time": "2026-12-04",
+        "end_precision": "day",
+        "end_expression": "until Friday",
+    }
+    return reply(fact(**{**base, **changes}))
+
+
+@pytest.mark.anyio
+@pytest.mark.parametrize(
+    ("changes", "problem"),
+    [
+        ({"end_expression": "until Monday"}, "time_expression"),
+        ({"negated": True}, "denied fact has no end_time"),
+        (
+            {
+                "event_time": "2026-12-05",
+                "time_precision": "day",
+                "time_expression": "on Saturday",
+            },
+            "end_time must be after event_time",
+        ),
+    ],
+)
+async def test_bad_ends_are_sent_back(changes: dict[str, object], problem: str) -> None:
+    text = "Server A is in maintenance until Friday, on Saturday it is back"
+    llm = FakeLLM(ends(**changes), ends())
+    request = IngestRequest(text=text, timestamp=datetime(2026, 11, 30, 12, tzinfo=UTC))
+    await extract_facts(llm, request, {})
+    assert problem in llm.calls[1][-1].content

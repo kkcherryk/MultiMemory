@@ -104,7 +104,15 @@ class ProposedFact(BaseModel):
     event_time: Text | None  # on the writer's clock; see extraction/times.py
     time_precision: Precision | None
     time_expression: Text | None  # the exact words in the text that event_time came from
+    # When it stops being true, if the text says so: "until Friday", "only today".
+    end_time: Text | None
+    end_precision: Precision | None
+    end_expression: Text | None
     confidence: float = Field(ge=0, le=1)
+
+    @property
+    def end(self) -> "EndFields":
+        return EndFields(self.end_time, self.end_precision, self.end_expression)
 
     @field_validator("subject")
     @classmethod
@@ -119,6 +127,15 @@ class ProposedFact(BaseModel):
         if not normalize_predicate(value):
             raise ValueError("predicate must contain letters or digits")
         return value
+
+
+class EndFields:
+    """The end of a fact, in the shape that resolve_time reads."""
+
+    def __init__(self, time: str | None, precision: Precision | None, words: str | None) -> None:
+        self.event_time = time
+        self.time_precision = precision
+        self.time_expression = words
 
 
 class ProposedFacts(BaseModel):
@@ -150,6 +167,7 @@ class ExtractedFact(BaseModel):
     context: dict[str, str]
     negated: bool
     event_time: EventTime | None  # None means the text did not say when
+    end_time: EventTime | None = None  # it stops being true at the end of this period
     observed_at: datetime  # when the text was written
     confidence: float
     raw_text: str

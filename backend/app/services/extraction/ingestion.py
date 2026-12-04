@@ -94,6 +94,7 @@ class IngestionService:
                     context={item.key: item.value for item in fact.context} | request.context,
                     negated=fact.negated,
                     event_time=resolve_time(fact, request.local_timestamp, request.text),
+                    end_time=resolve_time(fact.end, request.local_timestamp, request.text),
                     observed_at=request.timestamp,
                     confidence=fact.confidence,
                     raw_text=request.text,

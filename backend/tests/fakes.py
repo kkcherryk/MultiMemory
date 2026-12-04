@@ -42,6 +42,9 @@ def fact(**changes: object) -> dict[str, object]:
         "event_time": None,
         "time_precision": None,
         "time_expression": None,
+        "end_time": None,
+        "end_precision": None,
+        "end_expression": None,
         "confidence": 0.9,
     }
     return {**base, **changes}

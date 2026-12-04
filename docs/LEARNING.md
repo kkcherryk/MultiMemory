@@ -770,3 +770,28 @@ luck. Wilson is used for single rates, because the simple formula is wrong near 
 **3. What if a baseline wins?**
 Then the report says so, with every failure listed. A system that only wins against a weak opponent
 has not been tested.
+
+---
+
+## Features added after studying 18 other systems
+
+Before adding anything, the documentation of these was read: Mem0, Zep and Graphiti, Letta, LangMem,
+Cognee, Supermemory, A-MEM, MemoryOS, MemOS, GraphRAG, HippoRAG, Memobase, ChatGPT memory, LlamaIndex
+memory, Generative Agents, MemoryBank, and the benchmarks LongMemEval and LoCoMo. Ideas were taken,
+not code. Each feature is added on its own, with tests.
+
+### 1. Facts that end by themselves
+
+Seen in: Mem0 (expiration date), Supermemory (temporary facts such as "exam tomorrow" expire).
+
+"Server A is in maintenance until Friday" is true until Friday is over, and then no longer, without
+anyone saying so. The LLM proposes the end like the start: words copied from the text, and a date that
+code checks and calculates. A denial has no end, and an end must come after the start.
+
+- **Ours is different:** others hide or delete an expired memory. Here it stays and becomes history, so
+  "what was the status on Wednesday?" still gets "maintenance".
+- "Until April she lived in Jaipur", written in September, says nothing about when it began. So the
+  fact is only claimed for April, not before. Claiming less is better than inventing a start.
+- A stored end does not make the fact historical by status. "True now" is decided by dates, as before.
+
+**Limit:** if a human answers a conflict about a fact with a stated end, the answer can remove that end.

@@ -317,3 +317,17 @@ async def test_batch_saves_memories_too(sessions: Sessions) -> None:
     result = await ingest_batch(service(sessions, llm), uuid4(), rows)
     assert result.failed == 1
     assert await count(sessions, Memory) == 2
+
+
+def test_an_end_in_the_past_without_a_start() -> None:
+    from app.schemas.ingestion import EventTime
+    from app.services.store.memories import stated_end, valid_range
+
+    april = EventTime(start=NOW.replace(month=4), end=NOW.replace(month=5), precision="month")
+    told = extracted().model_copy(update={"end_time": april, "event_time": None})
+    assert valid_range(told) == (april.start, april.start)
+    assert stated_end(told) == april.end
+    later = told.model_copy(
+        update={"end_time": april.model_copy(update={"end": NOW.replace(year=2027)})}
+    )
+    assert valid_range(later) == (later.observed_at, later.observed_at)
