@@ -84,6 +84,15 @@ async def test_remember() -> None:
     }
 
 
+async def test_the_agent_says_what_kind_of_source_it_is() -> None:
+    seen: list[httpx.Request] = []
+    routes: dict[str, object] = {"POST /ingest": (201, {"facts": []})}
+    await call(api(routes, seen), "remember", text="x", source_name="forum", source_type="web")
+    assert json.loads(seen[0].content)["source"] == {"type": "web", "name": "forum"}
+    error, _ = await call(api(routes), "remember", text="x", source_type="rumour")
+    assert error
+
+
 async def test_nothing_to_remember() -> None:
     _, text = await call(api({"POST /ingest": (201, {"facts": []})}), "remember", text="hello")
     assert text == "No fact was found in this text."

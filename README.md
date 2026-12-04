@@ -73,7 +73,8 @@ this to your app's MCP settings, with your own path and the port of `API_PORT` i
 | `conflicts` | What waits for a human |
 | `flag_as_wrong` | Sends a fact to the conflicts inbox. Nothing is deleted |
 
-Its texts come from an agent, so they are stored with the source type `api`.
+An agent can say what kind of source a text comes from (`source_type`: user_chat, document, system_log,
+api or web), because that decides how far it is trusted. Without it, `api` is used.
 
 ## Develop
 

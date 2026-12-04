@@ -9,7 +9,7 @@ workspace and audit log as the dashboard. Run it with:
 
 import os
 from collections.abc import Callable
-from typing import Annotated, Any
+from typing import Annotated, Any, Literal
 
 import httpx
 from mcp.server import MCPServer
@@ -76,11 +76,15 @@ def build_server(client: Callable[[], httpx.AsyncClient]) -> MCPServer:
     async def remember(
         text: Annotated[str, Field(min_length=1, max_length=8000)],
         source_name: Short = "mcp agent",
+        source_type: Annotated[
+            Literal["user_chat", "document", "system_log", "api", "web"],
+            Field(description="Where the text comes from. web is trusted least, system_log most"),
+        ] = "api",
         setting: Setting = None,
     ) -> str:
         """Reads the facts in a text and decides what each does to what is known: replace, add
         detail, keep both, merge, reject, or ask a human. Returns each decision with its reason."""
-        body: dict[str, Any] = {"text": text, "source": {"type": "api", "name": source_name}}
+        body: dict[str, Any] = {"text": text, "source": {"type": source_type, "name": source_name}}
         if setting:
             body["context"] = {"setting": setting}
         made = await call("POST", "/ingest", body)
