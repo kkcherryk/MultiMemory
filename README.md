@@ -45,6 +45,36 @@ in `.env`.
 After pulling new code, use `docker compose up --build`. Postgres only reads the password when
 its data volume is first created, so choose it before the first start.
 
+## Use it from an AI agent (MCP)
+
+MultiMemory can be the memory of any AI app that speaks the Model Context Protocol, such as a desktop AI
+assistant, Cursor or your own agent. The API must be running (`docker compose up`).
+
+Install the backend once (see Develop below). That creates the command `multimemory-mcp`. Then add
+this to your app's MCP settings, with your own path and the port of `API_PORT` in `.env`:
+
+```json
+{
+  "mcpServers": {
+    "multimemory": {
+      "command": "D:\\Memorymash\\backend\\.venv\\Scripts\\multimemory-mcp.exe",
+      "env": { "MULTIMEMORY_API_URL": "http://127.0.0.1:8000" }
+    }
+  }
+}
+```
+
+| Tool | What it does |
+|---|---|
+| `remember` | Reads the facts in a text and decides what each does to what is known |
+| `ask` | Answers with numbered evidence, also about the past |
+| `what_is_true` | Everything true about a thing now, without an LLM |
+| `history` | Every value of every relation over time |
+| `conflicts` | What waits for a human |
+| `flag_as_wrong` | Sends a fact to the conflicts inbox. Nothing is deleted |
+
+Its texts come from an agent, so they are stored with the source type `api`.
+
 ## Develop
 
 ```

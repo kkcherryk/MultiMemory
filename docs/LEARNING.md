@@ -824,3 +824,23 @@ summary).
 
 **Ours is different:** others ask an LLM to write the profile. Here it is worked out by code from the
 dates, so it cannot invent anything, costs no LLM call, and is never out of date.
+
+### 4. A memory for any AI agent (MCP)
+
+Seen in: Mem0, Cognee, MemoryOS, HippoRAG and Memobase all offer an MCP server.
+
+MCP (Model Context Protocol) is a standard way for AI apps to use tools. Our server
+(`app/mcp_server.py`) offers six: remember, ask, what_is_true, history, conflicts and flag_as_wrong.
+An AI app such as a desktop assistant starts it and talks to it over stdin and stdout.
+
+- **It calls our REST API,** not the database. So an agent gets exactly the same checks, workspace
+  and audit log as the dashboard, and cannot do anything that a person could not.
+- **Read-only tools are marked as such,** so an app can let them run without asking.
+- **No tool deletes.** The strongest one, flag_as_wrong, only sends a fact to a human.
+- **Unclear names are not guessed.** "Server Q" with Server Q1 and Q2 known gives both names back.
+- The MCP library had just reached version 2, where `FastMCP` became `MCPServer`. Its API was read
+  from the package and its guide, and two unclear points were tested before any code was written:
+  a `ToolError` message reaches the agent, an unexpected error does not show its details.
+
+**Interview line:** "My memory is not tied to my own app. Any AI agent can plug into it, and it still
+cannot overrule a human."
