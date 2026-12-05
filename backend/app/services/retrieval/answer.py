@@ -123,20 +123,25 @@ def without_marks(text: str) -> str:
 def sentence(item: Evidence, zone: tzinfo) -> str:
     if item.path:
         return _path_sentence(item, zone)
-    fact = f"{item.entity} {item.predicate.replace('_', ' ')} {item.value}"
-    if item.negated:
-        fact = f"it is not true that {fact}"
+    base = f"{item.entity} {item.predicate.replace('_', ' ')} {item.value}"
     if item.context:
-        fact += " (" + ", ".join(f"{k}: {v}" for k, v in sorted(item.context.items())) + ")"
+        base += " (" + ", ".join(f"{k}: {v}" for k, v in sorted(item.context.items())) + ")"
+    fact = f"it is not true that {base}" if item.negated else base
     start, end = day(item.start, zone, item.precision), _end(item, zone)
     if item.assumed_start:
         since = f"first recorded {start}"
     else:
         since = f"since {start}" if item.present else f"from {start}"
+    when = f"{since} {end}" if end else since
     if item.planned:
         text = f"planned from {start}: {fact}"
+    elif not item.present and item.negated:
+        text = f"it was not true that {base}, {when}"
     elif not item.present:
-        text = f"previously, {since}{f' {end}' if end else ''}: {fact}"
+        # The relation can be any words, so its verb cannot be put in the past. The sentence
+        # around it says that it is over instead.
+        verb = "was" if item.assumed_start else "was true"
+        text = f"{base}: no longer true, it {verb} {when}"
     else:
         text = f"{fact}, {since}{f', {end}' if end else ''}"
     if item.possible:

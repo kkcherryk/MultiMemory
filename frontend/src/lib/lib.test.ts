@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { makeAxis, makeBars, position } from "./bars.ts";
+import { makeAxis, makeBars, position, tickLabels } from "./bars.ts";
 import { day, setting, span, splitMarks, toMoment } from "./format.ts";
 import { ENTITY_SIZE, layout, MEMORY_SIZE } from "./graph-layout.ts";
 import { findProblem, hostOf, targetUrl } from "./proxy.ts";
@@ -191,4 +191,21 @@ test("no two boxes of a large graph overlap", () => {
 
 test("an empty graph is fine", () => {
   assert.equal(layout(graphOf([], [])).points.size, 0);
+});
+
+test("a zoom shows only the chosen time before now", () => {
+  const old = period("01-01", "02-01");
+  const now = period("02-28", null);
+  const axis = makeAxis([{ predicate: "p", context: {}, periods: [old, now] }], NOW, 7 * 86_400_000);
+  assert.equal(axis.from, NOW - 7 * 86_400_000);
+  const { bars } = makeBars([old, now], axis);
+  assert.deepEqual(bars.map((b) => b.period.start), [now.start]); // the old one is outside
+  assert.equal(bars[0].left, position(axis, new Date(now.start).getTime()));
+});
+
+test("tick labels show times when the axis is short, and never twice the same", () => {
+  const short = { from: 0, to: 86_400_000, ticks: [0, 1, 2, 3, 4] };
+  assert.deepEqual(tickLabels(short, (m, t) => (t ? `t${m}` : "day")), ["t0", "t1", "t2", "t3", "t4"]);
+  const long = { from: 0, to: 100 * 86_400_000, ticks: [0, 1, 2, 3, 4] };
+  assert.deepEqual(tickLabels(long, () => "same"), ["same", "", "", "", ""]);
 });

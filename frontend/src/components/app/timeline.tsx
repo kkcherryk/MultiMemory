@@ -16,8 +16,8 @@ import {
 import { MemoryInfo } from "@/components/app/memory-dialog";
 import { Button } from "@/components/ui/button";
 import { query, useApi } from "@/lib/api";
-import { makeAxis, makeBars, position } from "@/lib/bars";
-import { day, setting, span, toMoment, words } from "@/lib/format";
+import { makeAxis, makeBars, position, tickLabels, ZOOMS } from "@/lib/bars";
+import { day, dayAndTime, setting, span, toMoment, words } from "@/lib/format";
 import type { Entity, EntityTimeline, FactNow, Page, Period } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
@@ -156,7 +156,12 @@ function Chart(props: {
   const { data, at, picked, pick } = props;
   const [opened] = useState(() => Date.now());
   const now = at ? new Date(at).getTime() : opened;
-  const axis = makeAxis(data.timelines, now);
+  const [zoom, setZoom] = useState<number | null>(null);
+  const axis = makeAxis(data.timelines, now, zoom);
+  const labels = tickLabels(axis, (moment, withTime) => {
+    const text = new Date(moment).toISOString();
+    return withTime ? dayAndTime(text) : day(text);
+  });
   if (data.timelines.length === 0) {
     return <Empty>Nothing was known about {data.entity.name}.</Empty>;
   }
@@ -164,6 +169,19 @@ function Chart(props: {
   return (
     <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_20rem]">
       <div className="min-w-0">
+        <div role="group" aria-label="How much time to show" className="mb-2 flex flex-wrap gap-1">
+          {ZOOMS.map(([label, value]) => (
+            <Button
+              key={label}
+              size="sm"
+              variant={zoom === value ? "secondary" : "ghost"}
+              aria-pressed={zoom === value}
+              onClick={() => setZoom(value)}
+            >
+              {label}
+            </Button>
+          ))}
+        </div>
         {data.timelines.map((timeline) => {
           const { bars, rows } = makeBars(timeline.periods, axis);
           const context = setting(timeline.context);
@@ -212,7 +230,7 @@ function Chart(props: {
         <div className="relative flex justify-between border-t pt-2 text-xs text-muted-foreground tabular-nums">
           {axis.ticks.map((tick, index) => (
             <span key={tick} className={cn(index % 2 === 1 && "max-sm:hidden")}>
-              {day(new Date(tick).toISOString())}
+              {labels[index]}
             </span>
           ))}
         </div>

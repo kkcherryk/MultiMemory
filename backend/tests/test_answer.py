@@ -237,7 +237,8 @@ def test_our_own_path_sentences_are_right(make: Any, present: bool, end: Any) ->
         (item(), "Server A uses python version 3.12, since 14 Nov 2026"),
         (
             past(),
-            "Previously, from 14 Nov 2026 until 20 Nov 2026: Server A uses python version 3.10",
+            "Server A uses python version 3.10: no longer true, "
+            "it was true from 14 Nov 2026 until 20 Nov 2026",
         ),
         (item(assumed_start=True), "Server A uses python version 3.12, first recorded 14 Nov 2026"),
         (
@@ -364,7 +365,7 @@ async def test_not_answerable() -> None:
 async def test_what_we_know_is_told_even_if_the_model_gives_up() -> None:
     answer, method, llm = await write(proposed(answerable=False), evidence=[past()])
     assert method == "template" and len(llm.calls) == 1
-    assert answer.claims[0].text.startswith("Previously")
+    assert "no longer true" in answer.claims[0].text
 
 
 @pytest.mark.anyio

@@ -14,8 +14,9 @@ export function Sources() {
   return (
     <>
       <PageHeader title="Sources">
-        How far each source is trusted. A change counts for new facts, ranking and alerts. Past
-        decisions stay as they are.
+        How far each source is trusted. Drag a bar to change it. A weak source (50% or less)
+        cannot overrule a strong one (80% or more), and its status reports start no cascade. A change
+        counts for new facts, ranking and alerts. Past decisions stay as they are.
       </PageHeader>
       {error && <ErrorBox error={error} retry={() => void mutate()} />}
       {!data && !error && <Loading />}
@@ -30,6 +31,13 @@ export function Sources() {
       )}
     </>
   );
+}
+
+/** What a score does, with the default limits of the engine (RESOLUTION__ in .env). */
+export function level(trust: number): string {
+  if (trust <= 0.5) return "weak";
+  if (trust >= 0.8) return "strong";
+  return "normal";
 }
 
 function Row({ source }: { source: Source }) {
@@ -52,7 +60,7 @@ function Row({ source }: { source: Source }) {
 
   return (
     <li className="py-4">
-      <div className="grid items-center gap-x-6 gap-y-3 sm:grid-cols-[minmax(0,1fr)_14rem_4rem_9rem]">
+      <div className="grid items-center gap-x-6 gap-y-3 sm:grid-cols-[minmax(0,1fr)_14rem_4.5rem_9rem]">
         <div className="min-w-0">
           <p className="truncate">{source.name}</p>
           <p className="text-sm text-muted-foreground">{words(source.type)}</p>
@@ -67,9 +75,12 @@ function Row({ source }: { source: Source }) {
           aria-label={`Trust in ${source.name}`}
           aria-valuetext={percent(trust)}
           onChange={(e) => setTrust(Number(e.target.value))}
-          className="h-9 w-full accent-[var(--current)]"
+          className="h-9 w-full cursor-grab accent-[var(--current)] active:cursor-grabbing"
         />
-        <span className="text-right font-mono tabular-nums">{percent(trust)}</span>
+        <span className="text-right">
+          <span className="block font-mono tabular-nums">{percent(trust)}</span>
+          <span className="block text-xs text-muted-foreground">{level(trust)}</span>
+        </span>
         <span className="flex justify-end gap-2">
           {changed && (
             <>

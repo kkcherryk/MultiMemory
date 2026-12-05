@@ -10,6 +10,16 @@ Built for the SpectoV National Hackathon (SNH'26), challenge SNH-AI-03.
 
 > Status: **Module 9 (evaluation)**. The harness is ready; the real run has not been done yet.
 
+## Screenshots
+
+| Memory graph | Timeline |
+|---|---|
+| ![Memory graph](docs/screenshots/2-graph.jpg) | ![Timeline](docs/screenshots/3-timeline.jpg) |
+| **Conflicts inbox** | **Decision log** |
+| ![Conflicts](docs/screenshots/4-conflicts.jpg) | ![Decisions](docs/screenshots/5-decisions.jpg) |
+
+The data in them was taught by an AI agent through the MCP server.
+
 ## Architecture
 
 ```mermaid

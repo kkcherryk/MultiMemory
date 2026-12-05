@@ -171,7 +171,8 @@ function toFlow(graph: Graph, hidden: Set<string>): { nodes: AnyNode[]; edges: E
 export function GraphView() {
   const [entity, setEntity] = useState("");
   const [status, setStatus] = useState("");
-  const [hidden, setHidden] = useState<Set<string>>(new Set());
+  // Each row already stands beside its thing, so these lines only add clutter. They can be shown.
+  const [hidden, setHidden] = useState<Set<string>>(new Set(["about"]));
   const [picked, setPicked] = useState<Picked | null>(null);
   const entities = useApi<Page<Entity>>("/entities?limit=100");
   const { data, error, mutate } = useApi<Graph>(`/graph${query({ entity_id: entity, status })}`);

@@ -165,7 +165,8 @@ async def test_retired(sessions: Sessions) -> None:
     world, asker = await migrated_server(sessions)
     await status(world, "Server A", "decommissioned", 30)
     answer = await asker.ask(WHICH)
-    assert answer.text.startswith("I know of nothing that holds now. Previously, ")
+    assert answer.text.startswith("I know of nothing that holds now. Server A uses python version")
+    assert "no longer true, it was" in answer.text
     assert values(answer) == [("3.12", "past"), ("decommissioned", "past")]
     before = await asker.ask(WHICH, day=29)
     assert values(before)[0] == ("3.12", "answer")
