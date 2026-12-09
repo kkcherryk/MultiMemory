@@ -13,6 +13,7 @@ from app.services.extraction.batch import BatchFormatError
 from app.services.llm.provider import LLMConfigError, LLMOutputError, LLMUnavailableError
 from app.services.resolution.human import ChangedError, ResolveError
 from app.services.store.errors import RecordNotFoundError
+from app.services.webhooks.addresses import WebhookError
 
 CODES = {404: "not_found", 405: "method_not_allowed", 415: "unsupported_media_type"}
 
@@ -32,6 +33,7 @@ def add_error_handlers(app: FastAPI) -> None:
         (RecordNotFoundError, 404, "not_found"),
         (ForbiddenError, 403, "forbidden"),
         (AccountError, 409, "account_problem"),
+        (WebhookError, 422, "bad_webhook"),
         (BatchFormatError, 400, "bad_file"),
         (ChangedError, 409, "changed"),
         (ResolveError, 422, "cannot_resolve"),

@@ -9,6 +9,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.models import Decision, Memory, MemoryEdge
 from app.schemas.store import MemoryEdgeType, NewDecision
 from app.services.store.errors import RecordNotFoundError
+from app.services.webhooks.events import queue_for_decision
 
 
 async def link_memories(
@@ -49,6 +50,8 @@ async def record_decision(session: AsyncSession, workspace_id: UUID, new: NewDec
     session.add(decision)
     await session.flush()
     await session.refresh(decision)
+    # Webhook events go into the same transaction: sent only if this decision is saved.
+    await queue_for_decision(session, decision)
     return decision
 
 

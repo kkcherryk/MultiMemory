@@ -8,7 +8,7 @@ and explain why.
 
 Built for the SpectoV National Hackathon (SNH'26), challenge SNH-AI-03.
 
-> Status: **Modules 0 to 10 built, and S1 (login, workspaces, roles, API keys).** The final evaluation runs and S2 are next. Demo guide: [docs/DEMO.md](docs/DEMO.md).
+> Status: **Modules 0 to 10 built, plus S1 (login, workspaces, roles, API keys) and S2 (Python SDK, webhooks, API guide).** The final evaluation runs and S3 are next. Demo guide: [docs/DEMO.md](docs/DEMO.md).
 
 ## Screenshots
 
@@ -89,6 +89,13 @@ path, your key and the port of `API_PORT` in `.env`:
 
 An agent can say what kind of source a text comes from (`source_type`: user_chat, document, system_log,
 api or web), because that decides how far it is trusted. Without it, `api` is used.
+
+## Use it from your code
+
+- **Python SDK** in [sdk/python](sdk/python): `Client().add(...)`, `.query(...)`, `.timeline(...)`.
+- **Webhooks** tell your app when a fact waits for a human, is flagged, or a conflict is settled.
+  Every event is signed.
+- **API guide** with a quickstart, errors, webhooks and an agent example: [docs/API.md](docs/API.md).
 
 ## Develop
 

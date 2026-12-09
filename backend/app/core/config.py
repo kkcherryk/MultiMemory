@@ -48,6 +48,11 @@ class Settings(BaseSettings):
     # Off on a private server, so only people added by an admin get in.
     signup_open: bool = True
 
+    # Webhooks may only call public https addresses (see services/webhooks/addresses.py). True only
+    # for development, to receive them on this laptop.
+    webhook_allow_private: bool = False
+    webhook_worker: bool = True  # sends webhook events in the background
+
     llm_provider: ProviderName = "groq"
     llm_model: str | None = None  # None uses the default in services/llm/factory.py
     # Off unless set, because it sends the text to a second company.

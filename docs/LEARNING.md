@@ -968,3 +968,79 @@ checks and real logout.
 **3. Why is SHA-256 fine for API keys but not for passwords?** Hashing is about how hard guessing is.
 A password has maybe 40 bits of real randomness, so a fast hash lets an attacker try billions per
 second. An API key has 256 random bits, and no speed of hashing makes guessing it possible.
+
+---
+
+## S2: Python SDK, webhooks and the API guide
+
+### What it does
+
+- **Python SDK** (`sdk/python`, package `multimemory`): a developer writes
+  `Client().add("Server A was migrated to Python 3.12")` and `.query("Which Python?")` instead of
+  building HTTP requests. `AsyncClient` does the same for asyncio code. API errors become exceptions
+  by kind, such as `PermissionDeniedError`.
+- **Webhooks**: an admin registers a URL. MultiMemory then POSTs an event to it when a fact goes to
+  the conflicts inbox (`conflict.created`), is flagged as wrong (`memory.flagged`), is settled by a
+  human (`conflict.resolved`), or something it depends on changes (`dependency.changed`).
+- **API guide** (`docs/API.md`): quickstart, keys and roles, endpoints by task, errors, webhooks, and
+  how to give an agent "remember" and "recall" tools (`sdk/python/examples/agent_tools.py`).
+
+### Decisions and why
+
+- **The outbox pattern.** An event is not sent while a decision is made. It is written to
+  `webhook_deliveries` in the *same database transaction* as the decision (`record_decision` calls
+  `queue_for_decision`). A background task sends it afterwards. So:
+  - if the decision is rolled back, its event disappears with it (tested);
+  - if the receiver is down, the decision is still saved and the event waits;
+  - a slow receiver never slows down teaching.
+- **At least once, with an event id.** The sender retries after 1, 5, 30, 120 and 720 minutes, then
+  gives up and says why. An event can arrive twice (for example if the receiver answered too late),
+  so every event has an id that the receiver uses to skip repeats. Promising "exactly once" over a
+  network is not possible; every webhook system (Stripe, GitHub) promises "at least once".
+- **Claiming before sending.** A round first moves `next_attempt_at` forward for the events it takes,
+  using `FOR UPDATE SKIP LOCKED`. Two workers can then never send the same event at the same moment.
+- **Signed like Stripe.** `MultiMemory-Signature: t=<time>,v1=<HMAC-SHA256 of "<time>.<body>">`.
+  The receiver recomputes it with the secret: a forged or changed event fails. The time is inside
+  the signature, so a recorded event replayed later is refused (5-minute window). The comparison uses
+  `hmac.compare_digest`, which takes the same time whether the first or the last character differs.
+- **SSRF protection.** A webhook makes *our* server call an address that a *customer* chose. Without
+  checks, someone could enter `http://169.254.169.254/` (the cloud's metadata service, which holds
+  secret keys) or an internal database. So only public `https` addresses are allowed. The check runs
+  when the webhook is saved *and* again before every send, because a name can be changed to point
+  somewhere private later. Redirects are not followed. `WEBHOOK_ALLOW_PRIVATE=true` is for local
+  development only.
+  One gap is left: the name is looked up once for the check and again by the HTTP client, so a
+  name that changes in between could still slip through ("DNS rebinding"). S4 closes it by sending
+  through an egress proxy that refuses private addresses itself.
+- **The webhook secret is stored readable**, unlike API keys. It must be, because every event is
+  signed with it. It only proves who sent an event; it opens nothing in MultiMemory.
+- **The SDK returns plain dicts**, exactly the API's JSON, documented in `docs/API.md`. Typed classes
+  for every answer would have to change with every API change. The SDK is small enough to read in
+  ten minutes.
+- **The sender runs inside the API process for now.** S4 moves it into a separate worker with a job
+  queue, so it can be scaled and restarted on its own.
+- **Not done:** the optional JS/TS SDK, and publishing the SDK on PyPI (S4, with the deploy).
+
+### How it is tested
+
+- `backend/tests/test_webhooks.py`: signing and tampering, unsafe URLs (private IPs, IPv6, cloud
+  metadata, `localhost`), which decisions become events, roles, another workspace cannot see a
+  webhook, a dispute sent once and signed correctly, retries and giving up, a name that turned
+  private, and an event that disappears with its rolled-back decision.
+- `sdk/python/tests/test_client.py`: the SDK against a fake server: what it sends, entity names,
+  looking up a conflict's version, errors by kind, the async client, and signature checking.
+
+### Interview questions
+
+**1. Why not send the webhook right when the decision is made?** If sending failed or was slow,
+the decision would fail or wait too. If the decision was rolled back after sending, the customer
+would hear about something that never happened. The outbox ties the event to the decision's
+transaction and sends it afterwards.
+
+**2. How does a receiver know an event really came from you?** Each webhook has a secret. We sign
+the time and body with HMAC-SHA256, and the receiver recomputes the signature. Without the secret
+nobody can make a valid signature, and the signed time stops replays.
+
+**3. What is SSRF and how did you prevent it?** Server-side request forgery: tricking a server into
+calling addresses that only it can reach. We allow only public https addresses, check the resolved
+IP addresses again before every send, and do not follow redirects.

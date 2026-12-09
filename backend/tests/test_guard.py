@@ -275,6 +275,11 @@ async def test_documentation_lists_every_endpoint(client: httpx.AsyncClient) -> 
         "GET /api-keys",
         "POST /api-keys",
         "DELETE /api-keys/{key_id}",
+        "GET /webhooks",
+        "POST /webhooks",
+        "DELETE /webhooks/{webhook_id}",
+        "POST /webhooks/{webhook_id}/test",
+        "GET /webhooks/{webhook_id}/deliveries",
     }
 
 
@@ -293,7 +298,7 @@ async def test_everything_else_needs_a_login(client: httpx.AsyncClient) -> None:
         if path in OPEN:
             continue
         url = path.replace("{", "").replace("}", "")
-        for name in ("memory_id", "entity_id", "source_id", "user_id", "key_id"):
+        for name in ("memory_id", "entity_id", "source_id", "user_id", "key_id", "webhook_id"):
             url = url.replace(name, some_id)
         for method in item:
             for headers in ({}, {"authorization": "Bearer not-a-token"}):

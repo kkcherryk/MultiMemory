@@ -3,6 +3,7 @@
 from app.models.account import ApiKey, Membership, RefreshToken, User, Workspace
 from app.models.memory import Decision, Impact, Memory, MemoryEdge, MemoryVersion, Source
 from app.models.registry import EMBEDDING_DIMENSIONS, Entity, Predicate
+from app.models.webhook import Webhook, WebhookDelivery
 
 __all__ = [
     "EMBEDDING_DIMENSIONS",
@@ -18,5 +19,7 @@ __all__ = [
     "RefreshToken",
     "Source",
     "User",
+    "Webhook",
+    "WebhookDelivery",
     "Workspace",
 ]

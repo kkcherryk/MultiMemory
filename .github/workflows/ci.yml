@@ -40,6 +40,13 @@ jobs:
       - run: ruff check . ../eval ../scripts
       - run: ruff format --check . ../eval ../scripts
       - run: mypy
+      - name: Python SDK (sdk/python)
+        working-directory: sdk/python
+        run: |
+          pip install -e .
+          ruff check . && ruff format --check .
+          mypy
+          pytest -q
       - name: Tests
         shell: bash  # with pipefail, so a failing pytest is not hidden by tee
         run: pytest -ra --tb=short 2>&1 | tee pytest.log
