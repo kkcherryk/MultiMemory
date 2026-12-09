@@ -11,6 +11,10 @@ x-backend: &backend
     POSTGRES_USER: ${POSTGRES_USER:?copy .env.example to .env first}
     POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?copy .env.example to .env first}
     POSTGRES_DB: ${POSTGRES_DB:?copy .env.example to .env first}
+    JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET in .env, see .env.example}
+    ACCESS_TOKEN_MINUTES: ${ACCESS_TOKEN_MINUTES:-15}
+    REFRESH_TOKEN_DAYS: ${REFRESH_TOKEN_DAYS:-30}
+    SIGNUP_OPEN: ${SIGNUP_OPEN:-true}
     LLM_PROVIDER: ${LLM_PROVIDER:-groq}
     LLM_MODEL: ${LLM_MODEL:-}
     LLM_FALLBACK_PROVIDER: ${LLM_FALLBACK_PROVIDER:-}

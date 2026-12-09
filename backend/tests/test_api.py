@@ -17,6 +17,7 @@ from app.api.deps import build_services, get_reader
 from app.core.config import Settings
 from app.main import app
 from app.models import Memory
+from app.services.auth.accounts import Caller
 from app.services.llm.provider import LLMUnavailableError
 from app.services.store.memories import set_status
 from tests.fakes import FakeEmbedder, FakeLLM, fact, reply
@@ -33,7 +34,9 @@ class Api:
         self.sessions = sessions
         self.client = client
         self.world = World(sessions)
-        app.dependency_overrides[deps.get_workspace] = lambda: self.world.workspace
+        app.dependency_overrides[deps.get_caller] = lambda: Caller(
+            self.world.workspace, "write", user_id=uuid4(), role="owner"
+        )
 
     def llm(self, *replies: str | Exception) -> None:
         engine = self.sessions.kw["bind"]
@@ -358,7 +361,7 @@ async def test_other_workspaces_are_invisible(api: Api) -> None:
     memory = (await api.world.memories())[0]
     [conflict] = (await api.get("/conflicts"))["items"]
     [source] = await api.get("/sources")
-    app.dependency_overrides[deps.get_workspace] = uuid4
+    app.dependency_overrides[deps.get_caller] = lambda: Caller(uuid4(), "write", role="owner")
     for path in ("/memories", "/entities", "/decisions", "/conflicts"):
         assert (await api.get(path))["total"] == 0, path
     for path in ("/sources", "/predicates", "/impacts"):

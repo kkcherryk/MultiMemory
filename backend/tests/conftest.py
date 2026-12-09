@@ -11,6 +11,7 @@ from sqlalchemy.pool import NullPool
 # Safe defaults so unit tests run without a .env file. CI overrides them.
 os.environ.setdefault("POSTGRES_USER", "multimemory")
 os.environ.setdefault("POSTGRES_PASSWORD", "test-only")
+os.environ.setdefault("JWT_SECRET", "test-only-secret-that-is-long-enough-123")
 # Forced, not defaulted: database tests wipe tables, so they may only touch a *_test database.
 os.environ["POSTGRES_DB"] = "multimemory_test"
 

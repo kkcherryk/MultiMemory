@@ -74,6 +74,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: cp .env.example .env
+      - run: sed -i "s|^JWT_SECRET=.*|JWT_SECRET=$(openssl rand -hex 32)|" .env
       - run: docker compose up --build --detach
       - name: Backend is healthy
         run: |
@@ -85,13 +86,17 @@ jobs:
           grep reachable page.html > /dev/null
           ! grep -E 'unreachable|>down<|>missing<|>unknown<' page.html
           grep '>installed<' page.html > /dev/null
-      - name: Every page loads, and the dashboard reaches the real API
+      - name: Every page loads, and the dashboard reaches the real API after signing up
         run: |
-          for page in chat graph timeline decisions conflicts sources; do
+          for page in login chat graph timeline decisions conflicts sources settings; do
             curl --fail --silent --show-error --output /dev/null "http://localhost:3000/$page"
           done
-          for path in memories entities predicates decisions impacts graph conflicts sources; do
-            echo "$path: $(curl --fail --silent --show-error "http://localhost:3000/api/$path")"
+          # Without a login, data is refused.
+          test "$(curl --silent --output /dev/null --write-out '%{http_code}' http://localhost:3000/api/memories)" = 401
+          curl --fail --silent --show-error --cookie-jar jar.txt -H 'content-type: application/json'             -d '{"email":"ci@example.com","password":"a long ci password","name":"CI"}'             http://localhost:3000/api/session/signup
+          grep -q '^#HttpOnly_localhost.*mm_access' jar.txt  # scripts in the page cannot read it
+          for path in memories entities predicates decisions impacts graph conflicts sources auth/me members api-keys; do
+            echo "$path: $(curl --fail --silent --show-error --cookie jar.txt "http://localhost:3000/api/$path")"
           done
       - name: Other websites are refused
         run: |

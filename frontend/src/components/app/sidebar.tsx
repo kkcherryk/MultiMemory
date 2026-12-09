@@ -1,11 +1,22 @@
 "use client";
 
-import { Activity, GitFork, Inbox, MessageSquare, Network, ScrollText, ShieldCheck } from "lucide-react";
+import {
+  Activity,
+  GitFork,
+  Inbox,
+  LogOut,
+  MessageSquare,
+  Network,
+  ScrollText,
+  Settings,
+  ShieldCheck,
+} from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
-import { useApi } from "@/lib/api";
-import type { Conflict, Page } from "@/lib/types";
+import { currentWorkspace } from "@/components/app/settings";
+import { chooseWorkspace, session, useApi } from "@/lib/api";
+import type { Conflict, Me, Page } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
 const LINKS = [
@@ -15,12 +26,19 @@ const LINKS = [
   { href: "/decisions", name: "Decisions", icon: ScrollText },
   { href: "/conflicts", name: "Conflicts", icon: Inbox },
   { href: "/sources", name: "Sources", icon: ShieldCheck },
+  { href: "/settings", name: "Settings", icon: Settings },
 ];
+
+// Pages that work without a login.
+const OPEN = new Set(["/", "/login"]);
 
 export function Sidebar() {
   const path = usePathname();
-  const { data } = useApi<Page<Conflict>>("/conflicts?limit=1");
+  const open = OPEN.has(path);
+  const { data } = useApi<Page<Conflict>>(open ? null : "/conflicts?limit=1");
+  const { data: me } = useApi<Me>(open ? null : "/auth/me");
   const waiting = data?.total ?? 0;
+  if (path === "/login") return null;
   return (
     <aside className="sticky top-0 z-20 flex shrink-0 items-center gap-4 border-b bg-sidebar px-3 md:h-dvh md:w-56 md:flex-col md:items-stretch md:gap-0 md:border-r md:border-b-0 md:p-4">
       <Link href="/" className="flex shrink-0 items-center gap-2 py-3 font-semibold md:mb-4">
@@ -54,6 +72,49 @@ export function Sidebar() {
           );
         })}
       </nav>
+      {me && <Account me={me} />}
     </aside>
+  );
+}
+
+function Account({ me }: { me: Me }) {
+  const here = currentWorkspace(me);
+  return (
+    <div className="ml-auto flex shrink-0 items-center gap-2 md:mt-auto md:ml-0 md:flex-col md:items-stretch md:border-t md:pt-4">
+      {me.workspaces.length > 1 ? (
+        <select
+          aria-label="Workspace"
+          value={here?.id}
+          onChange={(e) => {
+            chooseWorkspace(e.target.value);
+            window.location.reload(); // every page shows the other workspace from the start
+          }}
+          className="h-9 max-w-40 min-w-0 rounded-lg border border-input bg-background px-2 text-sm md:max-w-none"
+        >
+          {me.workspaces.map((w) => (
+            <option key={w.id} value={w.id}>
+              {w.name}
+            </option>
+          ))}
+        </select>
+      ) : (
+        <p className="truncate px-1 text-sm max-md:sr-only">{here?.name}</p>
+      )}
+      <p className="truncate px-1 text-xs text-muted-foreground max-md:sr-only">{me.user.email}</p>
+      <button
+        type="button"
+        onClick={() =>
+          void session("logout").finally(() => {
+            chooseWorkspace(null);
+            // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- a full load on purpose: it forgets the old login's data
+            window.location.href = "/login"; // a full load forgets everything of the login
+          })
+        }
+        className="flex h-10 shrink-0 items-center gap-2.5 rounded-lg px-3 text-sm text-muted-foreground outline-none hover:bg-sidebar-accent/50 hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50"
+      >
+        <LogOut aria-hidden className="size-4" />
+        <span className="max-sm:sr-only">Log out</span>
+      </button>
+    </div>
   );
 }

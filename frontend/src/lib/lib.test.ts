@@ -5,6 +5,7 @@ import { makeAxis, makeBars, position, tickLabels } from "./bars.ts";
 import { day, setting, span, splitMarks, toMoment } from "./format.ts";
 import { ENTITY_SIZE, layout, MEMORY_SIZE } from "./graph-layout.ts";
 import { findProblem, hostOf, targetUrl } from "./proxy.ts";
+import { clearedCookies, isTokens, safeNext, tokenCookies } from "./session.ts";
 import type { Graph, Memory, Period } from "./types.ts";
 
 // --- The proxy ---
@@ -208,4 +209,41 @@ test("tick labels show times when the axis is short, and never twice the same", 
   assert.deepEqual(tickLabels(short, (m, t) => (t ? `t${m}` : "day")), ["t0", "t1", "t2", "t3", "t4"]);
   const long = { from: 0, to: 100 * 86_400_000, ticks: [0, 1, 2, 3, 4] };
   assert.deepEqual(tickLabels(long, () => "same"), ["same", "", "", "", ""]);
+});
+
+// --- The login (S1) ---
+
+test("account paths pass, but tokens never go through the proxy", () => {
+  assert.equal(problem("GET", "auth/me"), null);
+  assert.equal(problem("POST", "api-keys"), null);
+  assert.equal(problem("DELETE", "api-keys/1", { "content-type": "" }), null);
+  assert.equal(problem("PATCH", "members/1"), null);
+  // Logging in goes through /api/session, which keeps the tokens in cookies.
+  for (const path of ["auth/login", "auth/signup", "auth/refresh"]) {
+    assert.equal(problem("POST", path), "not_found", path);
+  }
+  assert.equal(problem("DELETE", "memories/1", { "content-type": "" }), "not_found");
+});
+
+test("login cookies cannot be read by scripts or sent by other websites", () => {
+  const tokens = { access_token: "a", refresh_token: "r", expires_in: 900 };
+  const [access, refresh] = tokenCookies(tokens, true);
+  for (const cookie of [access, refresh]) {
+    assert.equal(cookie.httpOnly, true);
+    assert.equal(cookie.sameSite, "strict");
+    assert.equal(cookie.secure, true);
+  }
+  assert.equal(access.maxAge, 870); // gone before the token runs out
+  assert.equal(refresh.path, "/api"); // only where it is needed
+  assert.equal(refresh.maxAge, 30 * 24 * 3600);
+  assert.ok(clearedCookies(false).every((c) => c.maxAge === 0 && c.value === ""));
+  assert.ok(isTokens(tokens));
+  assert.ok(!isTokens({ access_token: "a" }));
+});
+
+test("after login, only pages of this site", () => {
+  assert.equal(safeNext("/graph?x=1"), "/graph?x=1");
+  for (const bad of [null, "", "https://evil.example", "//evil.example", "/\\evil.example"]) {
+    assert.equal(safeNext(bad), "/chat", String(bad));
+  }
 });

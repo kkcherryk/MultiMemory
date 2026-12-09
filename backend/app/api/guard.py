@@ -1,4 +1,4 @@
-"""Runs before every request. Until login exists (S1), it keeps other websites out.
+"""Runs before every request. Besides the login (S1), it keeps other websites out.
 
 A page on the internet can make your browser send requests to localhost. It cannot send JSON
 without asking first (CORS), and its Origin or Host gives it away.

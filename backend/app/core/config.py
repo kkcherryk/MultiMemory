@@ -40,6 +40,14 @@ class Settings(BaseSettings):
     postgres_host: str = "127.0.0.1"
     postgres_port: int = Field(default=5432, ge=1, le=65535)
 
+    # Signs the short-lived login tokens. Anyone who knows it can log in as anyone, so it must be
+    # long and random: python -c "import secrets; print(secrets.token_urlsafe(48))"
+    jwt_secret: SecretStr = Field(min_length=32)
+    access_token_minutes: int = Field(default=15, ge=1, le=60)
+    refresh_token_days: int = Field(default=30, ge=1, le=365)
+    # Off on a private server, so only people added by an admin get in.
+    signup_open: bool = True
+
     llm_provider: ProviderName = "groq"
     llm_model: str | None = None  # None uses the default in services/llm/factory.py
     # Off unless set, because it sends the text to a second company.

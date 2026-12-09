@@ -880,3 +880,91 @@ things. The text's own date decides, not its arrival.
 
 **3. What is the weakest part of the demo?** Question understanding by the LLM. One wording of "what is
 affected" was misread. The guide uses wordings that were tested.
+
+---
+
+## S1: Login, workspaces and API keys
+
+### What it does
+
+MultiMemory now has accounts. Each person signs up with an email and password and gets a private
+**workspace**: one customer's own memory. Memories, sources and decisions already carried a
+`workspace_id` since Module 2; S1 decides who may use which workspace.
+
+- **Tables** (migration 0009): `users`, `workspaces`, `memberships` (who is in which workspace, as
+  owner, admin or member), `refresh_tokens` and `api_keys`.
+- **Endpoints**: `/auth/signup`, `/auth/login`, `/auth/refresh`, `/auth/logout`, `/auth/me`,
+  `/workspaces`, `/members` and `/api-keys`.
+- **Every memory endpoint needs a login.** A dependency (`get_caller` in `api/deps.py`) runs before
+  each route. It finds out who is calling and which workspace they are in.
+- **The dashboard**: a login page, a Settings page (members and API keys) and a workspace switcher.
+- **The MCP server and the demo script** use an API key (`MULTIMEMORY_API_KEY`).
+
+How a request flows:
+
+```
+browser --cookie--> Next.js server --Bearer token--> FastAPI: get_caller
+                                                      |- API key? hash it, find it, its workspace
+                                                      |- JWT? check signature and expiry
+                                                      '- membership in the database -> workspace
+```
+
+### Decisions and why
+
+- **The workspace comes only from the login, checked against the database on every request.** It
+  is never read from the path, the query or the body. A person may ask for another of *their*
+  workspaces with the `X-Workspace-Id` header, and the API refuses it unless they are a member.
+  Because membership is checked each time, removing someone works at once, not when their token
+  runs out.
+- **Two tokens.** The access token is a JWT (a signed note saying "this is user X, until 10:15").
+  The API checks it without the database, and it lives only 15 minutes, so a stolen one soon stops
+  working. The refresh token lives 30 days, is only sent to `/auth/refresh`, and is stored only as a
+  hash.
+- **Refresh tokens are replaced at every use (rotation).** If an old one comes back later, someone
+  copied it. Then the whole login ends, for the thief and for the real user, who just logs in
+  again. A dashboard page asks several things at once, so uses within 10 seconds count as one
+  browser, not as theft.
+- **Argon2 for passwords, SHA-256 for tokens and keys.** People pick guessable passwords, so their
+  hash must be slow and memory-hungry (Argon2 uses 64 MB per guess). Tokens and keys are 256 random
+  bits that nobody can guess, so a fast hash is safe, and we can find the row by its hash.
+- **The same answer for a wrong email and a wrong password.** Even the time is the same: an unknown
+  email is still checked against a dummy hash. Otherwise anyone could find out who has an account.
+- **The tokens never reach the browser's JavaScript.** The Next.js server keeps them in `httpOnly`,
+  `SameSite=Strict` cookies and adds the access token when it passes a request on. An injected script
+  cannot read them, and another website cannot make the browser send them. This is called
+  "backend for frontend". The FastAPI API itself uses no cookies, so it needs no CSRF protection.
+- **Roles.** Members read and teach. Admins also manage members, API keys and source trust. Only
+  owners make or remove owners, and the last owner can neither leave nor step down.
+- **API keys for programs.** They are shown once, stored as a hash, can be revoked, and can only read
+  or also write. They start with `mmk_`, so a leaked key is easy to recognise. They were planned for
+  S2, but the MCP server and the demo script would have stopped working without them.
+- **The first account owns the existing data.** The memories stored before accounts existed were in
+  workspace `...0001`. The first sign-up gets that workspace, so nothing is lost.
+- **Not yet:** limits on login attempts (S3 adds rate limiting with Redis), email invitations and
+  password reset (they need a mail service, S4), and Google login.
+
+### How it is tested
+
+- `test_secrets.py`: hashing, and JWTs that are expired, forged, of the wrong type, or use the "none"
+  algorithm (a classic attack).
+- `test_accounts.py`: sign-up, login, rotation and theft detection, logout, roles, API keys, and
+  **tenant isolation**: a second user, logged in, tries every read and every change on the first
+  user's data, with and without asking for that workspace, and gets nothing, while nothing of the
+  first user's changes.
+- `test_guard.py`: every endpoint except health and the login ones answers 401 without a token,
+  before any database work.
+
+### Interview questions
+
+**1. How do you make sure one customer never sees another's data?** Every query already filters by
+`workspace_id`, and most foreign keys include it, so the database refuses links between workspaces.
+S1 makes the workspace come only from the verified login plus a membership check on every request.
+A test then tries every endpoint as an outsider.
+
+**2. Why not keep the login in one long-lived JWT?** A JWT cannot be taken back before it runs out.
+A short access token plus a refresh token that is stored, rotated and can be revoked gives fast
+checks and real logout.
+
+**3. Why is SHA-256 fine for API keys but not for passwords?** Hashing is about how hard guessing is.
+A password has maybe 40 bits of real randomness, so a fast hash lets an attacker try billions per
+second. An API key has 256 random bits, and no speed of hashing makes guessing it possible.

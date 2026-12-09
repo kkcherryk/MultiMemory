@@ -5,6 +5,9 @@ it over stdin and stdout. Every tool calls the REST API, so the agent gets the s
 workspace and audit log as the dashboard. Run it with:
 
     python -m app.mcp_server            (the API must be running; see MULTIMEMORY_API_URL)
+
+It needs an API key of the workspace (Settings in the dashboard, or POST /api-keys) in
+MULTIMEMORY_API_KEY. A read-only key is enough for ask, what_is_true, history and conflicts.
 """
 
 import os
@@ -186,7 +189,11 @@ def fact_line(fact: dict[str, Any], *, subject: bool = True) -> str:
 
 def main() -> None:
     api = os.environ.get("MULTIMEMORY_API_URL", DEFAULT_API).rstrip("/")
-    server = build_server(lambda: httpx.AsyncClient(base_url=api, timeout=TIMEOUT))
+    key = os.environ.get("MULTIMEMORY_API_KEY", "")
+    if not key:
+        raise SystemExit("Set MULTIMEMORY_API_KEY to an API key of your workspace.")
+    headers = {"authorization": f"Bearer {key}"}
+    server = build_server(lambda: httpx.AsyncClient(base_url=api, timeout=TIMEOUT, headers=headers))
     server.run("stdio")
 
 

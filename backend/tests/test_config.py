@@ -3,21 +3,30 @@ from pydantic import ValidationError
 
 from app.core.config import Settings
 
-REQUIRED = {"postgres_user": "u", "postgres_password": "p@ss/word", "postgres_db": "d"}
+REQUIRED = {
+    "postgres_user": "u",
+    "postgres_password": "p@ss/word",
+    "postgres_db": "d",
+    "jwt_secret": "x" * 32,
+}
 
 
 def build(**overrides: object) -> Settings:
     return Settings.model_validate({**REQUIRED, **overrides})
 
 
-@pytest.mark.parametrize("name", ["POSTGRES_USER", "POSTGRES_PASSWORD", "POSTGRES_DB"])
+@pytest.mark.parametrize(
+    "name", ["POSTGRES_USER", "POSTGRES_PASSWORD", "POSTGRES_DB", "JWT_SECRET"]
+)
 def test_missing_required_setting_fails(name: str, monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.delenv(name)
     with pytest.raises(ValidationError):
         Settings(_env_file=None)
 
 
-@pytest.mark.parametrize("bad", [{"environment": "prod"}, {"postgres_port": 0}])
+@pytest.mark.parametrize(
+    "bad", [{"environment": "prod"}, {"postgres_port": 0}, {"jwt_secret": "short"}]
+)
 def test_invalid_value_fails(bad: dict[str, object]) -> None:
     with pytest.raises(ValidationError):
         build(**bad)

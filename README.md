@@ -8,7 +8,7 @@ and explain why.
 
 Built for the SpectoV National Hackathon (SNH'26), challenge SNH-AI-03.
 
-> Status: **Modules 0 to 10 built.** The final evaluation runs are next. Demo guide: [docs/DEMO.md](docs/DEMO.md).
+> Status: **Modules 0 to 10 built, and S1 (login, workspaces, roles, API keys).** The final evaluation runs and S2 are next. Demo guide: [docs/DEMO.md](docs/DEMO.md).
 
 ## Screenshots
 
@@ -60,15 +60,19 @@ its data volume is first created, so choose it before the first start.
 MultiMemory can be the memory of any AI app that speaks the Model Context Protocol, such as a desktop AI
 assistant, Cursor or your own agent. The API must be running (`docker compose up`).
 
-Install the backend once (see Develop below). That creates the command `multimemory-mcp`. Then add
-this to your app's MCP settings, with your own path and the port of `API_PORT` in `.env`:
+Install the backend once (see Develop below). That creates the command `multimemory-mcp`. Make an
+API key in the dashboard (Settings, API keys). Then add this to your app's MCP settings, with your own
+path, your key and the port of `API_PORT` in `.env`:
 
 ```json
 {
   "mcpServers": {
     "multimemory": {
       "command": "D:\\Memorymash\\backend\\.venv\\Scripts\\multimemory-mcp.exe",
-      "env": { "MULTIMEMORY_API_URL": "http://127.0.0.1:8000" }
+      "env": {
+        "MULTIMEMORY_API_URL": "http://127.0.0.1:8000",
+        "MULTIMEMORY_API_KEY": "mmk_..."
+      }
     }
   }
 }

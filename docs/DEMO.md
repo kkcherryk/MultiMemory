@@ -6,14 +6,17 @@ things a little differently, but the facts and the decisions come from code.
 ## Before you start (5 minutes, once)
 
 1. Start everything: `docker compose up`
-2. Load the three stories (about 15 LLM calls):
+2. Open http://localhost:3000, create an account, then make an API key that can read and teach
+   (Settings, API keys). The first account owns the memories that existed before accounts did.
+3. Load the three stories (about 15 LLM calls), with your key:
 
-   ```
+   ```powershell
+   $env:MULTIMEMORY_API_KEY = "mmk_..."
    backend/.venv/Scripts/python scripts/seed_demo.py
    ```
 
    It prints what was decided for every text. Keep that terminal visible.
-3. Open http://localhost:3000.
+4. Reload the dashboard.
 
 > The demo is clearest in an empty memory. If you taught it other things before, those show up too.
 > To start empty, delete the database volume yourself: `docker compose down -v` deletes **all** data.

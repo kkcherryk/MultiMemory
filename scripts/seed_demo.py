@@ -5,6 +5,7 @@
     backend/.venv/Scripts/python scripts/seed_demo.py --story late-log
     backend/.venv/Scripts/python scripts/seed_demo.py --check    (only checks the stories)
 
+It needs an API key with write access in MULTIMEMORY_API_KEY (Settings in the dashboard).
 It goes through the API like any user, so the demo shows what users really get. Every text costs one
 or two LLM calls. The stories are in scripts/demo_stories.json; docs/DEMO.md says what to show.
 """
@@ -84,8 +85,15 @@ def main() -> int:
         print(f"{len(stories)} stories, {sum(len(s['events']) for s in stories)} texts: all valid.")
         return 0
     api = os.environ.get("MULTIMEMORY_API_URL", DEFAULT_API).rstrip("/")
+    key = os.environ.get("MULTIMEMORY_API_KEY", "")
+    if not key:
+        print(
+            "Set MULTIMEMORY_API_KEY to an API key with write access (Settings in the dashboard)."
+        )
+        return 2
+    headers = {"authorization": f"Bearer {key}"}
     try:
-        with httpx.Client(base_url=api, timeout=TIMEOUT) as client:
+        with httpx.Client(base_url=api, timeout=TIMEOUT, headers=headers) as client:
             lines, failed = seed(client, stories)
     except httpx.HTTPError as error:
         print(f"MultiMemory cannot be reached at {api} ({type(error).__name__}).")

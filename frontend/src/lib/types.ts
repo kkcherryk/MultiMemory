@@ -150,3 +150,28 @@ export type QueryAnswer = {
 };
 
 export type Health = { database: string; pgvector: string };
+
+// --- Accounts (S1) ---
+
+export type Role = "owner" | "admin" | "member";
+
+export type WorkspaceInfo = { id: string; name: string; role: Role };
+
+export type Me = {
+  user: { id: string; email: string; name: string };
+  workspaces: WorkspaceInfo[];
+};
+
+export type Member = { user_id: string; email: string; name: string; role: Role };
+
+export type ApiKey = {
+  id: string;
+  name: string;
+  prefix: string;
+  scope: "read" | "write";
+  created_at: string;
+  last_used_at: string | null;
+  revoked_at: string | null;
+};
+
+export type NewApiKey = ApiKey & { key: string };

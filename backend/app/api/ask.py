@@ -4,7 +4,7 @@ from typing import Annotated
 
 from fastapi import APIRouter, Depends, Request
 
-from app.api.deps import Workspace, get_memory_service, get_query_service
+from app.api.deps import Workspace, WriteWorkspace, get_memory_service, get_query_service
 from app.schemas.api import IngestResponse
 from app.schemas.ingestion import BatchResult, IngestRequest
 from app.schemas.retrieval import QueryAnswer, QueryRequest
@@ -39,7 +39,7 @@ BATCH_BODY = {
 @router.post("/ingest", status_code=201)
 async def ingest(
     body: IngestRequest,
-    workspace: Workspace,
+    workspace: WriteWorkspace,
     service: Annotated[MemoryService, Depends(get_memory_service)],
 ) -> IngestResponse:
     """Reads the facts in a text and decides what each one does to what is already known."""
@@ -49,7 +49,7 @@ async def ingest(
 @router.post("/ingest/batch", openapi_extra=BATCH_BODY)
 async def batch(
     request: Request,
-    workspace: Workspace,
+    workspace: WriteWorkspace,
     service: Annotated[MemoryService, Depends(get_memory_service)],
 ) -> BatchResult:
     """Up to 50 events as JSON or CSV, in order. A bad row is reported and the others still run."""

@@ -14,9 +14,13 @@ const METHODS: Record<string, Set<string>> = {
     "conflicts",
     "sources",
     "health",
+    "auth",
+    "members",
+    "api-keys",
   ]),
-  POST: new Set(["ingest", "query", "conflicts", "memories"]),
-  PATCH: new Set(["sources"]),
+  POST: new Set(["ingest", "query", "conflicts", "memories", "workspaces", "members", "api-keys"]),
+  PATCH: new Set(["sources", "members"]),
+  DELETE: new Set(["members", "api-keys"]),
 };
 
 export type Problem = { status: number; code: string; message: string };
@@ -29,7 +33,7 @@ export function hostOf(address: string): string | null {
   }
 }
 
-/** Until there is a login, no other website may use the dashboard's access to the API. */
+/** No other website may use the dashboard's login: the cookies would go along. */
 export function findProblem(method: string, path: string[], headers: Headers): Problem | null {
   if (!HOSTS.has(hostOf(`http://${headers.get("host") ?? ""}`) ?? "")) {
     return { status: 400, code: "unknown_host", message: "This host name is not allowed." };
@@ -46,7 +50,7 @@ export function findProblem(method: string, path: string[], headers: Headers): P
     return { status: 404, code: "not_found", message: "Not Found" };
   }
   const kind = (headers.get("content-type") ?? "").split(";")[0].trim().toLowerCase();
-  if (method !== "GET" && kind !== "application/json" && kind !== "text/csv") {
+  if ((method === "POST" || method === "PATCH") && kind !== "application/json" && kind !== "text/csv") {
     return {
       status: 415,
       code: "unsupported_media_type",

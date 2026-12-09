@@ -8,6 +8,7 @@ from sqlalchemy.exc import InterfaceError, OperationalError
 from starlette.exceptions import HTTPException
 
 from app.schemas.api import ErrorBody, ErrorResponse
+from app.services.auth.accounts import AccountError, AuthError, ForbiddenError
 from app.services.extraction.batch import BatchFormatError
 from app.services.llm.provider import LLMConfigError, LLMOutputError, LLMUnavailableError
 from app.services.resolution.human import ChangedError, ResolveError
@@ -29,6 +30,8 @@ def add_error_handlers(app: FastAPI) -> None:
     # Errors whose message is written by us and safe to show.
     shown: list[tuple[type[Exception], int, str]] = [
         (RecordNotFoundError, 404, "not_found"),
+        (ForbiddenError, 403, "forbidden"),
+        (AccountError, 409, "account_problem"),
         (BatchFormatError, 400, "bad_file"),
         (ChangedError, 409, "changed"),
         (ResolveError, 422, "cannot_resolve"),
@@ -38,6 +41,7 @@ def add_error_handlers(app: FastAPI) -> None:
     ]
     for kind, status, code in shown:
         app.add_exception_handler(kind, _shown(status, code))
+    app.add_exception_handler(AuthError, _unauthorized)
     for lost in (OperationalError, InterfaceError, OSError):
         app.add_exception_handler(lost, _database)
     app.add_exception_handler(RequestValidationError, _invalid)
@@ -49,6 +53,12 @@ def _shown(status: int, code: str):  # type: ignore[no-untyped-def]  # noqa: ANN
         return error_json(status, code, str(error), request.state.request_id)
 
     return handle
+
+
+def _unauthorized(request: Request, error: Exception) -> JSONResponse:
+    response = error_json(401, "unauthorized", str(error), request.state.request_id)
+    response.headers["www-authenticate"] = "Bearer"
+    return response
 
 
 def _database(request: Request, error: Exception) -> JSONResponse:

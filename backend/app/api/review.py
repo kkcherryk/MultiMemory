@@ -5,7 +5,7 @@ from uuid import UUID
 
 from fastapi import APIRouter
 
-from app.api.deps import Reader, Shared, Workspace
+from app.api.deps import AdminWorkspace, Reader, Shared, Workspace, WriteWorkspace
 from app.api.read import Limit, Offset
 from app.core.config import get_settings
 from app.schemas.api import (
@@ -56,7 +56,7 @@ async def conflicts(
 
 @router.post("/conflicts/{memory_id}/resolve")
 async def resolve_conflict(
-    memory_id: UUID, body: ResolveRequest, services: Shared, workspace: Workspace
+    memory_id: UUID, body: ResolveRequest, services: Shared, workspace: WriteWorkspace
 ) -> DecisionOut:
     """Answers: replace (it changed), correct (the old one was never true), older (the new text
     describes an earlier state), reject, keep_both, same. 409 if the facts changed meanwhile."""
@@ -77,7 +77,7 @@ async def resolve_conflict(
 
 @router.post("/memories/{memory_id}/flag")
 async def flag_memory(
-    memory_id: UUID, body: FlagRequest, services: Shared, workspace: Workspace
+    memory_id: UUID, body: FlagRequest, services: Shared, workspace: WriteWorkspace
 ) -> DecisionOut:
     """ "This is wrong": the fact goes to the conflicts inbox, where it can be rejected or
     restored. Nothing is deleted."""
@@ -94,7 +94,7 @@ async def sources(session: Reader, workspace: Workspace) -> list[SourceOut]:
 
 @router.patch("/sources/{source_id}")
 async def change_trust(
-    source_id: UUID, body: TrustRequest, services: Shared, workspace: Workspace
+    source_id: UUID, body: TrustRequest, services: Shared, workspace: AdminWorkspace
 ) -> SourceOut:
     """Counts for new facts, ranking and alerts. Decisions of the past are not taken again."""
     async with services.sessions.begin() as session:

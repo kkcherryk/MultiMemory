@@ -13,11 +13,13 @@ from sqlalchemy.exc import OperationalError
 from app.api import deps
 from app.api.guard import MAX_BODY
 from app.main import app
+from app.services.auth.accounts import Caller
 from app.services.llm.provider import LLMConfigError, LLMOutputError, LLMUnavailableError
 from app.services.store.errors import RecordNotFoundError
 
 pytestmark = pytest.mark.anyio
 JSON = {"content-type": "application/json"}
+CALLER = Caller(uuid4(), "write", user_id=uuid4(), role="owner")
 
 
 class Service:
@@ -37,6 +39,7 @@ class Service:
 @pytest.fixture
 async def client() -> AsyncIterator[httpx.AsyncClient]:
     transport = httpx.ASGITransport(app=app, raise_app_exceptions=False)
+    app.dependency_overrides[deps.get_caller] = lambda: CALLER
     async with httpx.AsyncClient(transport=transport, base_url="http://localhost") as found:
         yield found
     app.dependency_overrides.clear()
@@ -133,7 +136,7 @@ async def test_the_caller_cannot_choose_the_workspace(client: httpx.AsyncClient)
     url = f"/ingest?workspace_id={other}&workspace={other}"
     response = await client.post(url, json={"text": "hello"}, headers={"x-workspace-id": other})
     assert response.status_code == 201
-    assert service.workspaces == [deps.get_workspace()]
+    assert service.workspaces == [CALLER.workspace_id]
     in_body = {"text": "hello", "workspace_id": other}
     assert (await client.post("/ingest", json=in_body)).status_code == 422
 
@@ -259,4 +262,44 @@ async def test_documentation_lists_every_endpoint(client: httpx.AsyncClient) -> 
         "POST /memories/{memory_id}/flag",
         "GET /sources",
         "PATCH /sources/{source_id}",
+        "POST /auth/signup",
+        "POST /auth/login",
+        "POST /auth/refresh",
+        "POST /auth/logout",
+        "GET /auth/me",
+        "POST /workspaces",
+        "GET /members",
+        "POST /members",
+        "PATCH /members/{user_id}",
+        "DELETE /members/{user_id}",
+        "GET /api-keys",
+        "POST /api-keys",
+        "DELETE /api-keys/{key_id}",
     }
+
+
+OPEN = {"/health", "/auth/signup", "/auth/login", "/auth/refresh", "/auth/logout"}
+
+
+async def test_everything_else_needs_a_login(client: httpx.AsyncClient) -> None:
+    """Without a token, every endpoint but the open ones answers 401, before touching data."""
+    del app.dependency_overrides[deps.get_caller]
+    nothing = deps.Services(None, None, None)  # type: ignore[arg-type]  # must not be used
+    app.dependency_overrides[deps.get_services] = lambda: nothing
+    paths = (await client.get("/openapi.json")).json()["paths"]
+    some_id = str(uuid4())
+    checked = 0
+    for path, item in paths.items():
+        if path in OPEN:
+            continue
+        url = path.replace("{", "").replace("}", "")
+        for name in ("memory_id", "entity_id", "source_id", "user_id", "key_id"):
+            url = url.replace(name, some_id)
+        for method in item:
+            for headers in ({}, {"authorization": "Bearer not-a-token"}):
+                response = await client.request(method, url, json={}, headers=headers)
+                assert response.status_code == 401, (method, path, headers)
+                assert code(response) == "unauthorized"
+                assert response.headers["www-authenticate"] == "Bearer"
+                checked += 1
+    assert checked > 40

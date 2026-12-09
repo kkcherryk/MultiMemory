@@ -1,11 +1,13 @@
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
+from typing import Any
 
 import httpx
-from fastapi import FastAPI
+from fastapi import Depends, FastAPI
 
 from app.api.ask import router as ask_router
-from app.api.deps import build_services
+from app.api.auth import router as auth_router
+from app.api.deps import build_services, get_caller
 from app.api.errors import add_error_handlers
 from app.api.guard import Guard
 from app.api.health import router as health_router
@@ -33,5 +35,8 @@ app = FastAPI(title="MultiMemory API", version="0.1.0", lifespan=lifespan)
 add_error_handlers(app)
 app.add_middleware(Guard, hosts=set(get_settings().allowed_hosts))
 app.include_router(health_router)
+ERRORS: dict[int | str, dict[str, Any]] = {"4XX": {"model": ErrorResponse}}
+app.include_router(auth_router, responses=ERRORS)
+# Everything about memories needs a login. Checked first, before any database work for the route.
 for router in (ask_router, read_router, review_router):
-    app.include_router(router, responses={"4XX": {"model": ErrorResponse}})
+    app.include_router(router, responses=ERRORS, dependencies=[Depends(get_caller)])

@@ -6,11 +6,19 @@ from typing import Annotated
 from uuid import UUID
 
 import httpx
-from fastapi import Depends, Request
+from fastapi import Depends, Header, Request
+from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, async_sessionmaker
 
-from app.core.config import Settings
-from app.schemas.ingestion import DEFAULT_WORKSPACE_ID
+from app.core.config import Settings, get_settings
+from app.services.auth.accounts import (
+    AuthError,
+    Caller,
+    ForbiddenError,
+    caller_for_key,
+    caller_for_user,
+)
+from app.services.auth.secrets import KEY_PREFIX, read_access_token, utc_now
 from app.services.extraction.embeddings import Embedder, FastEmbedder
 from app.services.extraction.ingestion import IngestionService
 from app.services.llm.factory import create_provider
@@ -60,9 +68,55 @@ def get_services(request: Request) -> Services:
     return services
 
 
-def get_workspace() -> UUID:
-    """Never from the request, or anyone could read anyone's data. S1 takes it from the login."""
-    return DEFAULT_WORKSPACE_ID
+# auto_error=False: a missing token gets our own 401 in the usual error format.
+bearer = HTTPBearer(auto_error=False, description="An access token from /auth/login, or an API key")
+
+
+async def get_caller(
+    services: Annotated[Services, Depends(get_services)],
+    credentials: Annotated[HTTPAuthorizationCredentials | None, Depends(bearer)],
+    x_workspace_id: Annotated[UUID | None, Header()] = None,
+) -> Caller:
+    """Who is calling, and in which workspace. Checked against the database on every request.
+
+    People may pick a workspace with the X-Workspace-Id header; it is refused unless they are a
+    member. An API key belongs to one workspace and cannot pick another.
+    """
+    if credentials is None:
+        raise AuthError("Log in, or send an API key, as: Authorization: Bearer <token>")
+    token = credentials.credentials
+    if token.startswith(KEY_PREFIX):
+        async with services.sessions() as session:
+            caller = await caller_for_key(session, token, utc_now())
+        if x_workspace_id not in (None, caller.workspace_id):
+            raise ForbiddenError("This API key belongs to another workspace.")
+        return caller
+    # Checked before the database: a forged or old token costs us nothing.
+    user_id = read_access_token(token, get_settings().jwt_secret.get_secret_value())
+    if user_id is None:
+        raise AuthError("Your login has expired. Please log in again.")
+    async with services.sessions() as session:
+        return await caller_for_user(session, user_id, x_workspace_id)
+
+
+Who = Annotated[Caller, Depends(get_caller)]
+
+
+def get_workspace(caller: Who) -> UUID:
+    """Never from the request body or path, or anyone could read anyone's data."""
+    return caller.workspace_id
+
+
+def get_write_workspace(caller: Who) -> UUID:
+    if not caller.can_write:
+        raise ForbiddenError("This API key may only read.")
+    return caller.workspace_id
+
+
+def get_admin_workspace(caller: Who) -> UUID:
+    if not caller.at_least("admin"):
+        raise ForbiddenError("Only owners and admins can do this.")
+    return caller.workspace_id
 
 
 def get_memory_service(services: Annotated[Services, Depends(get_services)]) -> MemoryService:
@@ -89,5 +143,7 @@ async def get_reader(
 
 
 Workspace = Annotated[UUID, Depends(get_workspace)]
+WriteWorkspace = Annotated[UUID, Depends(get_write_workspace)]
+AdminWorkspace = Annotated[UUID, Depends(get_admin_workspace)]
 Reader = Annotated[AsyncSession, Depends(get_reader)]
 Shared = Annotated[Services, Depends(get_services)]
