@@ -53,6 +53,16 @@ class Settings(BaseSettings):
     webhook_allow_private: bool = False
     webhook_worker: bool = True  # sends webhook events in the background
 
+    # Shared rate-limit counts. Empty: counted in this process only (fine for one server).
+    redis_url: str | None = None
+    # Razorpay (S3). Empty: billing is off and everyone has the free plan. Use test-mode keys
+    # (they start with rzp_test_) until you are ready to take real payments.
+    razorpay_key_id: str | None = None
+    razorpay_key_secret: SecretStr | None = None
+    razorpay_webhook_secret: SecretStr | None = None
+    razorpay_plan_pro: str | None = None  # plan ids from the Razorpay dashboard
+    razorpay_plan_team: str | None = None
+
     llm_provider: ProviderName = "groq"
     llm_model: str | None = None  # None uses the default in services/llm/factory.py
     # Off unless set, because it sends the text to a second company.

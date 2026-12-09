@@ -23,6 +23,8 @@ dependencies = [
     # S1 login: password hashing and signed access tokens.
     "argon2-cffi>=25.1,<26",
     "pyjwt>=2.10,<3",
+    # S3: shared rate-limit counts when REDIS_URL is set.
+    "redis>=5.2,<7",
 ]
 
 [project.scripts]

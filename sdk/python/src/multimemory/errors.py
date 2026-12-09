@@ -32,16 +32,28 @@ class InvalidRequestError(MultiMemoryError):
     """422: the request breaks a rule; `str(error)` and the API's details say which."""
 
 
+class PlanLimitError(MultiMemoryError):
+    """402: the workspace's plan is used up for this month. The message says which limit."""
+
+
+class RateLimitError(MultiMemoryError):
+    """429: too many requests a minute. Wait `retry_after` seconds."""
+
+    retry_after: int = 60
+
+
 class ServiceUnavailableError(MultiMemoryError):
     """502 or 503: the LLM or the database is busy or down. Try again later."""
 
 
 KINDS: dict[int, type[MultiMemoryError]] = {
     401: AuthenticationError,
+    402: PlanLimitError,
     403: PermissionDeniedError,
     404: NotFoundError,
     409: ConflictError,
     422: InvalidRequestError,
+    429: RateLimitError,
     502: ServiceUnavailableError,
     503: ServiceUnavailableError,
 }

@@ -3,6 +3,7 @@
 import json
 import logging
 from collections.abc import AsyncIterator
+from contextlib import nullcontext
 from typing import Any
 from uuid import uuid4
 
@@ -40,6 +41,9 @@ class Service:
 async def client() -> AsyncIterator[httpx.AsyncClient]:
     transport = httpx.ASGITransport(app=app, raise_app_exceptions=False)
     app.dependency_overrides[deps.get_caller] = lambda: CALLER
+    # Plans and rate limits need the database; they have their own tests (test_billing.py).
+    app.dependency_overrides[deps.rate_limit] = lambda: None
+    app.dependency_overrides[deps.get_meter] = lambda: lambda *_: nullcontext()
     async with httpx.AsyncClient(transport=transport, base_url="http://localhost") as found:
         yield found
     app.dependency_overrides.clear()
@@ -280,6 +284,9 @@ async def test_documentation_lists_every_endpoint(client: httpx.AsyncClient) -> 
         "DELETE /webhooks/{webhook_id}",
         "POST /webhooks/{webhook_id}/test",
         "GET /webhooks/{webhook_id}/deliveries",
+        "GET /billing",
+        "POST /billing/checkout",
+        "POST /billing/cancel",
     }
 
 

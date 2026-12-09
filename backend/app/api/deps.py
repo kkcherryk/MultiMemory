@@ -1,12 +1,12 @@
 """What the endpoints share. Built once at startup, so requests do not pay for it."""
 
 from collections.abc import AsyncGenerator
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Annotated
 from uuid import UUID
 
 import httpx
-from fastapi import Depends, Header, Request
+from fastapi import Depends, Header, Request, Response
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, async_sessionmaker
 
@@ -19,6 +19,14 @@ from app.services.auth.accounts import (
     caller_for_user,
 )
 from app.services.auth.secrets import KEY_PREFIX, read_access_token, utc_now
+from app.services.billing.provider import BillingProvider, Razorpay
+from app.services.billing.ratelimit import (
+    MemoryLimiter,
+    RateLimitedError,
+    RateLimiter,
+    make_limiter,
+)
+from app.services.billing.usage import Meter, plan_of
 from app.services.extraction.embeddings import Embedder, FastEmbedder
 from app.services.extraction.ingestion import IngestionService
 from app.services.llm.factory import create_provider
@@ -34,6 +42,19 @@ class Services:
     memory: MemoryService | None  # None without an LLM: reading still works
     query: QueryService | None
     llm_problem: str = ""
+    limiter: RateLimiter = field(default_factory=MemoryLimiter)
+    billing: BillingProvider | None = None  # None: payments are not set up
+
+
+def build_billing(settings: Settings, client: httpx.AsyncClient) -> BillingProvider | None:
+    key = settings.razorpay_key_id
+    secret, hook = (
+        value.get_secret_value() if value else ""
+        for value in (settings.razorpay_key_secret, settings.razorpay_webhook_secret)
+    )
+    if not (key and secret and hook):
+        return None  # a blank line in .env means "not set" too
+    return Razorpay(client, key, secret, hook)
 
 
 def build_services(
@@ -45,10 +66,12 @@ def build_services(
     embedder: Embedder | None = None,
 ) -> Services:
     sessions = async_sessionmaker(engine, expire_on_commit=False)
+    limiter = make_limiter(settings.redis_url)
+    billing = build_billing(settings, client)
     try:
         provider = provider or create_provider(settings, client)
     except LLMConfigError as error:
-        return Services(sessions, None, None, str(error))
+        return Services(sessions, None, None, str(error), limiter, billing)
     embedder = embedder or FastEmbedder()
     memory = MemoryService(
         sessions,
@@ -58,9 +81,8 @@ def build_services(
         LLMJudge(provider),
         settings.resolution,
     )
-    return Services(
-        sessions, memory, QueryService(sessions, provider, embedder, settings.retrieval)
-    )
+    query = QueryService(sessions, provider, embedder, settings.retrieval)
+    return Services(sessions, memory, query, "", limiter, billing)
 
 
 def get_services(request: Request) -> Services:
@@ -100,6 +122,30 @@ async def get_caller(
 
 
 Who = Annotated[Caller, Depends(get_caller)]
+
+
+def get_meter(services: Annotated[Services, Depends(get_services)]) -> Meter:
+    return Meter(services.sessions)
+
+
+Metering = Annotated[Meter, Depends(get_meter)]
+
+
+async def rate_limit(
+    caller: Who, services: Annotated[Services, Depends(get_services)], response: Response
+) -> None:
+    """Requests per minute for each API key or person, by the workspace's plan."""
+    async with services.sessions() as session:
+        plan = await plan_of(session, caller.workspace_id, utc_now())
+    who = f"key:{caller.key_id}" if caller.key_id else f"user:{caller.user_id}"
+    verdict = await services.limiter.hit(who, plan.per_minute, 60)
+    response.headers["x-ratelimit-limit"] = str(verdict.limit)
+    response.headers["x-ratelimit-remaining"] = str(verdict.remaining)
+    if not verdict.allowed:
+        raise RateLimitedError(
+            f"Too many requests: the {plan.title} plan allows {plan.per_minute} a minute.",
+            verdict.retry_after,
+        )
 
 
 def get_workspace(caller: Who) -> UUID:

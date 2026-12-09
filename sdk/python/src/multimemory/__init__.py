@@ -8,6 +8,8 @@ from multimemory.errors import (
     MultiMemoryError,
     NotFoundError,
     PermissionDeniedError,
+    PlanLimitError,
+    RateLimitError,
     ServiceUnavailableError,
 )
 from multimemory.webhooks import verify as verify_webhook
@@ -22,6 +24,8 @@ __all__ = [
     "MultiMemoryError",
     "NotFoundError",
     "PermissionDeniedError",
+    "PlanLimitError",
+    "RateLimitError",
     "ServiceUnavailableError",
     "verify_webhook",
 ]

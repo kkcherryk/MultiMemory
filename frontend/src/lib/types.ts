@@ -175,3 +175,33 @@ export type ApiKey = {
 };
 
 export type NewApiKey = ApiKey & { key: string };
+
+// --- Billing (S3) ---
+
+export type Plan = {
+  name: "free" | "pro" | "team";
+  title: string;
+  price_inr: number;
+  ingests: number | null;
+  queries: number | null;
+  llm_tokens: number | null;
+  memories: number | null;
+  members: number | null;
+  per_minute: number;
+};
+
+export type Usage = {
+  what: "ingests" | "queries" | "llm_tokens" | "memories" | "members";
+  used: number;
+  limit: number | null;
+  monthly: boolean;
+};
+
+export type Billing = {
+  plan: Plan;
+  status: string | null;
+  current_period_end: string | null;
+  usage: Usage[];
+  plans: Plan[];
+  payments_enabled: boolean;
+};

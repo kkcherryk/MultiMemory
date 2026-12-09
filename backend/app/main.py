@@ -8,7 +8,8 @@ from fastapi import Depends, FastAPI
 
 from app.api.ask import router as ask_router
 from app.api.auth import router as auth_router
-from app.api.deps import build_services, get_caller
+from app.api.billing import router as billing_router
+from app.api.deps import build_services, get_caller, rate_limit
 from app.api.errors import add_error_handlers
 from app.api.guard import Guard
 from app.api.health import router as health_router
@@ -46,6 +47,10 @@ app.add_middleware(Guard, hosts=set(get_settings().allowed_hosts))
 app.include_router(health_router)
 ERRORS: dict[int | str, dict[str, Any]] = {"4XX": {"model": ErrorResponse}}
 app.include_router(auth_router, responses=ERRORS)
+# Its own logins per route: Razorpay's webhook has none, and is checked by signature instead.
+app.include_router(billing_router, responses=ERRORS)
 # Everything about memories needs a login. Checked first, before any database work for the route.
 for router in (ask_router, read_router, review_router, webhooks_router):
-    app.include_router(router, responses=ERRORS, dependencies=[Depends(get_caller)])
+    app.include_router(
+        router, responses=ERRORS, dependencies=[Depends(get_caller), Depends(rate_limit)]
+    )

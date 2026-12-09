@@ -17,8 +17,18 @@ const METHODS: Record<string, Set<string>> = {
     "auth",
     "members",
     "api-keys",
+    "billing",
   ]),
-  POST: new Set(["ingest", "query", "conflicts", "memories", "workspaces", "members", "api-keys"]),
+  POST: new Set([
+    "ingest",
+    "query",
+    "conflicts",
+    "memories",
+    "workspaces",
+    "members",
+    "api-keys",
+    "billing",
+  ]),
   PATCH: new Set(["sources", "members"]),
   DELETE: new Set(["members", "api-keys"]),
 };
@@ -46,7 +56,11 @@ export function findProblem(method: string, path: string[], headers: Headers): P
       message: "Requests from other websites are not allowed.",
     };
   }
-  if (!METHODS[method]?.has(path[0] ?? "") || path.some((part) => part === "." || part === "..")) {
+  const blocked =
+    !METHODS[method]?.has(path[0] ?? "") ||
+    path.some((part) => part === "." || part === "..") ||
+    (path[0] === "billing" && path[1] === "razorpay"); // Razorpay calls the API itself
+  if (blocked) {
     return { status: 404, code: "not_found", message: "Not Found" };
   }
   const kind = (headers.get("content-type") ?? "").split(";")[0].trim().toLowerCase();

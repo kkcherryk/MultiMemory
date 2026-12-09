@@ -4,7 +4,13 @@ from typing import Annotated
 
 from fastapi import APIRouter, Depends, Request
 
-from app.api.deps import Workspace, WriteWorkspace, get_memory_service, get_query_service
+from app.api.deps import (
+    Metering,
+    Workspace,
+    WriteWorkspace,
+    get_memory_service,
+    get_query_service,
+)
 from app.schemas.api import IngestResponse
 from app.schemas.ingestion import BatchResult, IngestRequest
 from app.schemas.retrieval import QueryAnswer, QueryRequest
@@ -41,9 +47,11 @@ async def ingest(
     body: IngestRequest,
     workspace: WriteWorkspace,
     service: Annotated[MemoryService, Depends(get_memory_service)],
+    meter: Metering,
 ) -> IngestResponse:
     """Reads the facts in a text and decides what each one does to what is already known."""
-    return IngestResponse(facts=await service.ingest(workspace, body))
+    async with meter(workspace, "ingests"):
+        return IngestResponse(facts=await service.ingest(workspace, body))
 
 
 @router.post("/ingest/batch", openapi_extra=BATCH_BODY)
@@ -51,6 +59,7 @@ async def batch(
     request: Request,
     workspace: WriteWorkspace,
     service: Annotated[MemoryService, Depends(get_memory_service)],
+    meter: Metering,
 ) -> BatchResult:
     """Up to 50 events as JSON or CSV, in order. A bad row is reported and the others still run."""
     try:
@@ -61,7 +70,9 @@ async def batch(
     rows = parse_csv(content) if is_csv else parse_json(content)
     if len(rows) > MAX_BATCH:
         raise BatchFormatError(f"too many events (limit {MAX_BATCH})")
-    return await ingest_batch(service, workspace, rows)
+    # Every row counts, also one that fails: it was read, and may have used the LLM.
+    async with meter(workspace, "ingests", len(rows)):
+        return await ingest_batch(service, workspace, rows)
 
 
 @router.post("/query")
@@ -69,6 +80,8 @@ async def query(
     body: QueryRequest,
     workspace: Workspace,
     service: Annotated[QueryService, Depends(get_query_service)],
+    meter: Metering,
 ) -> QueryAnswer:
-    """Answers with citations. Changes nothing."""
-    return await service.ask(workspace, body)
+    """Answers with citations. Changes no memory; counts toward the plan's questions."""
+    async with meter(workspace, "queries"):
+        return await service.ask(workspace, body)

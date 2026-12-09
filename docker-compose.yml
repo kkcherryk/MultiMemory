@@ -17,6 +17,12 @@ x-backend: &backend
     SIGNUP_OPEN: ${SIGNUP_OPEN:-true}
     WEBHOOK_ALLOW_PRIVATE: ${WEBHOOK_ALLOW_PRIVATE:-false}
     WEBHOOK_WORKER: ${WEBHOOK_WORKER:-true}
+    REDIS_URL: redis://redis:6379/0
+    RAZORPAY_KEY_ID: ${RAZORPAY_KEY_ID:-}
+    RAZORPAY_KEY_SECRET: ${RAZORPAY_KEY_SECRET:-}
+    RAZORPAY_WEBHOOK_SECRET: ${RAZORPAY_WEBHOOK_SECRET:-}
+    RAZORPAY_PLAN_PRO: ${RAZORPAY_PLAN_PRO:-}
+    RAZORPAY_PLAN_TEAM: ${RAZORPAY_PLAN_TEAM:-}
     LLM_PROVIDER: ${LLM_PROVIDER:-groq}
     LLM_MODEL: ${LLM_MODEL:-}
     LLM_FALLBACK_PROVIDER: ${LLM_FALLBACK_PROVIDER:-}
@@ -60,6 +66,17 @@ services:
       timeout: 3s
       retries: 20
 
+  # Rate-limit counts. Nothing in it needs to survive a restart, so it never writes to disk.
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--save", "", "--appendonly", "no", "--maxmemory", "64mb",
+              "--maxmemory-policy", "volatile-ttl"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
   # Runs once, upgrades the schema, then exits.
   migrate:
     <<: *backend
@@ -73,6 +90,8 @@ services:
     depends_on:
       migrate:
         condition: service_completed_successfully
+      redis:
+        condition: service_healthy
     volumes:
       - model-cache:/srv/models
     ports:

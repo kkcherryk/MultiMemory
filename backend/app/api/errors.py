@@ -9,6 +9,13 @@ from starlette.exceptions import HTTPException
 
 from app.schemas.api import ErrorBody, ErrorResponse
 from app.services.auth.accounts import AccountError, AuthError, ForbiddenError
+from app.services.billing.provider import (
+    BillingError,
+    BillingSignatureError,
+    BillingStateError,
+)
+from app.services.billing.ratelimit import RateLimitedError
+from app.services.billing.usage import PlanLimitError
 from app.services.extraction.batch import BatchFormatError
 from app.services.llm.provider import LLMConfigError, LLMOutputError, LLMUnavailableError
 from app.services.resolution.human import ChangedError, ResolveError
@@ -34,6 +41,10 @@ def add_error_handlers(app: FastAPI) -> None:
         (ForbiddenError, 403, "forbidden"),
         (AccountError, 409, "account_problem"),
         (WebhookError, 422, "bad_webhook"),
+        (PlanLimitError, 402, "plan_limit"),
+        (BillingError, 503, "billing_unavailable"),
+        (BillingSignatureError, 400, "bad_signature"),
+        (BillingStateError, 409, "billing_conflict"),
         (BatchFormatError, 400, "bad_file"),
         (ChangedError, 409, "changed"),
         (ResolveError, 422, "cannot_resolve"),
@@ -44,6 +55,7 @@ def add_error_handlers(app: FastAPI) -> None:
     for kind, status, code in shown:
         app.add_exception_handler(kind, _shown(status, code))
     app.add_exception_handler(AuthError, _unauthorized)
+    app.add_exception_handler(RateLimitedError, _too_many)
     for lost in (OperationalError, InterfaceError, OSError):
         app.add_exception_handler(lost, _database)
     app.add_exception_handler(RequestValidationError, _invalid)
@@ -60,6 +72,13 @@ def _shown(status: int, code: str):  # type: ignore[no-untyped-def]  # noqa: ANN
 def _unauthorized(request: Request, error: Exception) -> JSONResponse:
     response = error_json(401, "unauthorized", str(error), request.state.request_id)
     response.headers["www-authenticate"] = "Bearer"
+    return response
+
+
+def _too_many(request: Request, error: Exception) -> JSONResponse:
+    assert isinstance(error, RateLimitedError)
+    response = error_json(429, "rate_limited", str(error), request.state.request_id)
+    response.headers["retry-after"] = str(error.retry_after)
     return response
 
 

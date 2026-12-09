@@ -1044,3 +1044,88 @@ nobody can make a valid signature, and the signed time stops replays.
 **3. What is SSRF and how did you prevent it?** Server-side request forgery: tricking a server into
 calling addresses that only it can reach. We allow only public https addresses, check the resolved
 IP addresses again before every send, and do not follow redirects.
+
+## S3: Plans, usage limits, rate limits and billing
+
+### What it does
+
+- **Plans**: Free, Pro (₹1,499 a month) and Team (₹4,999 a month), in
+  `backend/app/services/billing/plans.py`. Each plan has monthly limits (texts taught, questions,
+  LLM tokens), limits at any moment (stored facts, members) and a requests-per-minute limit.
+- **Usage metering**: `usage_counters` holds one row per workspace, month and thing counted. Teaching
+  and asking check the plan *before* they start and add to the count *after* they succeed.
+- **LLM tokens are counted too**: every LLM reply says how many tokens it used. The provider adds
+  that number to a list that belongs to the request that is running (a Python `ContextVar`), and the
+  meter adds it to the workspace's count at the end. The LLM costs money even when its answer is
+  unusable, so tokens are counted even when the request fails.
+- **Rate limiting**: requests a minute per API key or person, by plan, counted in Redis. Logins are
+  limited per email (10) and per network address (50) every 15 minutes, against password guessing.
+- **Razorpay billing** behind a small `BillingProvider` interface. The owner picks a plan, the API
+  creates a Razorpay subscription and returns Razorpay's payment page. The plan changes only when
+  Razorpay's signed webhook says the payment went through.
+- **Billing page** in the dashboard: the plan, usage bars, and the three plans.
+
+### Decisions and why
+
+- **Plans live in code, not in the database.** They change rarely, and a change should be reviewed
+  and tested like code. Only *which* plan a workspace has is stored (`subscriptions`).
+- **No subscription row means Free.** A new workspace needs no setup, and if payments are off
+  (no Razorpay keys) everyone simply has Free.
+- **Check first, count after success.** A failed request (for example the LLM is down) does not use
+  up the customer's month. The trade-off: two requests at the exact same moment can both pass the
+  check at the edge of a limit, going one or two over. An exact check would make all requests of a
+  workspace wait for each other. Stripe, OpenAI and others make the same trade.
+- **402 for a used-up plan, 429 for too fast.** 402 "Payment Required" means "upgrade or wait for
+  next month"; 429 "Too Many Requests" means "slow down for a few seconds", with `Retry-After`.
+  The SDK turns them into `PlanLimitError` and `RateLimitError`.
+- **Fixed-window counting in Redis.** One `INCR` and `EXPIRE` on the key "this key, this minute".
+  Cheap and simple. Its weakness: a burst at 10:00:59 and another at 10:01:00 both pass, so for a
+  moment twice the limit gets through. For protecting a server that is acceptable; a sliding window
+  costs more memory and code.
+- **Why Redis and not the API's own memory?** In production several copies of the API run. With
+  counts in each copy's memory, every copy would allow the full limit. Redis is shared. Without
+  `REDIS_URL` (tests, one local server) the counts stay in memory.
+- **If Redis is down, requests are allowed** ("fail open") and a warning is logged. A broken limiter
+  should not take the whole product down. The monthly plan limits are in Postgres, so they still hold.
+- **Login limits answer "wait" even for the right password** once the limit is hit. Otherwise a
+  guesser would learn which guess was right.
+- **Card details never reach MultiMemory.** Checkout happens on Razorpay's own page. We only keep
+  Razorpay's subscription id and status. This keeps us out of PCI card-security rules.
+- **The webhook decides, not the browser.** After paying, the browser comes back, but a browser can
+  be faked. Only Razorpay's webhook, signed with HMAC-SHA256 over the raw body and a secret only
+  Razorpay and we know, changes the plan.
+- **Each payment event is handled once.** `billing_events` stores the event id; a second copy of the
+  same event (Razorpay retries) changes nothing.
+- **Cancelling keeps what was paid for.** Cancel is "at the end of the paid month": the status
+  becomes `cancelled`, and the plan stays until `current_period_end`.
+- **A provider interface.** `BillingProvider` has three methods: start, cancel, read a webhook.
+  Razorpay is one class; Stripe would be another, and nothing else would change.
+- **Test mode only for now.** Razorpay test keys (`rzp_test_...`) take test cards and move no money.
+  You create the Razorpay account, plans and keys yourself (see `.env.example`).
+- **Not done yet:** invoices and GST details (Razorpay sends invoices itself), upgrading from Pro to
+  Team without cancelling first, and usage-based pricing.
+
+### How it is tested
+
+`backend/tests/test_billing.py` (Razorpay is faked, nothing goes over the network):
+the in-memory limiter, token counting, the Razorpay requests, webhook signatures (a changed body or
+signature is refused), a used-up month stopping teaching with 402, usage counted only on success but
+tokens always, a new month starting at zero, 429 after the per-minute limit (with a frozen clock), the
+login limit, the members limit, a member who may not pay, the plan changing only after the signed
+webhook, a repeated event, a forged event, and a cancelled plan lasting until the paid month ends.
+The SDK tests check that 402 and 429 become `PlanLimitError` and `RateLimitError` with `retry_after`.
+
+### Interview questions
+
+**1. How do you stop one customer from using too much?** Two layers. Plan limits per month in
+Postgres (texts taught, questions, LLM tokens, stored facts), checked before each request and counted
+after it succeeds. And a rate limit per minute in Redis, so nobody can flood the server.
+
+**2. How do you know a customer really paid?** Not from the browser, which can be faked. Razorpay
+calls our webhook, and we check its HMAC-SHA256 signature with a secret only Razorpay and we share.
+Only then does the plan change. Each event id is stored, so a repeated event does nothing.
+
+**3. Why fixed windows, and what is their weakness?** One Redis counter per key per minute: simple
+and one round trip. The weakness is the edge between two minutes, where up to twice the limit can
+pass briefly. A sliding window or token bucket smooths that, at more cost. For protecting the server
+the fixed window is enough.

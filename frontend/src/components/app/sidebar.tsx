@@ -2,6 +2,7 @@
 
 import {
   Activity,
+  CreditCard,
   GitFork,
   Inbox,
   LogOut,
@@ -27,6 +28,7 @@ const LINKS = [
   { href: "/conflicts", name: "Conflicts", icon: Inbox },
   { href: "/sources", name: "Sources", icon: ShieldCheck },
   { href: "/settings", name: "Settings", icon: Settings },
+  { href: "/billing", name: "Billing", icon: CreditCard },
 ];
 
 // Pages that work without a login.

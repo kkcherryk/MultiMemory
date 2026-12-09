@@ -9,7 +9,7 @@ Two tokens, because one cannot be both safe and convenient:
 
 from uuid import UUID
 
-from fastapi import APIRouter, Response
+from fastapi import APIRouter, Request, Response
 
 from app.api.deps import Shared, Who
 from app.core.config import get_settings
@@ -33,6 +33,12 @@ from app.schemas.auth import (
 from app.services.auth import accounts
 from app.services.auth.accounts import ForbiddenError
 from app.services.auth.secrets import make_access_token, utc_now
+from app.services.billing.ratelimit import RateLimitedError
+from app.services.billing.usage import check_members
+
+# Password guessing: per email, and per network address for someone trying many emails.
+LOGIN_TRIES = (("email", 10), ("ip", 50))
+LOGIN_WINDOW = 15 * 60
 
 router = APIRouter(tags=["accounts"])
 
@@ -66,7 +72,15 @@ async def sign_up(body: SignUp, services: Shared) -> Tokens:
 
 
 @router.post("/auth/login")
-async def log_in(body: LogIn, services: Shared) -> Tokens:
+async def log_in(body: LogIn, request: Request, services: Shared) -> Tokens:
+    address = request.client.host if request.client else "unknown"
+    for kind, limit in LOGIN_TRIES:
+        who = body.email.lower() if kind == "email" else address
+        verdict = await services.limiter.hit(f"login:{kind}:{who}", limit, LOGIN_WINDOW)
+        if not verdict.allowed:
+            raise RateLimitedError(
+                "Too many login attempts. Wait 15 minutes and try again.", verdict.retry_after
+            )
     async with services.sessions.begin() as session:
         user = await accounts.log_in(session, body.email, body.password)
         refresh = await accounts.start_login(
@@ -120,6 +134,7 @@ async def list_members(caller: Who, services: Shared) -> list[MemberOut]:
 async def add_member(body: MemberIn, caller: Who, services: Shared) -> MemberOut:
     _person(caller)
     async with services.sessions.begin() as session:
+        await check_members(session, caller.workspace_id, utc_now())
         return await accounts.add_member(session, caller, body.email, body.role)
 
 

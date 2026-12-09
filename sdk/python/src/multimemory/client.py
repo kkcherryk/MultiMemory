@@ -11,7 +11,7 @@ from uuid import UUID
 
 import httpx
 
-from multimemory.errors import KINDS, MultiMemoryError
+from multimemory.errors import KINDS, MultiMemoryError, RateLimitError
 
 DEFAULT_URL = "http://127.0.0.1:8000"
 JSON = dict[str, Any]
@@ -80,7 +80,13 @@ def _result(response: httpx.Response) -> Any:  # noqa: ANN401
     if error.get("details"):
         message += " " + "; ".join(error["details"])
     kind = KINDS.get(response.status_code, MultiMemoryError)
-    raise kind(message, response.status_code, error.get("code", ""), error.get("request_id", ""))
+    problem = kind(
+        message, response.status_code, error.get("code", ""), error.get("request_id", "")
+    )
+    if isinstance(problem, RateLimitError):
+        wait = response.headers.get("retry-after", "")
+        problem.retry_after = int(wait) if wait.isdigit() else 60
+    raise problem
 
 
 def _is_id(value: str) -> bool:

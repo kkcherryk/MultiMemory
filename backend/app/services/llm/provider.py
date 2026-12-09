@@ -1,6 +1,9 @@
 """One interface for every LLM. Groq, Gemini and OpenAI all accept the same request format."""
 
 import asyncio
+from collections.abc import Iterator
+from contextlib import contextmanager
+from contextvars import ContextVar
 from typing import Any, Protocol
 
 import httpx
@@ -14,6 +17,30 @@ BASE_URLS = {
 }
 MAX_ATTEMPTS = 3
 MAX_WAIT_SECONDS = 20.0
+
+# Tokens that the LLM reports for each reply, collected for the request that is running, so the
+# workspace's usage can be counted (S3). A list, so tasks started inside the request add to it too.
+_tokens: ContextVar[list[int] | None] = ContextVar("llm_tokens", default=None)
+
+
+@contextmanager
+def counting_tokens() -> Iterator[list[int]]:
+    found: list[int] = []
+    reset = _tokens.set(found)
+    try:
+        yield found
+    finally:
+        _tokens.reset(reset)
+
+
+def _count_tokens(body: object) -> None:
+    found = _tokens.get()
+    if found is None or not isinstance(body, dict):
+        return
+    usage = body.get("usage")
+    total = usage.get("total_tokens") if isinstance(usage, dict) else None
+    if isinstance(total, int) and total > 0:
+        found.append(total)
 
 
 class LLMError(Exception):
@@ -94,6 +121,7 @@ def read_content(response: httpx.Response) -> str:
         body = response.json()
     except ValueError as error:
         raise LLMOutputError("LLM provider did not return JSON") from error
+    _count_tokens(body)  # paid for even if the content turns out to be unusable
 
     if response.status_code != 200:
         if error_code(body) == "json_validate_failed":  # Groq: the model broke the schema

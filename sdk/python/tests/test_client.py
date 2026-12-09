@@ -15,6 +15,8 @@ from multimemory import (
     Client,
     MultiMemoryError,
     PermissionDeniedError,
+    PlanLimitError,
+    RateLimitError,
     ServiceUnavailableError,
     verify_webhook,
 )
@@ -133,7 +135,9 @@ def test_resolve_looks_up_the_version(api: FakeApi, memory: Client) -> None:
     ("status", "kind"),
     [
         (401, AuthenticationError),
+        (402, PlanLimitError),
         (403, PermissionDeniedError),
+        (429, RateLimitError),
         (503, ServiceUnavailableError),
         (500, MultiMemoryError),
     ],
@@ -201,3 +205,14 @@ def test_webhook_signature() -> None:
 @pytest.fixture
 def anyio_backend() -> str:
     return "asyncio"
+
+
+def test_rate_limit_says_how_long_to_wait() -> None:
+    def busy(request: httpx.Request) -> httpx.Response:
+        body = {"error": {"code": "rate_limited", "message": "Too many requests."}}
+        return httpx.Response(429, json=body, headers={"retry-after": "17"})
+
+    memory = Client(KEY, "http://mm.test", http=httpx.Client(transport=httpx.MockTransport(busy)))
+    with pytest.raises(RateLimitError) as caught:
+        memory.memories()
+    assert caught.value.retry_after == 17

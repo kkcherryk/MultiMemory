@@ -97,11 +97,34 @@ Every error has the same shape. The message never repeats what you sent, because
 | Status | Code | SDK exception | Meaning |
 |---|---|---|---|
 | 401 | `unauthorized` | `AuthenticationError` | No token, a wrong one, or an expired login |
+| 402 | `plan_limit` | `PlanLimitError` | The plan's monthly limit is used up (see below) |
 | 403 | `forbidden` | `PermissionDeniedError` | Not allowed: a read key, a member role, another workspace |
 | 404 | `not_found` | `NotFoundError` | Not in this workspace |
 | 409 | `changed`, `account_problem` | `ConflictError` | Someone changed it first, or an account rule |
 | 422 | `invalid_request`, `bad_webhook` | `InvalidRequestError` | A rule of the request is broken |
+| 429 | `rate_limited` | `RateLimitError` | Too many requests a minute; wait `Retry-After` seconds |
 | 502, 503 | `llm_*`, `database_unavailable` | `ServiceUnavailableError` | Try again later |
+
+### Plans and limits
+
+Each workspace has a plan. Monthly counts start again on the 1st (UTC). The Billing page and
+`GET /billing` show the plan and what was used.
+
+| | Free | Pro (₹1,499/month) | Team (₹4,999/month) |
+|---|---|---|---|
+| Texts taught a month (`/ingest`; each batch row counts) | 500 | 10,000 | 50,000 |
+| Questions a month (`/query`) | 1,000 | 20,000 | 100,000 |
+| LLM tokens a month | 1,000,000 | 20,000,000 | 100,000,000 |
+| Stored facts | 2,000 | 50,000 | 250,000 |
+| Members | 3 | 5 | 25 |
+| Requests a minute, per key or person | 60 | 300 | 1,200 |
+
+Every answer carries `X-RateLimit-Limit` and `X-RateLimit-Remaining`. Logging in is limited
+separately: 10 tries per email and 50 per network address every 15 minutes.
+
+Only an owner changes the plan: `POST /billing/checkout {"plan": "pro"}` returns Razorpay's payment
+page, and the plan changes when Razorpay confirms the payment. `POST /billing/cancel` cancels at the
+end of the paid month.
 
 ## 5. Webhooks
 

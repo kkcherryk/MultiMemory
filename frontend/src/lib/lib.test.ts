@@ -225,6 +225,12 @@ test("account paths pass, but tokens never go through the proxy", () => {
   assert.equal(problem("DELETE", "memories/1", { "content-type": "" }), "not_found");
 });
 
+test("billing passes, but not the payment provider's webhook", () => {
+  assert.equal(problem("GET", "billing"), null);
+  assert.equal(problem("POST", "billing/checkout"), null);
+  assert.equal(problem("POST", "billing/razorpay/webhook"), "not_found");
+});
+
 test("login cookies cannot be read by scripts or sent by other websites", () => {
   const tokens = { access_token: "a", refresh_token: "r", expires_in: 900 };
   const [access, refresh] = tokenCookies(tokens, true);
