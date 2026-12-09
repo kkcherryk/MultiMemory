@@ -697,3 +697,17 @@ def test_a_stated_end_counts_unless_something_ends_it_earlier() -> None:
     long = claim("3.12", 10, valid_to=at(30))
     result = plan(long, later)
     assert (result.status, result.valid_to) == ("historical", at(20))
+
+
+def test_dates_in_explanations_are_on_the_writers_calendar() -> None:
+    from datetime import timedelta, timezone
+
+    india = timezone(timedelta(hours=5, minutes=30))
+    # Midnight of 5 February in India, written later in India.
+    feb5 = datetime(2026, 2, 5, tzinfo=india).astimezone(UTC)
+    late = claim(
+        "22.04", 0, start=feb5, latest=feb5, observed_at=datetime(2026, 11, 20, tzinfo=india)
+    )
+    sept = claim("24.04", 0, start=feb5 + timedelta(days=200), latest=feb5 + timedelta(days=200))
+    result = plan(late, sept)
+    assert "from 05 Feb 2026" in result.explanation

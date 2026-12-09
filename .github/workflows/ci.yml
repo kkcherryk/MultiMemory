@@ -37,8 +37,8 @@ jobs:
           cache: pip
           cache-dependency-path: backend/pyproject.toml
       - run: pip install -e ".[dev]"
-      - run: ruff check . ../eval
-      - run: ruff format --check . ../eval
+      - run: ruff check . ../eval ../scripts
+      - run: ruff format --check . ../eval ../scripts
       - run: mypy
       - name: Tests
         shell: bash  # with pipefail, so a failing pytest is not hidden by tee

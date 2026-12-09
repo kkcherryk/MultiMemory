@@ -115,6 +115,6 @@ extension. They only ever connect to a database named `multimemory_test`. CI alw
 | `backend/` | FastAPI app, migrations, tests |
 | `frontend/` | Next.js dashboard |
 | `eval/` | Evaluation: scenarios, baselines, harness and reports |
-| `scripts/` | Demo data (planned) |
+| `scripts/` | Demo stories and the seed script |
 | `sdk/python/` | Python SDK (planned) |
 | `docs/` | Learning notes |

@@ -844,3 +844,39 @@ An AI app such as a desktop assistant starts it and talks to it over stdin and s
 
 **Interview line:** "My memory is not tied to my own app. Any AI agent can plug into it, and it still
 cannot overrule a human."
+
+---
+
+## Module 10: Demo pack
+
+### What it does
+
+- `scripts/demo_stories.json`: three stories from the spec (server ops, personal assistant, an old
+  log that arrives late), 15 texts with real dates and sources.
+- `scripts/seed_demo.py`: sends each story to the running API as one batch and prints what was
+  decided for every text. `--check` checks the stories without any LLM.
+- `docs/DEMO.md`: what to click and say in three minutes, written from a real run.
+
+### Decisions and why
+
+- **Through the API, not into the database.** The demo then shows exactly what a user gets.
+- **Checked before the first LLM call.** Every text must be a valid request, with a timezone and no
+  two texts at the same moment, so the order is never a guess.
+- **Run against an empty demo database first.** The real run found two things:
+  - The late log went to the inbox at first. The newer text had no date, so the engine only knew when
+    it was written, and refused to guess which came first. Real logs carry dates, so the story got one,
+    and the engine kept its caution.
+  - Explanations said "04 Feb" for a text about 5 February: midnight in India is still the day before
+    in UTC. They now use the writer's own timezone.
+- **DEMO.md lists what did not work well,** so nobody is surprised in front of an audience.
+
+### Interview questions
+
+**1. What happens if the demo LLM answers differently?** The decisions and facts come from code, so
+they stay the same. Only the wording can change, and that is checked.
+
+**2. Why is the old log not simply put first?** Because "it arrived late" and "it is old" are different
+things. The text's own date decides, not its arrival.
+
+**3. What is the weakest part of the demo?** Question understanding by the LLM. One wording of "what is
+affected" was misread. The guide uses wordings that were tested.

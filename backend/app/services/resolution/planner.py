@@ -1,7 +1,7 @@
 """The rules of the contradiction engine. Pure logic: no database, no LLM, no clock."""
 
 from collections.abc import Callable
-from datetime import datetime
+from datetime import datetime, tzinfo
 
 from pydantic import JsonValue
 
@@ -79,6 +79,9 @@ class Planner:
         if strong := self._protected():
             return self._reject(strong)
         return self._by_time()
+
+    def _day(self, moment: datetime) -> str:
+        return day(moment, self.new.observed_at.tzinfo)
 
     def _of(self, *kinds: Kind) -> list[Claim]:
         return [c for i, c in enumerate(self.same_context) if self.kinds[i] in kinds]
@@ -185,7 +188,9 @@ class Planner:
                 links=[Link(start=new.id, end=old.id, type="duplicate_of")],
                 boost=old.id if independent else None,
             )
-        why += f" The new memory takes the lead, because it shows a start on {day(new.start)}."
+        why += (
+            f" The new memory takes the lead, because it shows a start on {self._day(new.start)}."
+        )
         # Whatever the old memory replaced must now end at the earlier start.
         replaced = [
             c for c in self._of("conflict") if c.valid_to == old.start and c.start <= new.start
@@ -296,9 +301,10 @@ class Planner:
         endings = [Ending(memory_id=c.id, valid_to=max(new.start, c.start)) for c in ended]
         if successors and valid_to != new.valid_to:
             first = next(c for c in successors if c.start == valid_to)
+            since, until = self._day(new.start), self._day(first.start)
             why = (
-                f"Stored as history: {phrase(new)} from {day(new.start)} was later replaced by "
-                f"{phrase(first)} on {day(first.start)}. It arrived late."
+                f"Stored as history: {phrase(new)} from {since} was later replaced by "
+                f"{phrase(first)} on {until}. It arrived late."
                 f"{still_waiting(waiting)}"
             )
             return self._result(
@@ -457,8 +463,9 @@ def still_waiting(claims: list[Claim]) -> str:
     return f" Disputed and still waiting for a human: {', '.join(phrase(c) for c in claims)}."
 
 
-def day(moment: datetime) -> str:
-    return f"{moment:%d %b %Y}"
+def day(moment: datetime, zone: tzinfo | None = None) -> str:
+    """On the writer's calendar: midnight of 5 February in India is still 4 February in UTC."""
+    return f"{moment.astimezone(zone) if zone else moment:%d %b %Y}"
 
 
 def phrase(claim: Claim) -> str:

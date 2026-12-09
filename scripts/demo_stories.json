@@ -1,0 +1,35 @@
+[
+  {
+    "name": "server-ops",
+    "title": "Server ops: a migration, a repeat, a wrong claim and a retirement",
+    "events": [
+      {"text": "Server A uses Python 3.10", "timestamp": "2026-03-02T10:00:00+05:30", "source": {"type": "system_log", "name": "monitor"}},
+      {"text": "App X depends on Server A", "timestamp": "2026-04-10T10:00:00+05:30", "source": {"type": "document", "name": "architecture doc"}},
+      {"text": "Web Shop depends on App X", "timestamp": "2026-04-11T10:00:00+05:30", "source": {"type": "document", "name": "architecture doc"}},
+      {"text": "Server A was migrated to Python 3.12", "timestamp": "2026-06-14T10:00:00+05:30", "source": {"type": "system_log", "name": "monitor"}},
+      {"text": "Server A runs on Python 3.12", "timestamp": "2026-06-20T10:00:00+05:30", "source": {"type": "user_chat", "name": "team chat"}},
+      {"text": "Server A still uses Python 2.7", "timestamp": "2026-07-05T10:00:00+05:30", "source": {"type": "web", "name": "forum"}},
+      {"text": "Server A was decommissioned", "timestamp": "2026-10-01T10:00:00+05:30", "source": {"type": "system_log", "name": "monitor"}}
+    ]
+  },
+  {
+    "name": "assistant",
+    "title": "Personal assistant: a move, two likes, and two settings",
+    "events": [
+      {"text": "I live in Delhi", "timestamp": "2026-01-10T19:00:00+05:30", "source": {"type": "user_chat", "name": "my chat"}},
+      {"text": "I like tea and coffee", "timestamp": "2026-02-01T19:00:00+05:30", "source": {"type": "user_chat", "name": "my chat"}},
+      {"text": "I use Python for programming", "timestamp": "2026-03-01T19:00:00+05:30", "source": {"type": "user_chat", "name": "my chat"}, "context": {"setting": "college"}},
+      {"text": "I use JavaScript for programming", "timestamp": "2026-03-02T19:00:00+05:30", "source": {"type": "user_chat", "name": "my chat"}, "context": {"setting": "freelance"}},
+      {"text": "I moved to Hyderabad", "timestamp": "2026-08-15T19:00:00+05:30", "source": {"type": "user_chat", "name": "my chat"}}
+    ]
+  },
+  {
+    "name": "late-log",
+    "title": "Out of order: an old log arrives late, and a doubtful remark",
+    "events": [
+      {"text": "On 1 September 2026 the billing server was upgraded to Ubuntu 24.04", "timestamp": "2026-09-10T10:00:00+05:30", "source": {"type": "system_log", "name": "monitor"}},
+      {"text": "On 5 February 2026 the billing server ran Ubuntu 22.04", "timestamp": "2026-11-20T10:00:00+05:30", "source": {"type": "system_log", "name": "old backup log"}},
+      {"text": "Someone said the billing server might run Debian 12, I am not sure", "timestamp": "2026-11-25T10:00:00+05:30", "source": {"type": "user_chat", "name": "team chat"}}
+    ]
+  }
+]
