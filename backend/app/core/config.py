@@ -4,9 +4,9 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Literal
 
-from pydantic import Field, SecretStr
+from pydantic import Field, SecretStr, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
-from sqlalchemy import URL
+from sqlalchemy import URL, make_url
 
 from app.schemas.resolution import ResolutionLimits
 from app.schemas.retrieval import RetrievalLimits
@@ -32,9 +32,11 @@ class Settings(BaseSettings):
     # inside Docker.
     allowed_hosts: list[str] = ["localhost", "127.0.0.1", "backend"]
 
-    postgres_user: str
-    postgres_password: SecretStr = Field(min_length=1)
-    postgres_db: str
+    # Either one DATABASE_URL (what Neon, Supabase and Render give you) or the parts below.
+    postgres_url: SecretStr | None = Field(default=None, validation_alias="DATABASE_URL")
+    postgres_user: str | None = None
+    postgres_password: SecretStr | None = Field(default=None, min_length=1)
+    postgres_db: str | None = None
     # Not "localhost": Windows tries IPv6 first, and Docker listens on IPv4 only. That cost two
     # seconds for every connection.
     postgres_host: str = "127.0.0.1"
@@ -51,7 +53,20 @@ class Settings(BaseSettings):
     # Webhooks may only call public https addresses (see services/webhooks/addresses.py). True only
     # for development, to receive them on this laptop.
     webhook_allow_private: bool = False
-    webhook_worker: bool = True  # sends webhook events in the background
+    # Runs the background work (jobs, webhook events) inside the API process. Free hosts charge for
+    # a second process; with money for one, set false and run `python -m app.worker` beside it.
+    worker_in_api: bool = True
+
+    # Origins of websites whose pages may call the API directly from a browser (CORS), for example
+    # https://app.example.com. Empty: none; the dashboard calls the API from its server instead.
+    cors_origins: list[str] = []
+    # Errors to Sentry (sentry.io). Empty: off. Nothing a person sent is included.
+    sentry_dsn: SecretStr | None = None
+    sentry_traces_rate: float = Field(default=0.0, ge=0, le=1)
+    # /metrics answers only with "Authorization: Bearer <this>". Empty: /metrics is off.
+    metrics_token: SecretStr | None = None
+    # Answers to the same question are reused while nothing in the workspace changed.
+    query_cache_seconds: int = Field(default=600, ge=0, le=86_400)
 
     # Shared rate-limit counts. Empty: counted in this process only (fine for one server).
     redis_url: str | None = None
@@ -95,8 +110,32 @@ class Settings(BaseSettings):
             web=self.trust_web,
         )
 
+    @model_validator(mode="after")
+    def _database_is_set(self) -> "Settings":
+        if self.postgres_url is None and not (
+            self.postgres_user and self.postgres_password and self.postgres_db
+        ):
+            raise ValueError(
+                "Set DATABASE_URL, or POSTGRES_USER, POSTGRES_PASSWORD and POSTGRES_DB"
+            )
+        return self
+
+    @property
+    def database_ssl(self) -> str | None:
+        """The sslmode of DATABASE_URL (hosted databases need "require"), for asyncpg."""
+        if self.postgres_url is None:
+            return None
+        mode = make_url(self.postgres_url.get_secret_value()).query.get("sslmode")
+        return str(mode) if isinstance(mode, str) else None
+
     @property
     def database_url(self) -> URL:
+        if self.postgres_url is not None:
+            url = make_url(self.postgres_url.get_secret_value())
+            # asyncpg takes SSL as a separate argument and knows no channel_binding.
+            query = {k: v for k, v in url.query.items() if k not in ("sslmode", "channel_binding")}
+            return url.set(drivername="postgresql+asyncpg", query=query)
+        assert self.postgres_password is not None  # checked above
         # URL.create escapes special characters in the password for us.
         return URL.create(
             "postgresql+asyncpg",

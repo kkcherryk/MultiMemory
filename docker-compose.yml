@@ -2,7 +2,10 @@ name: multimemory
 
 # ${VAR:?message} stops with that message when .env is missing the value.
 x-backend: &backend
-  build: ./backend
+  build:
+    context: ./backend
+    args:
+      BAKE_MODEL: "false"  # downloaded once into the model-cache volume instead
   image: multimemory-backend
   environment:
     APP_NAME: ${APP_NAME:-MultiMemory}
@@ -16,7 +19,7 @@ x-backend: &backend
     REFRESH_TOKEN_DAYS: ${REFRESH_TOKEN_DAYS:-30}
     SIGNUP_OPEN: ${SIGNUP_OPEN:-true}
     WEBHOOK_ALLOW_PRIVATE: ${WEBHOOK_ALLOW_PRIVATE:-false}
-    WEBHOOK_WORKER: ${WEBHOOK_WORKER:-true}
+    WORKER_IN_API: ${WORKER_IN_API:-true}
     REDIS_URL: redis://redis:6379/0
     RAZORPAY_KEY_ID: ${RAZORPAY_KEY_ID:-}
     RAZORPAY_KEY_SECRET: ${RAZORPAY_KEY_SECRET:-}

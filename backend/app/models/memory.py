@@ -159,6 +159,7 @@ class MemoryVersion(Base):
             name="fk_memory_versions_memory",
         ),
         Index("ix_memory_versions_memory", "memory_id", "id"),
+        Index("ix_memory_versions_workspace", "workspace_id", "id"),
     )
 
     id: Mapped[int] = mapped_column(BigInteger, Identity(always=True), primary_key=True)

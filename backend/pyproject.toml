@@ -25,6 +25,9 @@ dependencies = [
     "pyjwt>=2.10,<3",
     # S3: shared rate-limit counts when REDIS_URL is set.
     "redis>=5.2,<7",
+    # S4: errors to Sentry and numbers for /metrics.
+    "sentry-sdk>=2.20,<3",
+    "prometheus-client>=0.21,<1",
 ]
 
 [project.scripts]

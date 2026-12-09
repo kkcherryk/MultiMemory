@@ -287,6 +287,9 @@ async def test_documentation_lists_every_endpoint(client: httpx.AsyncClient) -> 
         "GET /billing",
         "POST /billing/checkout",
         "POST /billing/cancel",
+        "POST /ingest/batch/background",
+        "GET /jobs",
+        "GET /jobs/{job_id}",
     }
 
 

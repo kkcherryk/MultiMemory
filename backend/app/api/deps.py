@@ -32,6 +32,7 @@ from app.services.extraction.ingestion import IngestionService
 from app.services.llm.factory import create_provider
 from app.services.llm.provider import LLMConfigError, LLMProvider
 from app.services.resolution.judge import LLMJudge
+from app.services.retrieval.cache import AnswerCache
 from app.services.retrieval.service import QueryService
 from app.services.store.service import MemoryService
 
@@ -44,6 +45,7 @@ class Services:
     llm_problem: str = ""
     limiter: RateLimiter = field(default_factory=MemoryLimiter)
     billing: BillingProvider | None = None  # None: payments are not set up
+    answers: AnswerCache = field(default_factory=lambda: AnswerCache(0))  # off unless built
 
 
 def build_billing(settings: Settings, client: httpx.AsyncClient) -> BillingProvider | None:
@@ -82,7 +84,8 @@ def build_services(
         settings.resolution,
     )
     query = QueryService(sessions, provider, embedder, settings.retrieval)
-    return Services(sessions, memory, query, "", limiter, billing)
+    answers = AnswerCache(settings.query_cache_seconds)
+    return Services(sessions, memory, query, "", limiter, billing, answers)
 
 
 def get_services(request: Request) -> Services:

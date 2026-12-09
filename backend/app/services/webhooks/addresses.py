@@ -46,10 +46,13 @@ def _check_ip(ip: ipaddress.IPv4Address | ipaddress.IPv6Address) -> None:
         raise WebhookError("A webhook URL must be a public address.")
 
 
-async def check_host(url: str, allow_private: bool) -> None:
-    """Looks the name up, and refuses it if any of its addresses is private."""
+async def check_host(url: str, allow_private: bool) -> str | None:
+    """Looks the name up, refuses it if any of its addresses is private, and returns the first.
+
+    The sender then connects to exactly that address. Looking the name up again would let a name
+    that changes between the check and the call reach a private address ("DNS rebinding")."""
     if allow_private:
-        return
+        return None
     host = urlsplit(url).hostname or ""
     port = urlsplit(url).port or 443
     loop = asyncio.get_running_loop()
@@ -57,5 +60,20 @@ async def check_host(url: str, allow_private: bool) -> None:
         found = await loop.getaddrinfo(host, port, type=socket.SOCK_STREAM)
     except OSError as error:
         raise WebhookError("The webhook's host name cannot be found.") from error
-    for *_, address in found:
-        _check_ip(ipaddress.ip_address(str(address[0]).split("%")[0]))
+    addresses = [ipaddress.ip_address(str(address[0]).split("%")[0]) for *_, address in found]
+    for ip in addresses:
+        _check_ip(ip)
+    if not addresses:
+        raise WebhookError("The webhook's host name cannot be found.")
+    return str(addresses[0])
+
+
+def pinned(url: str, ip: str) -> tuple[str, dict[str, str], dict[str, str]]:
+    """The URL with the checked address in place of the name, the Host header, and the name for
+    TLS, so the certificate is still checked against the real name."""
+    parts = urlsplit(url)
+    host = parts.hostname or ""
+    shown = f"[{ip}]" if ":" in ip else ip
+    netloc = f"{shown}:{parts.port}" if parts.port else shown
+    header = f"{host}:{parts.port}" if parts.port else host
+    return parts._replace(netloc=netloc).geturl(), {"host": header}, {"sni_hostname": host}

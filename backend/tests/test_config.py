@@ -42,3 +42,24 @@ def test_password_is_hidden_when_printed() -> None:
     settings = build()
     assert "p@ss/word" not in repr(settings)
     assert "p%40ss%2Fword" not in str(settings.database_url)
+
+
+def test_one_database_url_is_enough(monkeypatch: pytest.MonkeyPatch) -> None:
+    for name in ("POSTGRES_USER", "POSTGRES_PASSWORD", "POSTGRES_DB"):
+        monkeypatch.delenv(name, raising=False)
+    monkeypatch.setenv(
+        "DATABASE_URL",
+        "postgresql://neon:p%40ss@ep-1.neon.tech/main?sslmode=require&channel_binding=require",
+    )
+    settings = Settings(_env_file=None, jwt_secret="x" * 32)
+    url = settings.database_url
+    assert (url.drivername, url.username, url.password, url.host, url.database) == (
+        "postgresql+asyncpg",
+        "neon",
+        "p@ss",
+        "ep-1.neon.tech",
+        "main",
+    )
+    assert dict(url.query) == {}
+    assert settings.database_ssl == "require"
+    assert "p@ss" not in repr(settings)

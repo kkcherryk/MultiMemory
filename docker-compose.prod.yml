@@ -1,0 +1,121 @@
+# Everything on one server of your own (a VPS), with HTTPS:
+#   docker compose -f docker-compose.prod.yml --env-file .env.prod up -d
+# The easier free path is Render + Vercel + Neon: see docs/DEPLOYMENT.md.
+#
+# Differences from docker-compose.yml (development):
+# - nothing is reachable from outside except Caddy on ports 80 and 443, which gets HTTPS
+#   certificates by itself;
+# - the worker runs as its own process, so slow jobs never slow down the API;
+# - every service restarts after a crash or a reboot;
+# - ENVIRONMENT=production, which turns on HSTS.
+name: multimemory-prod
+
+x-backend: &backend
+  image: ${BACKEND_IMAGE:-ghcr.io/kkcherryk/multimemory-backend:latest}
+  build: ./backend
+  restart: unless-stopped
+  environment:
+    ENVIRONMENT: production
+    LOG_LEVEL: ${LOG_LEVEL:-INFO}
+    DATABASE_URL: postgresql://${POSTGRES_USER:?set in .env.prod}:${POSTGRES_PASSWORD:?set in .env.prod}@db:5432/${POSTGRES_DB:?set in .env.prod}
+    ALLOWED_HOSTS: '["${API_DOMAIN:?set in .env.prod}", "backend"]'
+    JWT_SECRET: ${JWT_SECRET:?set in .env.prod}
+    SIGNUP_OPEN: ${SIGNUP_OPEN:-true}
+    REDIS_URL: redis://redis:6379/0
+    WORKER_IN_API: "false"
+    FORWARDED_ALLOW_IPS: "*"  # Caddy is in front and says who the visitor is
+    LLM_PROVIDER: ${LLM_PROVIDER:-groq}
+    LLM_MODEL: ${LLM_MODEL:-}
+    GROQ_API_KEY: ${GROQ_API_KEY:-}
+    GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+    OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+    SENTRY_DSN: ${SENTRY_DSN:-}
+    METRICS_TOKEN: ${METRICS_TOKEN:-}
+    RAZORPAY_KEY_ID: ${RAZORPAY_KEY_ID:-}
+    RAZORPAY_KEY_SECRET: ${RAZORPAY_KEY_SECRET:-}
+    RAZORPAY_WEBHOOK_SECRET: ${RAZORPAY_WEBHOOK_SECRET:-}
+    RAZORPAY_PLAN_PRO: ${RAZORPAY_PLAN_PRO:-}
+    RAZORPAY_PLAN_TEAM: ${RAZORPAY_PLAN_TEAM:-}
+
+services:
+  db:
+    image: pgvector/pgvector:pg16
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--save", "", "--appendonly", "no", "--maxmemory", "64mb",
+              "--maxmemory-policy", "volatile-ttl"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  migrate:
+    <<: *backend
+    restart: "no"
+    command: ["alembic", "upgrade", "head"]
+    depends_on:
+      db:
+        condition: service_healthy
+
+  backend:
+    <<: *backend
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      redis:
+        condition: service_healthy
+
+  worker:
+    <<: *backend
+    command: ["python", "-m", "app.worker"]
+    healthcheck:
+      disable: true  # it serves no HTTP
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+
+  frontend:
+    image: ${FRONTEND_IMAGE:-ghcr.io/kkcherryk/multimemory-frontend:latest}
+    build: ./frontend
+    restart: unless-stopped
+    environment:
+      API_INTERNAL_URL: http://backend:8000
+      ALLOWED_HOSTS: ${APP_DOMAIN:?set in .env.prod}
+    depends_on:
+      backend:
+        condition: service_healthy
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      APP_DOMAIN: ${APP_DOMAIN}
+      API_DOMAIN: ${API_DOMAIN}
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+    depends_on:
+      - frontend
+      - backend
+
+volumes:
+  db-data:
+  caddy-data:

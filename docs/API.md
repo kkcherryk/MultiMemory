@@ -64,6 +64,8 @@ Every endpoint except `/health` and the `/auth/*` login endpoints needs
 |---|---|---|
 | Teach a text | `POST /ingest` | `add(text, source_type=, at=, context=)` |
 | Teach up to 50 texts | `POST /ingest/batch` (JSON or CSV) | `add_batch(items)` |
+| Teach up to 1,000 texts without waiting | `POST /ingest/batch/background` → 202 and a job | |
+| How a background job went | `GET /jobs/{id}`, `GET /jobs` | |
 | Ask, about now or any time | `POST /query` | `query(question, at=, context=)` |
 | What is true about X now | `GET /entities/{id}/now` | `what_is_true("Server A")` |
 | History of X | `GET /entities/{id}/timeline` | `timeline("Server A", predicate=)` |
@@ -75,6 +77,15 @@ Every endpoint except `/health` and the `/auth/*` login endpoints needs
 | Say a fact is wrong | `POST /memories/{id}/flag` | `flag(memory_id, "reason")` |
 | Trust of sources | `GET /sources`, `PATCH /sources/{id}` | |
 | Members, keys, webhooks | `/members`, `/api-keys`, `/webhooks` | |
+
+**Background jobs.** `/ingest/batch/background` takes the same JSON or CSV, answers at once with a
+job (`status` is `queued`), and the worker teaches the rows in order. `GET /jobs/{id}` shows
+`running`, then `done` with the same `result` that `/ingest/batch` would have given, or `failed`
+with the reason. A job whose worker stopped is taken up again; a text taught twice is merged as a
+duplicate, so that is safe.
+
+**Answers are cached** while nothing in the workspace changes: asking the same question twice
+costs one LLM call. Any new fact, resolved conflict or trust change makes the next answer fresh.
 
 **Times.** Every time needs a timezone (`2026-11-14T12:00:00+05:30`), or "yesterday" would be
 ambiguous. A text's `timestamp` is when it was written; the facts inside it can be about other times

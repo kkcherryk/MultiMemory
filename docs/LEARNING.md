@@ -1129,3 +1129,96 @@ Only then does the plan change. Each event id is stored, so a repeated event doe
 and one round trip. The weakness is the edge between two minutes, where up to twice the limit can
 pass briefly. A sliding window or token bucket smooths that, at more cost. For protecting the server
 the fixed window is enough.
+
+## S4: Production: worker, monitoring, Docker and deployment
+
+### What it does
+
+- **A background worker** (`python -m app.worker`) runs a **job queue** and sends webhook events.
+  `POST /ingest/batch/background` takes up to 1,000 texts and answers at once with a job id;
+  `GET /jobs/{id}` says how it went.
+- **Monitoring**: one JSON log line per request (route, status, time, request id), `/metrics` for
+  Prometheus/Grafana, and errors to Sentry.
+- **Security**: CORS allow-list, security headers (no framing, no referrer, HSTS in production),
+  host lists as settings, and webhooks pinned to the checked IP address.
+- **An answer cache** that can never return an outdated answer.
+- **Production Docker images** (multi-stage, non-root, health checks, embedding model inside),
+  `docker-compose.prod.yml` with Caddy for HTTPS, and migrations that run on start under a lock.
+- **A deploy pipeline**: after CI passes on main, images go to GitHub's registry, Render deploys the
+  API, Vercel the dashboard, and each is checked. Plus a PyPI release workflow for the SDK.
+- **`docs/DEPLOYMENT.md`**: every account, setting and click, on free plans.
+
+### Decisions and why
+
+- **The job queue is a Postgres table, not Redis + RQ/Celery.** A job is saved in the same
+  transaction as the request that made it, so it cannot be lost between "saved" and "queued".
+  There is no second system to run, back up or pay for. Workers take jobs with
+  `FOR UPDATE SKIP LOCKED`, so two workers never take the same job and never wait for each other.
+  Postgres handles thousands of jobs a minute; past that, a dedicated queue is worth it.
+- **Leases, so a dead worker loses nothing.** Taking a job sets `run_after = now + 15 minutes`. If
+  the worker dies, the lease runs out and another worker takes the job again. That means "at least
+  once": a job can run twice. For a batch that is safe, because the contradiction engine recognises
+  a text taught twice as a duplicate (Module 3). A job is tried 3 times, then marked failed with
+  the reason.
+- **The worker can run inside the API.** Free hosts charge for a second process. `WORKER_IN_API`
+  runs the same loops in the API process; with a paid plan the worker becomes its own service and
+  slow jobs never slow down the API.
+- **The cache key holds the state of the workspace.** A cached answer in a memory system must never
+  be outdated, so the key includes the newest `memory_versions` row (a database trigger writes one
+  on every change to any fact), the newest decision and the sources' trust scores. After any change
+  the key is different, so old answers are simply never found again. No "invalidation" code can
+  forget a case. A question about "now" is keyed to the current 10 minutes, so "now" moves on.
+  A reused answer still counts as a question for the plan, but uses no LLM tokens.
+- **DNS rebinding closed without an extra proxy.** Before, the sender checked a name's address and
+  then let the HTTP client look the name up again; a name could change in between to a private
+  address. Now it connects to *the checked address itself*, sending the real name in the `Host`
+  header and in TLS (SNI), so the certificate is still checked against the real name.
+- **Sentry gets the error, not the data.** Request bodies, query strings, headers, local variables
+  and user details are removed before sending. Facts people teach are private, and an error service
+  is one more company that would otherwise hold them.
+- **`/metrics` is off unless `METRICS_TOKEN` is set**, and then answers only with that token, in
+  constant-time comparison. Route patterns (`/memories/{memory_id}`) are used as labels, never real
+  ids, so the number of label values stays small and no ids leak.
+- **Multi-stage images.** The build stage installs; the runtime stage only copies the finished
+  virtual environment. No compilers or caches in the final image: smaller, and less for an attacker
+  to use. The app runs as a non-root user. The embedding model is built in, so a new server answers
+  at once instead of downloading 90 MB while the first user waits.
+- **Migrations on start, under a Postgres advisory lock.** Free Render has no "pre-deploy" step,
+  so the API upgrades the database as it starts. If two copies start together, the lock makes the
+  second wait; then it finds nothing to do.
+- **Deploy only after CI passes** (`workflow_run`), with deploy hooks instead of each host's own
+  auto-deploy, so a commit that breaks a test is never deployed. The deploy then checks `/health`
+  and the login page.
+- **CI starts the production stack too**: HTTPS through Caddy, HSTS present, `/metrics` closed
+  without the token, the worker running, and no database, Redis, API or dashboard port open to the
+  outside.
+- **Not done:** email invitations and password reset (they need an email provider account), and
+  automatic database backups on option B (Neon keeps its own history; the guide shows a daily
+  `pg_dump`).
+
+### How it is tested
+
+`backend/tests/test_production.py`: the cache (expiry, least-recently-used, the key changing with
+the workspace state, "now", context and workspace), answers reused until a new source or trust
+change and never across workspaces, job rows surviving the database, a 120-row background batch
+taught in order and counted for the plan, retries then giving up, a dead worker's job taken again
+after its lease, the plan checked before queueing, `/metrics` closed without its token, security
+headers, and CORS. `tests/test_webhooks.py`: the pinned address keeps the name for TLS, and a name
+that changes after the check is still called at the checked address. `tests/test_config.py`: a
+Neon-style `DATABASE_URL` with `sslmode=require`.
+
+### Interview questions
+
+**1. Why a Postgres job queue instead of Redis + Celery?** The job is written in the same
+transaction as the request, so it cannot get lost, and there is one system less to run. `SKIP
+LOCKED` lets several workers take jobs without blocking each other. It is enough for this scale;
+Celery or a cloud queue becomes worth it at many thousands of jobs a minute.
+
+**2. How do you cache answers without ever showing an outdated one?** The cache key contains a
+fingerprint of the workspace: the newest fact version, the newest decision and the trust scores.
+Any change gives a new key, so stale answers are never looked up. Nothing has to remember to clear
+the cache.
+
+**3. What happens if the server dies in the middle of a job?** The job was taken with a 15-minute
+lease. When it runs out, another worker takes the job again. It may run twice, which is safe
+because teaching the same text again is detected as a duplicate and merged.

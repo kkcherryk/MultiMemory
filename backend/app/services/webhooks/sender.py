@@ -17,7 +17,7 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from app.models.webhook import Webhook, WebhookDelivery
 from app.services.auth.secrets import utc_now
-from app.services.webhooks.addresses import WebhookError, check_host
+from app.services.webhooks.addresses import WebhookError, check_host, pinned
 from app.services.webhooks.signing import HEADER, sign
 
 logger = logging.getLogger(__name__)
@@ -83,11 +83,14 @@ async def _send(
     data = json.dumps(body, separators=(",", ":")).encode()
     timestamp = int(utc_now().timestamp())
     try:
-        await check_host(url, allow_private)
+        ip = await check_host(url, allow_private)
+        target, host, tls = pinned(url, ip) if ip else (url, {}, {})
         response = await client.post(
-            url,
+            target,
             content=data,
+            extensions=tls,
             headers={
+                **host,
                 "content-type": "application/json",
                 "user-agent": "MultiMemory-Webhooks/1",
                 HEADER: sign(secret, data, timestamp),

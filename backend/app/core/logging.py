@@ -14,6 +14,9 @@ class JsonFormatter(logging.Formatter):
             "logger": record.name,
             "message": record.getMessage(),
         }
+        for name in ("request_id", "status", "ms"):  # given with extra={...}
+            if (value := getattr(record, name, None)) is not None:
+                entry[name] = value
         if record.exc_info:
             entry["exception"] = self.formatException(record.exc_info)
         return json.dumps(entry)
@@ -30,3 +33,6 @@ def setup_logging(level: str) -> None:
         logger = logging.getLogger(name)
         logger.handlers = []
         logger.propagate = True
+    # Ours (core/monitoring.py) is one line per request with its id and time, and no query string,
+    # which can hold private text.
+    logging.getLogger("uvicorn.access").disabled = True

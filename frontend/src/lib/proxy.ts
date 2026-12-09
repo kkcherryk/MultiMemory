@@ -2,7 +2,16 @@
 // No imports, so `node --test` can run them directly.
 
 export const MAX_BODY = 1_000_000;
-const HOSTS = new Set(["localhost", "127.0.0.1"]);
+// The dashboard's own host names. In production add yours, comma separated:
+// ALLOWED_HOSTS=multimemory.vercel.app,app.example.com
+const HOSTS = new Set([
+  "localhost",
+  "127.0.0.1",
+  ...(process.env.ALLOWED_HOSTS ?? "")
+    .split(",")
+    .map((host) => host.trim().toLowerCase())
+    .filter(Boolean),
+]);
 const METHODS: Record<string, Set<string>> = {
   GET: new Set([
     "memories",

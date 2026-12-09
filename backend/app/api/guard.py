@@ -21,9 +21,13 @@ BODY_TYPES = {"application/json", "text/csv"}
 
 
 class Guard:
-    def __init__(self, app: ASGIApp, hosts: set[str]) -> None:
+    def __init__(
+        self, app: ASGIApp, hosts: set[str], origins: set[str] | None = None, https: bool = False
+    ) -> None:
         self._app = app
         self._hosts = hosts
+        self._origins = origins or set()  # websites allowed to call from a browser (CORS)
+        self._https = https
 
     async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
         if scope["type"] != "http":
@@ -41,6 +45,10 @@ class Guard:
                 headers["x-request-id"] = request_id
                 headers["x-content-type-options"] = "nosniff"
                 headers["cache-control"] = "no-store"  # facts are private, so nobody keeps a copy
+                headers["x-frame-options"] = "DENY"  # no page may show the API inside a frame
+                headers["referrer-policy"] = "no-referrer"
+                if self._https:  # browsers then refuse plain http to this host for a year
+                    headers["strict-transport-security"] = "max-age=31536000"
             await send(message)
 
         async def refuse(status: int, code: str, message: str) -> None:
@@ -48,7 +56,10 @@ class Guard:
             await response(scope, receive, send_marked)
 
         headers = Headers(scope=scope)
-        if problem := self._problem(scope["method"], headers):
+        # Health checks of Docker and hosting platforms use their own host names. /health only
+        # says whether the database answers, so it may be asked under any name.
+        is_health = scope["method"] == "GET" and scope["path"] == "/health"
+        if not is_health and (problem := self._problem(scope["method"], headers)):
             await refuse(*problem)
             return
         body = await read_body(receive)
@@ -79,7 +90,11 @@ class Guard:
         if host_of(f"//{headers.get('host', '')}") not in self._hosts:
             return 400, "unknown_host", "This host name is not allowed."
         origin = headers.get("origin")
-        if origin is not None and host_of(origin) not in self._hosts:
+        if (
+            origin is not None
+            and origin not in self._origins
+            and host_of(origin) not in self._hosts
+        ):
             return 403, "foreign_origin", "Requests from other websites are not allowed."
         if method in ("POST", "PUT", "PATCH"):
             kind = headers.get("content-type", "").split(";")[0].strip().lower()

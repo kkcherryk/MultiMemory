@@ -16,5 +16,5 @@ def create_engine(settings: Settings) -> AsyncEngine:
         settings.database_url,
         pool_pre_ping=True,
         hide_parameters=True,  # values can be private, so errors must not show them
-        connect_args={"timeout": 5},
+        connect_args={"timeout": 5, **({"ssl": ssl} if (ssl := settings.database_ssl) else {})},
     )

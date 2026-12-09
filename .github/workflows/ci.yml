@@ -95,14 +95,14 @@ jobs:
           grep '>installed<' page.html > /dev/null
       - name: Every page loads, and the dashboard reaches the real API after signing up
         run: |
-          for page in login chat graph timeline decisions conflicts sources settings; do
+          for page in login chat graph timeline decisions conflicts sources settings billing; do
             curl --fail --silent --show-error --output /dev/null "http://localhost:3000/$page"
           done
           # Without a login, data is refused.
           test "$(curl --silent --output /dev/null --write-out '%{http_code}' http://localhost:3000/api/memories)" = 401
           curl --fail --silent --show-error --cookie-jar jar.txt -H 'content-type: application/json'             -d '{"email":"ci@example.com","password":"a long ci password","name":"CI"}'             http://localhost:3000/api/session/signup
           grep -q '^#HttpOnly_localhost.*mm_access' jar.txt  # scripts in the page cannot read it
-          for path in memories entities predicates decisions impacts graph conflicts sources auth/me members api-keys; do
+          for path in memories entities predicates decisions impacts graph conflicts sources auth/me members api-keys billing jobs; do
             echo "$path: $(curl --fail --silent --show-error --cookie jar.txt "http://localhost:3000/api/$path")"
           done
       - name: Other websites are refused
@@ -114,3 +114,38 @@ jobs:
           test "$(code http://localhost:3000/api/openapi.json)" = 404
       - if: failure()
         run: docker compose ps --all && docker compose logs
+
+  # The production stack (docker-compose.prod.yml) as a server would run it: HTTPS through Caddy,
+  # a separate worker, no database port open.
+  production:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Settings for a test run
+        run: |
+          cp .env.prod.example .env.prod
+          sed -i "s|^APP_DOMAIN=.*|APP_DOMAIN=localhost|; s|^API_DOMAIN=.*|API_DOMAIN=api.localhost|" .env.prod
+          sed -i "s|^POSTGRES_PASSWORD=.*|POSTGRES_PASSWORD=$(openssl rand -hex 16)|" .env.prod
+          sed -i "s|^JWT_SECRET=.*|JWT_SECRET=$(openssl rand -hex 32)|" .env.prod
+          echo "METRICS_TOKEN=ci-metrics-token-1234" >> .env.prod
+          echo "BACKEND_IMAGE=multimemory-backend:ci" >> .env.prod
+          echo "FRONTEND_IMAGE=multimemory-frontend:ci" >> .env.prod
+      - run: docker compose -f docker-compose.prod.yml --env-file .env.prod up --build --detach
+      - name: The API answers over HTTPS, with production headers
+        run: |
+          api() { curl --silent --show-error --insecure --resolve api.localhost:443:127.0.0.1 "$@"; }
+          api --fail --retry 30 --retry-delay 5 --retry-all-errors https://api.localhost/health | grep '"status":"ok"'
+          api --dump-header - --output /dev/null https://api.localhost/health | grep -i '^strict-transport-security: max-age='
+          api --fail -H 'authorization: Bearer ci-metrics-token-1234' https://api.localhost/metrics | grep multimemory_requests_total
+          test "$(api --output /dev/null --write-out '%{http_code}' https://api.localhost/metrics)" = 404
+          test "$(api --output /dev/null --write-out '%{http_code}' https://api.localhost/memories)" = 401
+      - name: The dashboard answers over HTTPS
+        run: |
+          curl --fail --silent --show-error --insecure --retry 20 --retry-delay 3 --retry-all-errors --output /dev/null https://localhost/login
+      - name: The worker runs, and only Caddy is reachable from outside
+        run: |
+          docker compose -f docker-compose.prod.yml --env-file .env.prod ps --status running --services | tee running.txt
+          grep -x worker running.txt
+          for port in 5432 6379 8000 3000; do ! nc -z 127.0.0.1 "$port"; done  # not published
+      - if: failure()
+        run: docker compose -f docker-compose.prod.yml --env-file .env.prod ps --all && docker compose -f docker-compose.prod.yml --env-file .env.prod logs

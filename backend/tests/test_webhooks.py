@@ -13,7 +13,7 @@ from app.models import Decision, Webhook, WebhookDelivery
 from app.schemas.store import NewDecision
 from app.services.auth.secrets import utc_now
 from app.services.store.graph import record_decision
-from app.services.webhooks.addresses import WebhookError, check_host, check_url
+from app.services.webhooks.addresses import WebhookError, check_host, check_url, pinned
 from app.services.webhooks.events import event_for
 from app.services.webhooks.sender import BACKOFF, deliver_due
 from app.services.webhooks.signing import HEADER, sign, verify
@@ -281,3 +281,41 @@ async def test_deleting_a_webhook_stops_its_events(
     assert await deliveries(sessions) == []
     assert await ann.get("/webhooks") == []
     assert (await ann.call("GET", f"/webhooks/{uuid4()}/deliveries")).status_code == 404
+
+
+def test_pinned_address_keeps_the_name_for_tls() -> None:
+    url, host, tls = pinned("https://hooks.example.com/in?x=1", "93.184.216.34")
+    assert url == "https://93.184.216.34/in?x=1"
+    assert host == {"host": "hooks.example.com"}
+    assert tls == {"sni_hostname": "hooks.example.com"}
+    url, host, _ = pinned("https://hooks.example.com:8443/in", "2606:2800:220:1::1")
+    assert url == "https://[2606:2800:220:1::1]:8443/in"
+    assert host == {"host": "hooks.example.com:8443"}
+
+
+@pytest.mark.anyio
+async def test_the_checked_address_is_the_one_called(monkeypatch: pytest.MonkeyPatch) -> None:
+    """A name that answers a public address for the check and a private one later (DNS
+    rebinding) is still called at the checked, public address."""
+    from app.services.webhooks import sender
+
+    answers = iter(["93.184.216.34", "10.0.0.5"])
+
+    async def lookup(url: str, allow_private: bool) -> str:
+        return next(answers)
+
+    monkeypatch.setattr(sender, "check_host", lookup)
+    seen: list[httpx.Request] = []
+
+    def receiver(request: httpx.Request) -> httpx.Response:
+        seen.append(request)
+        return httpx.Response(200)
+
+    async with httpx.AsyncClient(transport=httpx.MockTransport(receiver)) as http:
+        code, error = await sender._send(
+            http, "https://hooks.example.com/in", "whsec_x", {"a": 1}, "ping", "d1", False
+        )
+    assert (code, error) == (200, None)
+    assert seen[0].url.host == "93.184.216.34"
+    assert seen[0].headers["host"] == "hooks.example.com"
+    assert seen[0].extensions["sni_hostname"] == "hooks.example.com"

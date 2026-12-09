@@ -8,7 +8,7 @@ and explain why.
 
 Built for the SpectoV National Hackathon (SNH'26), challenge SNH-AI-03.
 
-> Status: **Modules 0 to 10 built, plus S1 (login, workspaces, roles, API keys), S2 (Python SDK, webhooks, API guide) and S3 (plans, usage limits, rate limits, Razorpay billing).** The final evaluation runs and S4 (deployment) are next. Demo guide: [docs/DEMO.md](docs/DEMO.md).
+> Status: **Modules 0 to 10 built, plus S1 (login, workspaces, roles, API keys), S2 (Python SDK, webhooks, API guide) S3 (plans, usage limits, rate limits, Razorpay billing) and S4 (background worker, monitoring, production Docker, deploy pipeline).** Deploy guide: [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md). The final evaluation runs and S5 (landing page) are next. Demo guide: [docs/DEMO.md](docs/DEMO.md).
 
 ## Screenshots
 
