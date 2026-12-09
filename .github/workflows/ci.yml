@@ -82,7 +82,11 @@ jobs:
       - uses: actions/checkout@v4
       - run: cp .env.example .env
       - run: sed -i "s|^JWT_SECRET=.*|JWT_SECRET=$(openssl rand -hex 32)|" .env
-      - run: docker compose up --build --detach
+      - name: Build and start
+        shell: bash  # with pipefail, so a failed build is not hidden by tee
+        run: |
+          docker compose build 2>&1 | tee build.log
+          docker compose up --detach 2>&1 | tee up.log
       - name: Backend is healthy
         run: |
           curl --fail --silent --show-error --retry 20 --retry-delay 3 --retry-all-errors http://localhost:8000/health | tee health.json
@@ -112,6 +116,18 @@ jobs:
           test "$(code -H 'Host: evil.example' http://localhost:3000/api/memories)" = 400
           test "$(code -H 'Host: evil.example' http://localhost:8000/memories)" = 400
           test "$(code http://localhost:3000/api/openapi.json)" = 404
+      - name: Show what went wrong on the run page
+        if: failure()
+        run: |
+          {
+            tail -n 5 build.log 2>/dev/null
+            tail -n 5 up.log 2>/dev/null
+            docker compose ps --all --format '{{.Service}} {{.State}} {{.Status}}' 2>/dev/null
+            for service in $(docker compose ps --all --services 2>/dev/null); do
+              docker compose logs --no-log-prefix --tail 4 "$service" 2>&1 | sed "s/^/$service: /"
+            done
+          } | grep -v '^\s*$' | cut -c1-300 | tail -n 48 \
+            | awk '{ line = (NR % 8 == 1) ? $0 : line "%0A" $0 } NR % 8 == 0 { print "::error::" line } END { if (NR % 8) print "::error::" line }'
       - if: failure()
         run: docker compose ps --all && docker compose logs
 
@@ -130,7 +146,11 @@ jobs:
           echo "METRICS_TOKEN=ci-metrics-token-1234" >> .env.prod
           echo "BACKEND_IMAGE=multimemory-backend:ci" >> .env.prod
           echo "FRONTEND_IMAGE=multimemory-frontend:ci" >> .env.prod
-      - run: docker compose -f docker-compose.prod.yml --env-file .env.prod up --build --detach
+      - name: Build and start
+        shell: bash
+        run: |
+          docker compose -f docker-compose.prod.yml --env-file .env.prod build 2>&1 | tee build.log
+          docker compose -f docker-compose.prod.yml --env-file .env.prod up --detach 2>&1 | tee up.log
       - name: The API answers over HTTPS, with production headers
         run: |
           api() { curl --silent --show-error --insecure --resolve api.localhost:443:127.0.0.1 "$@"; }
@@ -147,5 +167,17 @@ jobs:
           docker compose -f docker-compose.prod.yml --env-file .env.prod ps --status running --services | tee running.txt
           grep -x worker running.txt
           for port in 5432 6379 8000 3000; do ! nc -z 127.0.0.1 "$port"; done  # not published
+      - name: Show what went wrong on the run page
+        if: failure()
+        run: |
+          {
+            tail -n 5 build.log 2>/dev/null
+            tail -n 5 up.log 2>/dev/null
+            docker compose -f docker-compose.prod.yml --env-file .env.prod ps --all --format '{{.Service}} {{.State}} {{.Status}}' 2>/dev/null
+            for service in $(docker compose -f docker-compose.prod.yml --env-file .env.prod ps --all --services 2>/dev/null); do
+              docker compose -f docker-compose.prod.yml --env-file .env.prod logs --no-log-prefix --tail 4 "$service" 2>&1 | sed "s/^/$service: /"
+            done
+          } | grep -v '^\s*$' | cut -c1-300 | tail -n 48 \
+            | awk '{ line = (NR % 8 == 1) ? $0 : line "%0A" $0 } NR % 8 == 0 { print "::error::" line } END { if (NR % 8) print "::error::" line }'
       - if: failure()
         run: docker compose -f docker-compose.prod.yml --env-file .env.prod ps --all && docker compose -f docker-compose.prod.yml --env-file .env.prod logs
