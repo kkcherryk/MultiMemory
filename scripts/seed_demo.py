@@ -19,9 +19,10 @@ from typing import Any
 import httpx
 
 HERE = Path(__file__).resolve().parent
+# The backend's own data shapes check the stories, so the path comes before the import.
 sys.path.insert(0, str(HERE.parent / "backend"))
 
-from app.schemas.ingestion import IngestRequest
+from app.schemas.ingestion import IngestRequest  # noqa: E402
 
 STORIES = HERE / "demo_stories.json"
 DEFAULT_API = "http://127.0.0.1:8000"
@@ -62,9 +63,7 @@ def seed(client: httpx.Client, stories: list[dict[str, Any]]) -> tuple[list[str]
     for story in stories:
         response = client.post("/ingest/batch", json=story["events"])
         if response.status_code != 200:
-            message = (
-                response.json().get("error", {}).get("message", response.text[:200])
-            )
+            message = response.json().get("error", {}).get("message", response.text[:200])
             raise RuntimeError(f"{story['name']}: the API refused the story: {message}")
         result = response.json()
         failed += sum(bool(row.get("error")) for row in result["results"])
@@ -82,9 +81,7 @@ def main() -> int:
         print(f"No story is called {args.story}.")
         return 2
     if args.check:
-        print(
-            f"{len(stories)} stories, {sum(len(s['events']) for s in stories)} texts: all valid."
-        )
+        print(f"{len(stories)} stories, {sum(len(s['events']) for s in stories)} texts: all valid.")
         return 0
     api = os.environ.get("MULTIMEMORY_API_URL", DEFAULT_API).rstrip("/")
     try:
