@@ -8,7 +8,7 @@ and explain why.
 
 Built for the SpectoV National Hackathon (SNH'26), challenge SNH-AI-03.
 
-> Status: **Module 9 (evaluation)**. The harness is ready; the real run has not been done yet.
+> Status: **Modules 0 to 10 built.** The final evaluation runs are next. Demo guide: [docs/DEMO.md](docs/DEMO.md).
 
 ## Screenshots
 
