@@ -46,12 +46,12 @@
 |  | Naive RAG | Date-aware RAG | MultiMemory |
 | --- | --- | --- | --- |
 | LLM calls per text | 0.00 | 0.00 | 1.05 |
-| LLM calls per question | 1.00 | 1.00 | 1.97 |
-| Tokens per text | 0 | 0 | 945 |
-| Tokens per question | 208 | 446 | 1177 |
-| Seconds, average, per text | 0.00 | 0.00 | 1.58 |
-| Seconds, average, per question | 0.83 | 0.85 | 2.55 |
-| Seconds, median, per question | 0.75 | 0.69 | 1.86 |
+| LLM calls per question | 1.00 | 1.00 | 2.00 |
+| Tokens per text | 0 | 0 | 1043 |
+| Tokens per question | 208 | 446 | 1200 |
+| Seconds, average, per text | 0.01 | 0.02 | 2.19 |
+| Seconds, average, per question | 0.85 | 0.87 | 3.02 |
+| Seconds, median, per question | 0.78 | 0.70 | 2.57 |
 
 Seconds of the LLM were measured when it was really asked. The rest is this computer.
 
