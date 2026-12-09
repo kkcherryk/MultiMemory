@@ -154,7 +154,9 @@ docker compose -f docker-compose.prod.yml --env-file .env.prod up -d
 ```
 
 - `JWT_SECRET`: `openssl rand -hex 32`. `POSTGRES_PASSWORD`: letters and digits only.
-- It uses the images that the Deploy workflow published. To build on the server instead, add
+- It uses the images that the Deploy workflow published. GitHub may create them as private
+  packages: make them public under your GitHub profile > Packages > the package > Package
+  settings, or run `docker login ghcr.io` on the server. To build on the server instead, add
   `--build`.
 - Caddy gets HTTPS certificates by itself on the first request to each name.
 - Only ports 80 and 443 are open. The database, Redis, API and dashboard are reachable only
