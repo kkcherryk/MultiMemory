@@ -93,13 +93,17 @@ jobs:
           grep '"status":"ok"' health.json
       - name: Frontend page reaches the database
         run: |
-          curl --fail --silent --show-error --retry 20 --retry-delay 3 --retry-all-errors http://localhost:3000 > page.html
+          curl --fail --silent --show-error --retry 20 --retry-delay 3 --retry-all-errors http://localhost:3000/status > page.html
           grep reachable page.html > /dev/null
           ! grep -E 'unreachable|>down<|>missing<|>unknown<' page.html
           grep '>installed<' page.html > /dev/null
       - name: Every page loads, and the dashboard reaches the real API after signing up
         run: |
-          for page in login chat graph timeline decisions conflicts sources settings billing; do
+          # The public landing page, with its pricing taken from the real plans.
+          curl --fail --silent --show-error http://localhost:3000/ > landing.html
+          grep -q 'Many sources, one current truth' landing.html
+          grep -q '1,499' landing.html
+          for page in login chat graph timeline decisions conflicts sources settings billing status; do
             curl --fail --silent --show-error --output /dev/null "http://localhost:3000/$page"
           done
           # Without a login, data is refused.

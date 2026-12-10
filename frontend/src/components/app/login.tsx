@@ -10,8 +10,12 @@ import { chooseWorkspace, session } from "@/lib/api";
 import { safeNext } from "@/lib/session";
 
 export function LoginForm() {
-  const next = safeNext(useSearchParams().get("next"));
-  const [mode, setMode] = useState<"login" | "signup">("login");
+  const params = useSearchParams();
+  const next = safeNext(params.get("next"));
+  // "Start free" on the landing page links to /login?mode=signup.
+  const [mode, setMode] = useState<"login" | "signup">(
+    params.get("mode") === "signup" ? "signup" : "login",
+  );
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<unknown>();
 

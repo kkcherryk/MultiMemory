@@ -2,6 +2,7 @@
 
 import {
   Activity,
+  HeartPulse,
   CreditCard,
   GitFork,
   Inbox,
@@ -29,6 +30,7 @@ const LINKS = [
   { href: "/sources", name: "Sources", icon: ShieldCheck },
   { href: "/settings", name: "Settings", icon: Settings },
   { href: "/billing", name: "Billing", icon: CreditCard },
+  { href: "/status", name: "Status", icon: HeartPulse },
 ];
 
 // Pages that work without a login.
@@ -40,10 +42,10 @@ export function Sidebar() {
   const { data } = useApi<Page<Conflict>>(open ? null : "/conflicts?limit=1");
   const { data: me } = useApi<Me>(open ? null : "/auth/me");
   const waiting = data?.total ?? 0;
-  if (path === "/login") return null;
+  if (path === "/login" || path === "/") return null; // they have their own header
   return (
     <aside className="sticky top-0 z-20 flex shrink-0 items-center gap-4 border-b bg-sidebar px-3 md:h-dvh md:w-56 md:flex-col md:items-stretch md:gap-0 md:border-r md:border-b-0 md:p-4">
-      <Link href="/" className="flex shrink-0 items-center gap-2 py-3 font-semibold md:mb-4">
+      <Link href="/chat" className="flex shrink-0 items-center gap-2 py-3 font-semibold md:mb-4">
         <GitFork aria-hidden className="size-5 text-current-state" />
         <span className="max-md:sr-only">MultiMemory</span>
       </Link>

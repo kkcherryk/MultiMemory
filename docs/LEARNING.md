@@ -1222,3 +1222,47 @@ the cache.
 **3. What happens if the server dies in the middle of a job?** The job was taken with a 15-minute
 lease. When it runs out, another worker takes the job again. It may run twice, which is safe
 because teaching the same text again is detected as a duplicate and merged.
+
+## S5: The landing page
+
+### What it does
+
+`/` is now a public page for people who have never heard of MultiMemory: the one-line pitch, the
+problem (a plain memory keeps "Python 3.10" and "Python 3.12" side by side; MultiMemory keeps one
+current fact and one historical fact), the six decisions, what you get, a six-line SDK example,
+screenshots of the real dashboard, pricing, and "Start free". The dashboard's old home page, with
+the system status, moved to `/status`.
+
+### Decisions and why
+
+- **Show the problem before the product.** A visitor understands "two answers, the agent guesses"
+  in five seconds; "bitemporal conflict resolution" means nothing to them yet. The canonical
+  example from the hackathon brief is the whole pitch.
+- **Prices come from one place.** The page reads `frontend/src/lib/plans.json`, and a backend test
+  fails if it ever differs from the limits the API actually enforces (`plans.py`). A pricing page
+  that promises more than the product gives is a support problem, and in some places a legal one.
+- **No numbers we have not measured.** The final evaluation runs (Module 9) are not done, so the
+  page makes no accuracy claims and does not compare itself with named competitors. Those come
+  after the report.
+- **Real screenshots, not a mock-up**, and each opens full size. A demo GIF is still to be recorded.
+- **A server component with no data fetching**: the page is static HTML, fast, and readable by
+  search engines. It has its own title, description and preview image for links shared on social
+  media (Open Graph).
+- **"Start free" opens the sign-up form directly** (`/login?mode=signup`), one click less than
+  landing on the login form.
+- **CI checks it**: the page loads in the Docker stack, shows the headline, and shows the Pro price
+  from the real plans.
+
+### Interview questions
+
+**1. How do you make sure the pricing page never disagrees with what the API enforces?** Both read
+the same numbers: the API from `plans.py`, the page from `plans.json`, and a test compares the two
+and fails on any difference. So a price change cannot be half done.
+
+**2. Why is the landing page a server component?** It shows the same content to everyone and needs
+no login, so it can be plain HTML from the server: fast on slow phones, nothing to load before it
+is readable, and search engines see all of it.
+
+**3. What would you add next to the landing page?** A short demo recording, results from the
+evaluation report once the final runs are done, and a "how it compares" section backed by those
+numbers.

@@ -319,3 +319,14 @@ def test_payments_need_all_three_razorpay_values() -> None:
         }
     )
     assert isinstance(deps.build_billing(full, httpx.AsyncClient()), Razorpay)
+
+
+def test_landing_page_prices_match_the_plans() -> None:
+    """The public pricing (frontend/src/lib/plans.json) must say what the API enforces."""
+    from dataclasses import asdict
+    from pathlib import Path
+
+    shown = json.loads(
+        (Path(__file__).parents[2] / "frontend" / "src" / "lib" / "plans.json").read_text()
+    )
+    assert shown == [asdict(plan) for plan in PLANS.values()]

@@ -1,0 +1,35 @@
+[
+  {
+    "name": "free",
+    "title": "Free",
+    "price_inr": 0,
+    "ingests": 500,
+    "queries": 1000,
+    "llm_tokens": 1000000,
+    "memories": 2000,
+    "members": 3,
+    "per_minute": 60
+  },
+  {
+    "name": "pro",
+    "title": "Pro",
+    "price_inr": 1499,
+    "ingests": 10000,
+    "queries": 20000,
+    "llm_tokens": 20000000,
+    "memories": 50000,
+    "members": 5,
+    "per_minute": 300
+  },
+  {
+    "name": "team",
+    "title": "Team",
+    "price_inr": 4999,
+    "ingests": 50000,
+    "queries": 100000,
+    "llm_tokens": 100000000,
+    "memories": 250000,
+    "members": 25,
+    "per_minute": 1200
+  }
+]
